@@ -4,17 +4,26 @@ import type { Species, State } from '../data';
 import { hitsToKill } from '../lib/calculations';
 import { num } from '../lib/ui';
 
-/** Wildlife and matchup records are explicitly Source 1, independent of Source 2. */
-export function WildlifeEncounters({specimen,growth,state,onSelect}:{specimen:Species;growth:number;state:State;onSelect:(value:Species)=>void}){
- const sample=getSample(specimen,growth,state);
- // The original wildlife card uses explicit HP, including fractional playable
- // HP. The separate Attacks panel declares its rounded-weight body-hit model.
- const ourHp=sample?.values.hp??sample?.values.weight;
- const primaryDamage=sample?.values.bite??(specimen.kind==='wildlife'?specimen.mechanics.find(m=>m.mode==='absolute'&&/^bite$/i.test(m.name.trim())&&m.minGrowth<=(sample?.growth??growth))?.value:null)??null;
- return <div className="panel table-wrap"><p className="footnote matchup-reference">{sample?`Source 1 · ${specimen.kind==='wildlife'?'fixed wildlife reference':`${num(sample.growth,5)}% growth`} · ${state} · primary damage ${num(primaryDamage,5)} · HP reference ${num(ourHp,5)}`:'Source 1 wildlife reference · matchup unavailable for this species.'}</p><table><thead><tr><th>Wildlife</th><th>HP</th><th>Speed</th><th>Source 1 primary hits</th><th>Threat</th></tr></thead><tbody>{wildlifeSpecies.map(w=>{
-  const target=getSample(w,100,state),hp=target?.values.hp;
-  const knownAttacks=[target?.values.bite,...w.mechanics.filter(m=>m.mode==='absolute').map(m=>m.value)].filter((value):value is number=>value!=null&&Number.isFinite(value));
-  const maxAttack=knownAttacks.length?Math.max(...knownAttacks):null;
-  return <tr key={w.id}><td><button className="text-button" onClick={()=>onSelect(w)}>{w.name}<ArrowUpRight size={12}/></button></td><td>{num(hp,0)}</td><td>{formatMetric(target?.values.speed,'speed')}</td><td>{num(hitsToKill(hp,primaryDamage),0)}</td><td>{hitsToKill(ourHp,maxAttack)===1?<span className="danger-text">Known one-hit threat</span>:target?.values.speed!=null&&sample?.values.speed!=null&&target.values.speed>sample.values.speed?<span className="warm-text">Outruns selected growth</span>:'—'}</td></tr>;
- })}</tbody></table></div>;
+export function WildlifeEncounters({specimen, growth, state, onSelect}: {
+  specimen: Species; growth: number; state: State; onSelect: (value: Species) => void;
+}) {
+  const sample = getSample(specimen, growth, state);
+  const ownHp = sample?.values.hp;
+  const primary = sample?.values.bite ?? specimen.mechanics.find(attack =>
+    attack.mode === 'absolute' && attack.raw['Balance row'] === 'Damage.Bite')?.value;
+  return <div className="panel table-wrap">
+    <p className="footnote matchup-reference">{sample ? num(sample.growth, 2)+'% growth · '+state+' · primary damage '+num(primary, 4)+' · HP reference '+num(ownHp, 4) : 'Matchup unavailable'}</p>
+    <table><thead><tr><th>Wildlife</th><th>HP</th><th>Speed</th><th>Primary hits</th><th>Threat</th></tr></thead><tbody>
+      {wildlifeSpecies.map(target => {
+        const values = getSample(target, 100, state)?.values;
+        const attacks = [values?.bite, ...target.mechanics.filter(attack => attack.mode === 'absolute').map(attack => attack.value)]
+          .filter((damage): damage is number => damage != null && damage > 0);
+        const oneHit = attacks.some(damage => hitsToKill(ownHp, damage) === 1);
+        const faster = values?.speed != null && sample?.values.speed != null && values.speed > sample.values.speed;
+        return <tr key={target.id}><td><button className="text-button" onClick={() => onSelect(target)}>{target.name}<ArrowUpRight size={12}/></button></td>
+          <td>{num(values?.hp, 4)}</td><td>{formatMetric(values?.speed, 'speed')}</td><td>{num(hitsToKill(values?.hp, primary), 0)}</td>
+          <td>{oneHit ? <span className="danger-text">One-hit threat</span> : faster ? <span className="warm-text">Outruns selected growth</span> : '—'}</td></tr>;
+      })}
+    </tbody></table>
+  </div>;
 }

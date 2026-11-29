@@ -1,0 +1,147 @@
+{
+  "buildId": 26990233,
+  "patch": "0.22.164",
+  "source": "TheIsle/Binaries/Win64/TheIsleClient-Win64-Shipping.exe",
+  "sha256": "885f7af2ff4e8e04e1cd26de54ed1742304ab3583fb5c6730a9c075255e38673",
+  "field": "GetClassArchiveData → EDietType",
+  "records": [
+    {
+      "name": "Allosaurus",
+      "diet": "Carnivore",
+      "nameOffset": 168758968,
+      "assignmentOffset": 96044395
+    },
+    {
+      "name": "Austroraptor",
+      "diet": "Carnivore",
+      "nameOffset": 168640248,
+      "assignmentOffset": 96048253
+    },
+    {
+      "name": "Beipiaosaurus",
+      "diet": "Omnivore",
+      "nameOffset": 167329664,
+      "assignmentOffset": 96252009
+    },
+    {
+      "name": "Carnotaurus",
+      "diet": "Carnivore",
+      "nameOffset": 167331168,
+      "assignmentOffset": 96259050
+    },
+    {
+      "name": "Ceratosaurus",
+      "diet": "Carnivore",
+      "nameOffset": 167336168,
+      "assignmentOffset": 96262839
+    },
+    {
+      "name": "Deinosuchus",
+      "diet": "Carnivore",
+      "nameOffset": 167427536,
+      "assignmentOffset": 96267191
+    },
+    {
+      "name": "Diabloceratops",
+      "diet": "Herbivore",
+      "nameOffset": 168674528,
+      "assignmentOffset": 96270474
+    },
+    {
+      "name": "Dilophosaurus",
+      "diet": "Carnivore",
+      "nameOffset": 168763888,
+      "assignmentOffset": 96274341
+    },
+    {
+      "name": "Dryosaurus",
+      "diet": "Herbivore",
+      "nameOffset": 166595008,
+      "assignmentOffset": 96277280
+    },
+    {
+      "name": "Gallimimus",
+      "diet": "Omnivore",
+      "nameOffset": 167486368,
+      "assignmentOffset": 96280016
+    },
+    {
+      "name": "Herrerasaurus",
+      "diet": "Carnivore",
+      "nameOffset": 167483008,
+      "assignmentOffset": 96282743
+    },
+    {
+      "name": "Hypsilophodon",
+      "diet": "Herbivore",
+      "nameOffset": 168674496,
+      "assignmentOffset": 96286060
+    },
+    {
+      "name": "Kentrosaurus",
+      "diet": "Herbivore",
+      "nameOffset": 168641872,
+      "assignmentOffset": 96289926
+    },
+    {
+      "name": "Maiasaura",
+      "diet": "Herbivore",
+      "nameOffset": 167532048,
+      "assignmentOffset": 96295943
+    },
+    {
+      "name": "Omniraptor",
+      "diet": "Carnivore",
+      "nameOffset": 168640224,
+      "assignmentOffset": 96298643
+    },
+    {
+      "name": "Oviraptor",
+      "diet": "Omnivore",
+      "nameOffset": 167486384,
+      "assignmentOffset": 96301740
+    },
+    {
+      "name": "Pachycephalosaurus",
+      "diet": "Herbivore",
+      "nameOffset": 168674544,
+      "assignmentOffset": 96304793
+    },
+    {
+      "name": "Pteranodon",
+      "diet": "Carnivore",
+      "nameOffset": 168674480,
+      "assignmentOffset": 96312535
+    },
+    {
+      "name": "Stegosaurus",
+      "diet": "Herbivore",
+      "nameOffset": 168674512,
+      "assignmentOffset": 96316626
+    },
+    {
+      "name": "Tenontosaurus",
+      "diet": "Herbivore",
+      "nameOffset": 168674568,
+      "assignmentOffset": 96320953
+    },
+    {
+      "name": "Triceratops",
+      "diet": "Herbivore",
+      "nameOffset": 168674584,
+      "assignmentOffset": 96323462
+    },
+    {
+      "name": "Troodon",
+      "diet": "Carnivore",
+      "nameOffset": 168640240,
+      "assignmentOffset": 96326515
+    },
+    {
+      "name": "Tyrannosaurus",
+      "diet": "Carnivore",
+      "nameOffset": 167330560,
+      "assignmentOffset": 96329520
+    }
+  ]
+}

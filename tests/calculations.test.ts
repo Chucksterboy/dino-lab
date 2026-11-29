@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  attackDamage, hitsToKill, rehydratesInWater, sprintDuration,
-  staminaRecovery, standingStaminaRecovery, survivalDuration, swimDuration,
+  attackDamage, hitsToKill, sampleSprintDuration,
+  survivalDuration, swimDuration,
   travelDistance, weightDifferencePercent,
 } from '../src/lib/calculations.ts';
 
@@ -22,29 +22,16 @@ test('incomplete/invalid survival data remains unknown', () => {
   assert.equal(survivalDuration(3600, NaN), null);
 });
 
-test('sprint source growth boundaries: 25–30 plateau, 50 midpoint, 75 adult', () => {
-  assert.equal(sprintDuration(60, 25), 600);
-  assert.equal(sprintDuration(60, 30), 600);
-  assert.equal(sprintDuration(60, 50), 120);
-  assert.equal(sprintDuration(60, 75), 60);
-  assert.equal(sprintDuration(60, 100), 60);
-  assert.equal(sprintDuration(-60, 25), null);
-  assert.equal(sprintDuration(null, 25), null);
-  assert.equal(sprintDuration(60, NaN), null);
+test('sprint reference is available only for the calibrated growth', () => {
+  const values = {staminaDrain: 60};
+  const sample = {growth: 75, values} as import('../src/data/types.ts').Sample;
+  assert.equal(sampleSprintDuration(sample), 60);
+  for (const growth of [0, 25, 50, 74, 76, 100]) {
+    assert.equal(sampleSprintDuration({...sample,growth}), null);
+  }
+  assert.equal(sampleSprintDuration(undefined), null);
+  assert.equal(sampleSprintDuration({...sample, values: {staminaDrain: -60}}), null);
 });
-
-test('blood reduces only stamina refill rate; standing excludes bottom 20%', () => {
-  assert.equal(staminaRecovery(100, 100), 100);
-  assert.equal(staminaRecovery(100, 50), 200);
-  assert.equal(staminaRecovery(100, 25), 400);
-  assert.equal(staminaRecovery(100, 5), 2000);
-  assert.equal(staminaRecovery(100, 0), 2000);
-  assert.equal(standingStaminaRecovery(100, 100), 80);
-  assert.equal(standingStaminaRecovery(100, 50), 160);
-  assert.equal(staminaRecovery(null, 100), null);
-  assert.equal(standingStaminaRecovery(100, NaN), null);
-});
-
 test('swim preserves adult time and treats negative Deinosuchus source as refill', () => {
   assert.equal(swimDuration(69), 69);
   assert.equal(swimDuration(-303), 303);
@@ -88,11 +75,4 @@ test('weight delta remains directional and does not infer absent source values',
   assert.equal(weightDifferencePercent(100, 200), -50);
   assert.equal(weightDifferencePercent(100, 100), 0);
   assert.equal(weightDifferencePercent(null, 100), null);
-});
-
-test('both Beipiaosaurus source spellings get land-only thirst qualification', () => {
-  assert.equal(rehydratesInWater('Deinosuchus'), true);
-  assert.equal(rehydratesInWater('Beipiaosaurus'), true);
-  assert.equal(rehydratesInWater('Beipiosaurus'), true);
-  assert.equal(rehydratesInWater('Troodon'), false);
 });

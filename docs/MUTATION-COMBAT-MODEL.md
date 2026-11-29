@@ -1,5 +1,7 @@
 # Combat mutation scenarios
 
+Historical reference for Dino Lab versions through 0.1.25. For the current game-file model, see [Data validation](DATA-VALIDATION.md).
+
 The standalone **Combat Arena** keeps the captured Source 1 attack/body-hit model as its baseline. Selecting no mutations and leaving starting health at 100% reproduces the existing Source 1 result. A species with no Source 1 samples uses its Source 2 primary bite and weight/HP together; existing Source 1 profiles never borrow missing individual fields. The detailed source attack panels are removed, and original captured values remain unchanged.
 
 The mutation percentages come from the [requested community guide](https://www.evrimaquickguide.com/gameplay/health-statuses/mutations), cross-checked with `src/data/mutations.ts`. The guide warns that some information may be outdated. Historical official configuration supports several base percentages but does not establish the current stacking, hunger curve or every attack-type interaction. `MUTATIONS-SOURCES.md` records those qualifications.

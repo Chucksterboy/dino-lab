@@ -1,6 +1,15 @@
 # Windows build verification
 
-## Current version 0.1.25
+## Current version 0.1.26
+
+The Windows build for EVRIMA 0.22.164 passed all 111 application tests and 26 native tests. The production frontend passed a headless five-tab navigation check covering Oviraptor, growth and condition controls, saved comparison restoration, wildlife rows, the scatter plot and mutation search. The portable executable verified all 36 embedded assets.
+
+| Windows download | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Portable | 11,435,520 | `5de4a55e915386905183be1aac9e042c04d121ec76351ac6c2f8ecb7e2b2c4dd` |
+| Installer | 7,876,115 | `65c0d774db70ea87f740512598574a45ab5b1cc6e8beaf95e1086531b2896101` |
+
+## Historical version 0.1.25
 
 Built on 17 November 2026 with an independent **Fractured** toggle for each playable combatant and comparison specimen. It halves bite force, including the comparison bite curve. In Combat Arena it multiplies with the health penalty before mutations and hit counts. Both penalties remain in the comparison without mutations. Saved comparison slots default Fractured to off when the field is missing.
 

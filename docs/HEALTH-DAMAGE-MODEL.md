@@ -1,5 +1,7 @@
 # Health-dependent combat damage
 
+Historical reference for Dino Lab versions through 0.1.25. For the current game-file model, see [Data validation](DATA-VALIDATION.md).
+
 The user supplied in-game displayed bite-force measurements for four Frail dinosaurs on 30 October 2026 and explicitly selected a shared percentage model for all playable dinosaurs. The user also confirmed no further bite-force reduction below 10% HP.
 
 For remaining health percentage `H`, the model is:

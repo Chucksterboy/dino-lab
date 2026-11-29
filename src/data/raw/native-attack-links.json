@@ -1,0 +1,448 @@
+{
+  "build": 26990233,
+  "species": {
+    "Allosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalAllosaurusBiteSwimming",
+          "GA_DirectionalAllosaurusBite"
+        ]
+      },
+      "Damage.Pounce.LatchDismount": {
+        "matchingAbility": "GA_Ambush"
+      },
+      "Damage.Pounce.LatchLoop": {
+        "matchingAbility": "GA_Ambush"
+      },
+      "Damage.Pounce.PinLoop": {
+        "matchingAbility": "GA_Ambush"
+      },
+      "Damage.Pounce.GrappleLoop": {
+        "matchingAbility": "GA_Ambush"
+      },
+      "Damage.ClawSwipe": {
+        "matchingAbility": "GA_AllosaurusSwipe"
+      }
+    },
+    "Austroraptor": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalAustroraptorAttack"
+        ]
+      },
+      "Damage.AltBiteSwimming": {
+        "references": [
+          "GA_DirectionalAustroraptorAttackSwimming"
+        ]
+      },
+      "Damage.AltBiteUnderwater": {
+        "references": [
+          "GA_DirectionalAustroraptorAttackUnderwater"
+        ]
+      },
+      "Damage.Pounce.PinLoop": {
+        "matchingAbility": "GA_AustroPounce"
+      },
+      "Damage.Pounce.LatchLoop": {
+        "matchingAbility": "GA_AustroPounce"
+      }
+    },
+    "Beipiosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.Claw": {
+        "matchingAbility": "GA_BeipiaosaurusClawGround"
+      },
+      "Damage.DirectionalClaw": {
+        "references": [
+          "GA_DirectionalBeipiaosaurusClaw"
+        ]
+      },
+      "Damage.DirectionalClawSwimming": {
+        "references": [
+          "GA_DirectionalBeipiaosaurusClawSwimming"
+        ]
+      }
+    },
+    "Boar": {
+      "Damage.Bite": {
+        "balance": true
+      }
+    },
+    "Carnotaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalCarnotaurusBite"
+        ]
+      }
+    },
+    "Ceratosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalCeratosaurusBite",
+          "GA_DirectionalCeratosaurusBiteSwimming"
+        ]
+      }
+    },
+    "Deinosuchus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalDeinosuchusBite"
+        ]
+      },
+      "Damage.Lunge": {
+        "matchingAbility": "GA_Lunge"
+      }
+    },
+    "Diabloceratops": {
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalDiabloceratopsAttack"
+        ]
+      },
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.Flip": {
+        "matchingAbility": "GA_CeratopsianFlip"
+      },
+      "Damage.SprintFlip": {
+        "matchingAbility": "GA_CeratopsianSprintingFlip"
+      },
+      "Damage.Engage": {
+        "references": [
+          "GA_SparEngage"
+        ]
+      },
+      "Damage.Thrash": {
+        "matchingAbility": "GA_ThrashDiabloceratops"
+      }
+    },
+    "Dilophosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalDilophosaurusBite"
+        ]
+      }
+    },
+    "Dryosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      }
+    },
+    "Gallimimus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalGallimimusKick"
+        ]
+      },
+      "Damage.Kick": {
+        "matchingAbility": "GA_GallimimusKickLeft"
+      }
+    },
+    "Herrerasaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalHerrerasaurusBite"
+        ]
+      },
+      "Damage.DropStagger": {
+        "references": [
+          "GA_HerrerasaurusDrop"
+        ]
+      },
+      "Damage.DropKnockdown": {
+        "references": [
+          "GA_HerrerasaurusDrop"
+        ]
+      }
+    },
+    "Hypsilophodon": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Spit.Damage": {
+        "references": [
+          "GA_DirectionalHypsilophodonSpit"
+        ]
+      }
+    },
+    "Kentrosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.Tail": {
+        "references": [
+          "GA_DirectionalKentrosaurusTail"
+        ]
+      },
+      "Damage.PowerSwing": {
+        "references": [
+          "GA_PowerSwingKentrosaurus"
+        ]
+      },
+      "Damage.PowerSwingRunning": {
+        "matchingAbility": "GA_PowerSwingKentrosaurus"
+      },
+      "Damage.DefensiveStanceAttack": {
+        "references": [
+          "GA_DefensiveStanceAttack"
+        ]
+      },
+      "Damage.ShoulderCheck": {
+        "matchingAbility": "GA_KentrosaurusShoulderCheck"
+      }
+    },
+    "Maiasaura": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.StompFirst": {
+        "matchingAbility": "GA_MaiasauraStomp"
+      },
+      "Damage.StompSecond": {
+        "matchingAbility": "GA_MaiasauraStomp"
+      },
+      "Damage.Box": {
+        "references": [
+          "GA_MaiasauraBox"
+        ]
+      },
+      "Damage.Shove": {
+        "matchingAbility": "GA_MaiasauraShove"
+      },
+      "Damage.ForwardSprintShove": {
+        "matchingAbility": "GA_MaiasauraShove"
+      },
+      "Damage.AltBiteBiped": {
+        "references": [
+          "GA_DirectionalMaiasauraBipedAttack"
+        ]
+      },
+      "Damage.StampStationary": {
+        "matchingAbility": "GA_MaiasauraStamp"
+      },
+      "Damage.StampWalking": {
+        "matchingAbility": "GA_MaiasauraStamp"
+      },
+      "Damage.StampTrotting": {
+        "matchingAbility": "GA_MaiasauraStamp"
+      },
+      "Damage.StampSprinting": {
+        "matchingAbility": "GA_MaiasauraStamp"
+      }
+    },
+    "Omniraptor": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalOmniraptorBite"
+        ]
+      },
+      "Damage.Pounce.PinLoop": {
+        "matchingAbility": "GA_Pounce"
+      },
+      "Damage.Pounce.LatchLoop": {
+        "matchingAbility": "GA_Pounce"
+      },
+      "Damage.Bite.Latch.Primary": {
+        "references": [
+          "GA_PounceLatchAttack1"
+        ]
+      },
+      "Damage.Bite.Latch.Secondary": {
+        "references": [
+          "GA_PounceLatchAttack2"
+        ]
+      }
+    },
+    "Oviraptor": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalOviraptorBite",
+          "GA_OviraptorEvade"
+        ]
+      }
+    },
+    "Pachycephalosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalPachycephalosaurusHeadbutt"
+        ]
+      }
+    },
+    "Pteranodon": {
+      "Damage.Bite": {
+        "references": [
+          "GA_BiteFlying"
+        ]
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalPteranodonBite"
+        ]
+      }
+    },
+    "Pterodactylus": {
+      "Damage.Bite": {
+        "references": [
+          "GA_BiteFlying"
+        ]
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalPteranodonBite"
+        ]
+      }
+    },
+    "Stegosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.Tail": {
+        "references": [
+          "GA_DirectionalStegosaurusTail"
+        ]
+      },
+      "Damage.PowerSwing": {
+        "references": [
+          "GA_PowerSwingStegosaurus"
+        ]
+      },
+      "Damage.PowerSwingRunning": {
+        "matchingAbility": "GA_PowerSwingStegosaurus"
+      }
+    },
+    "Tenontosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.Claw": {
+        "references": [
+          "GA_DirectionalTenontosaurusClaw"
+        ]
+      },
+      "Damage.Kick": {
+        "references": [
+          "GA_TenontoKick"
+        ]
+      },
+      "Damage.Tail": {
+        "references": [
+          "GA_TenontoTail"
+        ]
+      }
+    },
+    "Triceratops": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalTriceratopsAttack"
+        ]
+      },
+      "Damage.Thrash": {
+        "matchingAbility": "GA_ThrashTriceratops"
+      },
+      "Damage.Flip": {
+        "matchingAbility": "GA_CeratopsianFlip"
+      },
+      "Damage.SprintFlip": {
+        "matchingAbility": "GA_CeratopsianSprintingFlip"
+      },
+      "Damage.Engage": {
+        "references": [
+          "GA_SparEngage"
+        ]
+      }
+    },
+    "Troodon": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalTroodonBite"
+        ]
+      },
+      "Damage.Pounce.PinLoop": {
+        "matchingAbility": "GA_PounceVenom"
+      }
+    },
+    "Tyrannosaurus": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.Crush": {
+        "matchingAbility": "GA_Crush"
+      },
+      "Damage.Crush.Pin": {
+        "matchingAbility": "GA_Crush"
+      },
+      "Damage.Flip": {
+        "references": [
+          "GA_TyrannosaurusFlip"
+        ]
+      },
+      "Damage.MuzzleSwing": {
+        "references": [
+          "GA_TyrannosaurusMuzzleSwingTap"
+        ]
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalTyrannosaurusBite"
+        ]
+      },
+      "Damage.DirectionalMuzzleSwing": {
+        "references": [
+          "GA_DirectionalTyrannosaurusMuzzleSwing"
+        ]
+      },
+      "Damage.AltBiteSwimming": {
+        "references": [
+          "GA_DirectionalTyrannosaurusBiteSwimming"
+        ]
+      },
+      "Damage.MuzzleSwingHold": {
+        "references": [
+          "GA_TyrannosaurusMuzzleSwingHold"
+        ]
+      }
+    }
+  }
+}

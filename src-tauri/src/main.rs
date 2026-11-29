@@ -1,6 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod sources;
 mod update_installer;
 mod updates;
 mod window_lifecycle;
@@ -66,7 +65,6 @@ fn main() {
         })
         .on_window_event(window_lifecycle::on_window_event)
         .invoke_handler(tauri::generate_handler![
-            sources::open_source,
             updates::check_for_updates,
             updates::open_update_release,
             update_installer::install_update,

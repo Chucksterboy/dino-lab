@@ -4,48 +4,28 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Get **[Dino Lab 0.1.25](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.25)**:
+Get **[Dino Lab 0.1.26](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.26)**:
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.25/Dino-Lab-0.1.25-Windows-Setup.exe)** — install Dino Lab on your computer.
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.25/Dino-Lab-0.1.25-Windows-Portable.exe)** — run the executable directly.
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.26/Dino-Lab-0.1.26-Windows-Setup.exe)** — install Dino Lab on your computer.
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.26/Dino-Lab-0.1.26-Windows-Portable.exe)** — run the executable directly.
 
 ## Features
 
-- Profiles and artwork for 22 playable species, plus eight wildlife entries.
-- Species profiles with independent **Source 1 / Source 2** growth selections and **Prime / Frail** conditions.
-- Growth charts, movement statistics and survival timers in species profiles.
-- A dedicated **Combat Arena** with live library portraits, independent dinosaur, growth, condition and health controls, attack selection and two-way damage estimates.
-- Source 1 comparisons with up to six specimens, including different life stages of the same species and maximum sprint duration at each selected growth.
-- A sortable Source 1 statistics table with independent condition and growth settings for each row.
-- A searchable catalog of 41 active mutations, grouped as Universal, Carnivore and Herbivore, with colour-coded categories and unlock requirements.
-- Independent combat scenarios for both sides, including health-scaled bite force, eligible mutation bonuses, conditional resistance and bleeding.
-- Animated Emerald Lab and Fossil Blueprint background on the opening scene and main workspace, continuous dinosaur artwork motion, animated navigation and reduced-motion preferences.
-- Sanctuary reference overlays on both growth graphs; visible unfocused windows keep animating.
-- Favorites and saved comparison/table settings stored on your device.
-- A GitHub version checker with **Update now** in updater-enabled builds: download, verify, quit and open Windows setup.
+- Browse 23 playable species and eight wildlife entries. Follow weight, HP, bite force and movement from 0–100% growth for each playable species in Prime or Frail condition.
+- Choose both combatants, attacks, growth and starting health in **Combat Arena**. Damage and body-hit estimates use the installed build’s attack values, growth curves and supported mutation effects.
+- Compare up to six specimens, including several growth stages of the same species. Complete Picture displays sortable stats and lets you set growth and condition per row or in bulk.
+- Search 41 mutation descriptions and inspect their recorded effect values. Survival profiles show reserve and recovery times where the game provides the necessary rates.
+- Use animated species artwork and backgrounds, reduced-motion preferences, local favorites and saved comparison setups.
 
-The opening animation lasts 3.5 seconds. **Ctrl K** opens species search, keyboard arrows adjust sliders, and Escape closes preferences.
+**Ctrl K** opens species search. By default, closing the window minimizes Dino Lab to the tray. Click the tray icon to restore the app or choose **Exit Dino Lab** to quit.
 
-**Minimize on close** is enabled by default: X and Alt+F4 send Dino Lab to the Windows tray. Click its tray icon or reopen the shortcut to restore it. Use **tray → Exit Dino Lab** to quit, or turn off Minimize on close in Preferences.
+## Game data and artwork
 
-## Data and calculation model
+Version 0.1.26 uses an offline snapshot of **The Isle: EVRIMA 0.22.164, Steam build 26990233**. The Species Library, Compare, Complete Picture, Mutations and Combat Arena all use data from that build. Installing Dino Lab does not require installing The Isle. A new game patch requires an updated snapshot.
 
-Source 1 uses recorded dashboard growth rows from 25–100% for 21 playable species. Source 2 uses exact workbook keyframes from hatchling onward for all 22 workbook species. The two sources remain independent; intermediate values are not invented or averaged.
+The growth slider selects whole percentages. Base bite damage is the species’ bite balance multiplied by its attack-power curve at the selected growth. A dash marks an unavailable value, including swim speeds under review. Survival times use the stated number of reserve units. Combat counts model repeated hits with the selected conditions. [Data and calculation details](docs/DATA-VALIDATION.md)
 
-Comparisons and the Complete Picture table use Source 1 exclusively. Species without Source 1 records retain unavailable values in these views; their Source 2 profiles remain accessible.
-
-Attack counts are body-hit estimates. Selected mutation conditions and stacking assumptions affect the estimate; a complete fight, bleed damage over time, armor and changing conditions are outside the model. See [the numeric audit](docs/NUMERIC-AUDIT.md), [mutation sources](docs/MUTATIONS-SOURCES.md) and [the combat model](docs/MUTATION-COMBAT-MODEL.md).
-
-Captured source records, formulas and source credits are preserved in the repository. The active app hides BabyBoar, BabyDeer and BabyGoat; adult wildlife remains available.
-
-## Sources and credits
-
-- [Species statistics dashboard](https://theisle-speciesdatadashboard.pages.dev/)
-- [Species stat workbook](https://docs.google.com/spreadsheets/d/15aOvzrA6Wf5SORil4CQdplKLr6wsSGTE7uGitZlSDGM/edit)
-- [Evrima Quick Guide mutations](https://www.evrimaquickguide.com/gameplay/health-statuses/mutations)
-- Species artwork: Evrima Field Guide; per-image references are retained in [the artwork manifest](src/art-manifest.json).
-
-Dino Lab is an independent fan companion for The Isle: EVRIMA.
+Species illustrations are credited separately in the [artwork manifest](src/art-manifest.json). Dino Lab is an independent fan companion.
 
 ## Development
 

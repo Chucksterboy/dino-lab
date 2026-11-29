@@ -3,18 +3,37 @@ import assert from 'node:assert/strict';
 import { Children, createElement, isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import { getSpecies } from '../src/data/index.ts';
 import { SpeciesPage } from '../src/components/SpeciesPage.tsx';
 import { CompareView, TableView } from '../src/components/AnalysisViews.tsx';
 
-test('both source paths omit the removed growth captions, footer strips, survival footer and growth log button',()=>{
+test('Oviraptor opens its game-file profile with the same bundled portrait as the library and arena',()=>{
+ const specimen=getSpecies('Oviraptor')!;
+ const html=renderToStaticMarkup(createElement(SpeciesPage,{specimen,onBack:()=>{},onSelect:()=>{},favorite:false,onFavorite:()=>{},onCompare:()=>{}}));
+ assert.match(html,/<img\b[^>]*src="\/art\/oviraptor\.webp"[^>]*alt="Oviraptor species artwork"/);
+ assert.doesNotMatch(html,/Source [12]|Data source/);
+ assert.match(html,/Omnivore/);
+ const bundled=readFileSync(new URL('../public/art/oviraptor.webp',import.meta.url));
+ assert.equal(bundled.toString('ascii',8,12),'WEBP');
+});
+
+test('Hypsilophodon defaults to the native hatchling-to-elder profile',()=>{
+ const specimen=getSpecies('hypsilophodon')!;
+ const html=renderToStaticMarkup(createElement(SpeciesPage,{specimen,onBack:()=>{},onSelect:()=>{},favorite:false,onFavorite:()=>{},onCompare:()=>{}}));
+ assert.doesNotMatch(html,/Source [12]|Data source/);
+ assert.match(html,/aria-label="Hypsilophodon growth" type="range" min="0" max="100"/);
+ assert.doesNotMatch(html,/> Sanctuary<\/label>/);
+});
+
+test('species profiles omit the removed growth captions, footer strips, survival footer and growth log button',()=>{
  for(const id of ['allosaurus','hypsilophodon']){
   const specimen=getSpecies(id)!;
-  const html=renderToStaticMarkup(createElement(SpeciesPage,{specimen,onBack:()=>{},onSelect:()=>{},favorite:false,onFavorite:()=>{},mechanics:specimen.mechanics,onCompare:()=>{}}));
+  const html=renderToStaticMarkup(createElement(SpeciesPage,{specimen,onBack:()=>{},onSelect:()=>{},favorite:false,onFavorite:()=>{},onCompare:()=>{}}));
   for(const removed of ['growth-source-note','Source 1 growth','Source 2 keyframes','Survival uses Source 1','Toggle logarithmic scale'])assert.ok(!html.includes(removed),`${id}: ${removed}`);
   assert.ok(!/patch (?:unspecified|unlabeled|0\.)/i.test(html));
   assert.ok(html.includes('Growth stage'));
-  assert.ok(html.includes('Data source'));
+  assert.ok(!html.includes('Data source'));
   assert.equal((html.match(/role="tab"/g)??[]).length,3,'combat has moved to its own main navigation tab');
   assert.doesNotMatch(html,/<button\b[^>]*role="tab"[^>]*>Attacks<\/button>/);
   assert.ok(html.includes('8 wildlife entries'));

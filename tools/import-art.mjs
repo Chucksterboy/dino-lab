@@ -1,9 +1,12 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..');
 const names=['allosaurus','austroraptor','beipiaosaurus','carnotaurus','ceratosaurus','deinosuchus','diabloceratops','dilophosaurus','dryosaurus','gallimimus','herrerasaurus','hypsilophodon','kentrosaurus','maiasaura','omniraptor','pachycephalosaurus','pteranodon','stegosaurus','tenontosaurus','triceratops','troodon','tyrannosaurus'];
 await mkdir(path.join(root,'public','art'),{recursive:true});
-const manifest=[];
+// Locally prepared portraits have separate provenance and do not come from EFG.
+const manifestPath=path.join(root,'src','art-manifest.json');
+const existing=JSON.parse(await readFile(manifestPath,'utf8'));
+const manifest=existing.filter(entry=>!names.includes(entry.id));
 for(const id of names){
  const pageUrl=`https://efg.io.vn/playables/${id}?lang=en`;
  const response=await fetch(pageUrl);
@@ -19,4 +22,5 @@ for(const id of names){
  manifest.push({id,path:`/art/${id}.webp`,source:pageUrl,imageUrl:url,credit:'Evrima Field Guide · EVRIMA species artwork',retrievedAt:new Date().toISOString()});
  console.log(id);
 }
-await writeFile(path.join(root,'src','art-manifest.json'),JSON.stringify(manifest,null,2));
+manifest.sort((a,b)=>a.id.localeCompare(b.id));
+await writeFile(manifestPath,JSON.stringify(manifest,null,2));

@@ -5,7 +5,7 @@ import type { Species } from '../data';
 import { artFor } from '../lib/ui';
 
 const heavySpecies=new Set(['diabloceratops','kentrosaurus','maiasaura','stegosaurus','triceratops','tyrannosaurus']);
-const lightSpecies=new Set(['austroraptor','beipiosaurus','beipiaosaurus','dryosaurus','gallimimus','herrerasaurus','hypsilophodon','omniraptor','troodon']);
+const lightSpecies=new Set(['austroraptor','beipiosaurus','beipiaosaurus','dryosaurus','gallimimus','herrerasaurus','hypsilophodon','omniraptor','oviraptor','troodon']);
 
 export function SpeciesArtwork({specimen,eager=false,variant='card'}:{specimen:Species;eager?:boolean;variant?:'card'|'hero'}){
  const ref=useRef<HTMLSpanElement>(null);

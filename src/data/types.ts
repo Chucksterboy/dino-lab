@@ -1,4 +1,5 @@
 export type State = 'Prime' | 'Frail';
+export type Diet = 'Carnivore' | 'Herbivore' | 'Omnivore' | 'Scavenger';
 export type SpeciesKind = 'playable' | 'wildlife';
 export type MetricGroup = 'core' | 'movement' | 'survival' | 'recovery';
 
@@ -29,6 +30,8 @@ export interface Sample {
   peak: boolean;
   evicted: boolean;
   values: Record<string, number | null>;
+  /** Per-stat provenance where the active value comes from a different source than the raw sample. */
+  valueSources?: Record<string, string>;
   /** Exact source text. Blank source cells remain empty strings here. */
   raw: Record<string, string>;
 }
@@ -39,6 +42,9 @@ export interface Mechanic {
   chart: string;
   mode: 'threshold' | 'multiplier' | 'absolute';
   value: number | null;
+  /** Original native damage and bite values for exact growth scaling. */
+  baseDamage?: number;
+  baseBite?: number;
   minGrowth: number;
   color: string;
   description: string;
@@ -46,66 +52,22 @@ export interface Mechanic {
   raw: Record<string, string>;
 }
 
-export interface SheetColumn {
-  /** Zero-based column index in the original grid. */
-  index: number;
-  letter: string;
-  growth: number;
-  /** Displayed percentage; calculations use the exact Stage value above. */
-  growthText: string;
-  state: State;
-  stage: string;
-}
-
-export interface SheetValue {
-  column: number;
-  growth: number;
-  state: State;
-  stage: string;
-  value: number | null;
-  text: string;
-  cell: string;
-}
-
-export interface SheetRow {
-  id: string;
-  /** One-based original row number. */
-  row: number;
-  label: string;
-  category: 'core' | 'movement' | 'attack' | 'formula' | 'metadata';
-  values: SheetValue[];
-}
-
-export interface SheetSnapshot {
-  title: string;
-  sheetId: number;
-  url: string;
-  sourceId: string;
-  patch: string | null;
-  range: string;
-  rawFile: string;
-  /** Formatted source cells. All rows and columns in the bounded snapshot survive. */
-  grid: string[][];
-  columns: SheetColumn[];
-  rows: SheetRow[];
-  attacks: SheetRow[];
-  formulas: { cell: string; formula: string; value: string }[];
-  notes: { cell: string; text: string }[];
-  hyperlinks: { cell: string; url: string }[];
-}
-
 export interface Species {
   id: string;
   name: string;
   aliases: string[];
   kind: SpeciesKind;
+  diet?: Diet | null;
+  nativeTable?: string;
+  nativeBindings?: Record<string, string>;
   samples: Sample[];
   mechanics: Mechanic[];
-  sheet?: SheetSnapshot;
 }
 
 export interface Dataset {
   schemaVersion: number;
+  buildId: number;
+  patch: string;
   importedAt: string;
   sources: DataSource[];
   metrics: Metric[];
@@ -114,11 +76,7 @@ export interface Dataset {
   counts: {
     playable: number;
     wildlife: number;
-    dashboardRows: number;
+    nativeRows: number;
     mechanics: number;
-    sheetTabs: number;
-    sheetFormulas: number;
-    sheetNotes: number;
-    sheetAttacks: number;
   };
 }

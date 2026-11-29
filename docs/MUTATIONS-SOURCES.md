@@ -1,5 +1,7 @@
 # Mutation catalogue: sources and calculation limits
 
+Historical reference for Dino Lab versions through 0.1.25. For the current game-file model, see [Data validation](DATA-VALIDATION.md).
+
 The captured source dataset preserves **all 43 entries** on the requested [Evrima Quick Guide page](https://www.evrimaquickguide.com/gameplay/health-statuses/mutations): **20 universal**, **12 diet-specific**, **9 unlockable**, and **2 removed historical** entries in the original guide structure. The 0.1.7 product displays only the **41 active entries**, grouped by applicability as **27 Universal**, **7 Carnivore** and **7 Herbivore** mutations. Unlockable entries are included in their applicable group and retain their unlock requirements; the historical section and extra clarification badges/notes are omitted from the UI at the user's request. “Current” in the data model means placement in the guide's active list, not independent certification of present game availability.
 
 The complete guide HTML is preserved in `src/data/raw/mutations/eqg-mutations.html`; decoded paragraph/heading evidence is in `eqg-blocks.json`. It was fetched on **28 October 2026 at 14:23 UTC**. The page explicitly warns that it contains outdated information and displays `Last Updated: 9/4/2026`. That date text is retained without choosing between date conventions. No downloaded script was executed.

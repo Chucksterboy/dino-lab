@@ -1,15 +1,14 @@
 import rawDataset from './dataset.json';
-import type { Dataset, Metric, Sample, SheetRow, SheetValue, Species, State } from './types';
+import type { Dataset, Metric, Sample, Species, State } from './types';
 export type * from './types';
 
-/** Full captured reference, including species intentionally hidden from the app. */
+/** Offline snapshot of the installed EVRIMA build. */
 export const sourceDataset = rawDataset as unknown as Dataset;
 const removedSpeciesIds = new Set(['babyboar', 'babydeer', 'babygoat']);
 export function isRemovedSpeciesId(idOrName: string): boolean {
   return removedSpeciesIds.has(idOrName.trim().toLowerCase());
 }
 const activeSpecies = sourceDataset.species.filter(item => !isRemovedSpeciesId(item.id));
-/** User-visible catalog. Source snapshots and sourceDataset remain untouched. */
 export const dataset: Dataset = {
   ...sourceDataset,
   species: activeSpecies,
@@ -17,7 +16,7 @@ export const dataset: Dataset = {
     ...sourceDataset.counts,
     playable: activeSpecies.filter(item => item.kind === 'playable').length,
     wildlife: activeSpecies.filter(item => item.kind === 'wildlife').length,
-    dashboardRows: activeSpecies.reduce((sum, item) => sum + item.samples.length, 0),
+    nativeRows: activeSpecies.reduce((sum, item) => sum + item.samples.length, 0),
     mechanics: activeSpecies.reduce((sum, item) => sum + item.mechanics.length, 0),
   },
 };
@@ -35,7 +34,7 @@ function resolveSpecies(value: Species | string): Species | undefined {
   return typeof value === 'string' ? getSpecies(value) : value;
 }
 
-/** Matches the dashboard's nearest-growth lookup, with lower growth winning ties. */
+/** Select the nearest native sample, using the lower growth point for ties. */
 export function getSample(value: Species | string, growth: number, state: State = 'Prime'): Sample | undefined {
   if (!Number.isFinite(growth)) return undefined;
   return resolveSpecies(value)?.samples.filter(sample => sample.state === state).reduce<Sample | undefined>((best, sample) => !best || Math.abs(sample.growth - growth) < Math.abs(best.growth - growth) ? sample : best, undefined);
@@ -45,11 +44,13 @@ export function getSeries(value: Species | string, metricKey: string, state: Sta
   return (resolveSpecies(value)?.samples ?? []).filter(sample => sample.state === state).map(sample => ({ growth: sample.growth, value: sample.values[metricKey] ?? null, sample }));
 }
 
-/** Source-flagged peak first, matching the dashboard fallback's normalized composite. */
-export function getPeakSample(value: Species | string): Sample | undefined {
-  const samples = resolveSpecies(value)?.samples.filter(sample => sample.state === 'Prime') ?? [];
-  const marked = samples.find(sample => sample.peak);
-  if (marked) return marked;
+export function minimumSampleGrowth(specimen: Species): number {
+  return specimen.samples[0]?.growth ?? 0;
+}
+
+/** Select the highest combined normalized weight, bite and speed for this condition. */
+export function getPeakSample(value: Species | string, state: State = 'Prime'): Sample | undefined {
+  const samples = resolveSpecies(value)?.samples.filter(sample => sample.state === state) ?? [];
   const keys = ['weight', 'bite', 'speed'];
   const ranges = keys.map(key => { const values = samples.flatMap(sample => sample.values[key] == null ? [] : [sample.values[key] as number]); return { min: Math.min(...values), max: Math.max(...values) }; });
   let bestScore = -Infinity; let best: Sample | undefined;
@@ -85,9 +86,4 @@ export function formatMetric(value: number | null | undefined, key: string, incl
   if (metric?.unit === 's') return formatDuration(value);
   const text = formatNumber(value, key === 'weight' ? 0 : 2);
   return includeUnit && metric?.unit ? `${text} ${metric.unit}` : text;
-}
-
-/** Workbook keyframes remain independent from dashboard samples; no interpolation. */
-export function getSheetValue(row: SheetRow, growth: number, state: State = 'Prime'): SheetValue | undefined {
-  return row.values.filter(value => value.state === state).reduce<SheetValue | undefined>((best, value) => !best || Math.abs(value.growth - growth) < Math.abs(best.growth - growth) ? value : best, undefined);
 }

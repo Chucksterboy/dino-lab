@@ -92,3 +92,9 @@
  .combat-arena .combat-results>div:last-child{border-bottom:0}
  .combat-arena .mutation-model-heading{align-items:flex-start;flex-direction:column}
 }
+.arena-conditions{margin-top:14px;border-top:1px solid #69826944;padding-top:12px}
+.arena-conditions>summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--arena-accent)}
+.arena-condition-row,.arena-condition-check{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px}
+.arena-condition-row{justify-content:space-between}
+.arena-condition-row select{max-width:48%;min-width:0}
+.arena-condition-row input[type=range]{max-width:55%}

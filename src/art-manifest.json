@@ -120,6 +120,14 @@
     "retrievedAt": "2026-10-28T00:41:32.638Z"
   },
   {
+    "id": "oviraptor",
+    "path": "/art/oviraptor.webp",
+    "source": "https://www.islanoctis.com/dinosaurs#oviraptor",
+    "imageUrl": "https://www.islanoctis.com/assets/dinos/oviraptor.jpg",
+    "credit": "Isla Noctis · EVRIMA Oviraptor reference; transparent portrait adapted with ImageGen",
+    "retrievedAt": "2026-11-29T17:03:41.526Z"
+  },
+  {
     "id": "pachycephalosaurus",
     "path": "/art/pachycephalosaurus.webp",
     "source": "https://efg.io.vn/playables/pachycephalosaurus?lang=en",
