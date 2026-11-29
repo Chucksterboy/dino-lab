@@ -63,6 +63,13 @@
 .mutation-symbol{display:grid;place-items:center;color:var(--mutation-accent);flex-shrink:0;width:40px;height:42px;border:1px solid color-mix(in srgb,var(--mutation-accent) 25%,transparent);border-radius:10px;background:color-mix(in srgb,var(--mutation-accent) 9%,transparent)}
 .mutation-name-row h3{font-size:19px;line-height:1.35;font-weight:600;letter-spacing:-.45px;color:#edf4e7;padding-top:7px;overflow-wrap:anywhere}
 .mutation-effect{font-size:14px;line-height:1.75;color:#c0ceba;overflow-wrap:anywhere}
+.mutation-detail{margin:10px 0 0;color:#aebfac;font-size:13px;line-height:1.7}
+.mutation-detail strong{color:var(--mutation-accent);margin-right:4px}
+.mutation-examples{width:100%;margin-top:16px;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.mutation-examples caption{text-align:left;font-weight:600;color:#d6e4ce;padding-bottom:7px}
+.mutation-examples th,.mutation-examples td{padding:6px 3px;text-align:right;border-bottom:1px solid #6e8c5a30}
+.mutation-examples thead th{color:#aebeab;font-weight:500;font-size:11px}
+.mutation-examples tr>:first-child{text-align:left;font-weight:500}
 .mutation-progression{margin-top:20px;border-top:1px solid #6e8c5a23;padding-top:13px}
 .mutation-section-label{display:flex;align-items:center;justify-content:space-between;color:#99b28b;font-size:11px;line-height:1.6;letter-spacing:1px;text-transform:uppercase;font-weight:500}
 .mutation-sequence-marks{display:flex;gap:4px;align-items:center}

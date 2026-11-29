@@ -1,6 +1,9 @@
 import capture from './raw/native-mutations.json';
+import { mutationGuide } from './mutation-guide';
+import type { MutationGuide } from './mutation-guide';
 
 export type MutationGroup = 'Universal' | 'Carnivore' | 'Herbivore';
+export const mutationLevels = ['Default', 'Entombed 1', 'Entombed 2'] as const;
 
 export interface Mutation {
   id: string;
@@ -10,7 +13,7 @@ export interface Mutation {
   group: MutationGroup;
   requiresUnlock: boolean;
   values: number[];
-  percentage: boolean;
+  guide?: MutationGuide;
 }
 
 function groupFor(type: string): MutationGroup {
@@ -27,9 +30,6 @@ export function mutationMatchesDiet(type: string, diet: string): boolean {
   return false;
 }
 
-// The native damage calculation uses these coefficients as fractions.
-const damageFractions = new Set(['Hemomania', 'Accelerated Prey Drive', 'Hypermetabolic Inanition', 'Congenital Hypoalgesia']);
-
 export const mutationCatalog: Mutation[] = capture.records.map(record => ({
   id: record.name.toLowerCase().replaceAll(' ', '-'),
   name: record.name,
@@ -37,7 +37,7 @@ export const mutationCatalog: Mutation[] = capture.records.map(record => ({
   group: groupFor(record.type),
   type: record.type,
   requiresUnlock: record.hasRequirement,
-  percentage: damageFractions.has(record.name),
+  guide: mutationGuide[record.name],
   values: record.effect.endsWith(', no value') ? [] : record.effectValues,
 })).sort((left, right) => left.name.localeCompare(right.name, 'en'));
 

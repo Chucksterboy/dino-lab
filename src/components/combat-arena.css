@@ -96,6 +96,8 @@
 .arena-conditions>summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--arena-accent)}
 .arena-condition-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(45%,10rem));align-items:center;gap:12px;margin-top:12px;font-size:13px}
 .arena-condition-row span{min-width:0;overflow-wrap:anywhere}
+.arena-condition-row small{display:block;color:var(--arena-accent);font-size:12px}
+.arena-weight-reduction{margin-top:12px;color:var(--muted);font-size:13px}
 .arena-condition-row select,.arena-condition-row input[type=range]{box-sizing:border-box;width:100%;min-width:0;margin:0}
 .arena-condition-check{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px}
 .arena-condition-check input{flex:none;margin:0}

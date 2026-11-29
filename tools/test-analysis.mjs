@@ -95,9 +95,25 @@ try {
     }
   }
   await checkSourceControls();
+  await page.getByLabel('Your Hypermetabolic Inanition').selectOption('1');
+  await page.getByLabel('Your hunger').focus();
+  await page.getByLabel('Your hunger').press('Home');
+  await page.getByLabel('Your hunger').press('ArrowRight');
+  await expect(page.getByText('+14.85% attack damage', {exact: true})).toBeVisible();
+  await page.getByLabel('Target Congenital Hypoalgesia').selectOption('2');
+  await expect(page.locator('.arena-weight-reduction')).toHaveText('Congenital reduces incoming damage by 0% at these weights.');
   await page.getByRole('button', { name: 'Mutations', exact: true }).click();
-  await page.getByRole('textbox', { name: /search mutations/i }).fill('Hemomania');
+  const mutationSearch = page.getByRole('textbox', { name: /search mutations/i });
+  await mutationSearch.fill('Hemomania');
   await expect(page.getByRole('heading', { name: 'Hemomania', exact: true })).toBeVisible();
+  await mutationSearch.fill('Hypermetabolic');
+  const foodTable = page.getByRole('table', {name: 'Extra damage at each food level'});
+  await expect(foodTable.getByRole('row').filter({has: page.getByRole('rowheader', {name: '50%', exact: true})}).getByRole('cell')).toHaveText(['7.5%', '10%', '12.5%']);
+  await mutationSearch.fill('Congenital');
+  const weights = page.getByRole('table', {name: 'Damage reduction against a 1,000 kg attacker'});
+  await expect(weights.getByRole('row').filter({has: page.getByRole('rowheader', {name: '600 kg'})}).getByRole('cell')).toHaveText(['15%', '20%', '20%']);
+  await mutationSearch.fill('95%');
+  await expect(page.getByRole('heading', {name: 'Gastronomic Regeneration'})).toBeVisible();
   await checkSourceControls();
   if (errors.length) throw new Error(errors.join('\n'));
   console.log('All five tabs passed. Saved selections, growth controls, wildlife, Combat Arena and mutation search passed.');

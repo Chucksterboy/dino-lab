@@ -16,7 +16,7 @@ The sanctuary bee blueprint compares current weight against each species’ `Wei
 
 The base bite is the species' Damage.Bite balance multiplied by its bound AttackPower curve at the selected growth. Combat Arena also includes damage rows associated with an equipped ability by an explicit row reference or a matching ability name. The captured links record which association was used. At constant damage, event counts divide remaining HP by damage and round up. Accelerated Prey Drive switches at 35% remaining health. Hemomania checks bleeding, Hypermetabolic Inanition uses the attacker’s hunger fraction and Congenital Hypoalgesia uses the weight ratio. The arena applies the registered value for the chosen mutation level. The model covers repeated body-hit events with the selected conditions.
 
-The mutation catalog is built from the client’s named mutation records. The capture preserves the category, requirement flag and three effect values. A requirement flag alone does not establish the unlock action.
+The mutation catalog uses the client’s 41 named mutation records. The capture preserves the category, requirement flag and three effect values. The player guide also describes the conditions tested by the code that applies each effect. The two damage tables use the same calculations as Combat Arena. See [Mutation rules and evidence](MUTATION-RULES.md).
 
 Survival and recovery times express the specified reserve in units at the native balance rate. A 100-unit timer is a rate reference. The comparison's sprint time is displayed at the 75% growth baseline.
 

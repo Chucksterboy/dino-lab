@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react';
 import { Dna, Drumstick, Globe2, Leaf, LockKeyhole, Search, X } from 'lucide-react';
 import { getSpecies } from '../data';
 import { dietOf } from '../lib/ui';
-import { mutationCatalog, mutationMatchesDiet, mutationPatch } from '../data/mutations';
+import { mutationCatalog, mutationLevels as levels, mutationMatchesDiet, mutationPatch } from '../data/mutations';
 import type { Mutation, MutationGroup } from '../data/mutations';
+import { congenitalReduction, hungerDamageBonus } from '../lib/mutation-effects';
 
 const styles = {
   Universal: { color: '#caa7ff', icon: Globe2 },
@@ -12,7 +13,6 @@ const styles = {
   Herbivore: { color: '#b8ee75', icon: Leaf },
 };
 const groups = ['Universal', 'Carnivore', 'Herbivore'] as const;
-const levels = ['Default', 'Entombed 1', 'Entombed 2'];
 
 export function filterMutations(items: readonly Mutation[], query = '', group: 'All' | MutationGroup = 'All'): Mutation[] {
   const normalized = query.trim().toLowerCase();
@@ -22,23 +22,59 @@ export function filterMutations(items: readonly Mutation[], query = '', group: '
   return items.filter(item => {
     if (group !== 'All' && item.group !== group) return false;
     if (diet) return mutationMatchesDiet(item.type, diet);
-    const text = [item.name, item.description, item.group, item.type, item.requiresUnlock ? 'Unlock required' : ''].join(' ').toLowerCase();
+    const text = [item.name, item.description, item.group, item.type, item.guide?.effect, item.guide?.detail, item.guide?.unlock, item.guide?.valueLabel, item.requiresUnlock ? 'Unlock required' : ''].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));
   });
 }
 
+const percent = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 2});
+
+function tierValue(mutation: Mutation, value: number) {
+  switch (mutation.guide?.unit) {
+    case 'percent': return percent.format(value);
+    case 'points': return `${Math.round(value * 100)} percentage points`;
+    case 'water': return `${value} water`;
+    case 'multiplier': return `${value}×`;
+    default: return value;
+  }
+}
+
+function DamageExamples({ mutation }: { mutation: Mutation }) {
+  const usesWeight = mutation.id === 'congenital-hypoalgesia';
+  if (!usesWeight && mutation.id !== 'hypermetabolic-inanition') return null;
+  const attackerKg = 1000;
+  const inputs = usesWeight ? [attackerKg, 900, 700, 600, 500] : [100, 75, 50, 25, 0];
+  return <table className="mutation-examples">
+    <caption>{usesWeight ? `Damage reduction against a ${attackerKg.toLocaleString('en')} kg attacker` : 'Extra damage at each food level'}</caption>
+    <thead><tr><th scope="col">{usesWeight ? 'Your weight' : 'Food left'}</th>
+      {levels.map(level => <th key={level} scope="col">{level}</th>)}
+    </tr></thead>
+    <tbody>{inputs.map(input => <tr key={input}>
+      <th scope="row">{usesWeight ? `${input.toLocaleString('en')} kg` : `${input}%`}</th>
+      {mutation.values.map((cap, index) => {
+        const effect = usesWeight ? congenitalReduction(input, attackerKg, cap) : hungerDamageBonus(input, cap);
+        return <td key={levels[index]}>{percent.format(effect)}</td>;
+      })}
+    </tr>)}</tbody>
+  </table>;
+}
+
 export function MutationCard({ mutation }: { mutation: Mutation }) {
   const { icon: Icon, color } = styles[mutation.group];
+  const {guide} = mutation;
   return <article className="mutation-card" style={{ '--mutation-accent': color } as CSSProperties} aria-labelledby={`mutation-${mutation.id}`}>
     <div className="mutation-card-top">
       <span className="mutation-family"><Icon size={14}/>{mutation.group}</span>
       {mutation.requiresUnlock && <span className="mutation-unlockable"><LockKeyhole size={13}/>Unlock required</span>}
     </div>
     <div className="mutation-name-row"><h3 id={`mutation-${mutation.id}`}>{mutation.name}</h3></div>
-    <p className="mutation-effect">{mutation.description}</p>
+    <p className="mutation-effect">{guide?.effect ?? mutation.description}</p>
+    {guide?.detail && <p className="mutation-detail">{guide.detail}</p>}
+    {guide?.unlock && <p className="mutation-detail"><strong>Unlock</strong> {guide.unlock}</p>}
+    <DamageExamples mutation={mutation}/>
     {mutation.values.length > 0 && <div className="mutation-progression">
-      <div className="mutation-section-label">Game effect values</div>
-      <ol>{mutation.values.map((value, index) => <li key={levels[index]}><span className="mutation-step">{levels[index]}</span>{mutation.percentage ? `${Number((value * 100).toFixed(3))}%` : value}</li>)}</ol>
+      <div className="mutation-section-label">{guide?.valueLabel ?? 'Game effect values'}</div>
+      <ol>{mutation.values.map((value, index) => <li key={levels[index]}><span className="mutation-step">{levels[index]}</span>{tierValue(mutation,value)}</li>)}</ol>
     </div>}
   </article>;
 }
@@ -51,7 +87,7 @@ export function MutationsView() {
   const reset = () => { setQuery(''); setGroup('All'); };
   return <div className="mutations-view">
     <header className="mutations-header">
-      <div className="mutations-heading"><div className="mutations-heading-icon" aria-hidden="true"><Dna size={31} strokeWidth={1.5}/><span/></div><div><div className="eyebrow">EVRIMA · {mutationPatch}</div><h1>Mutations<span>.</span></h1><p>Game-file descriptions and default effect values for each life.</p></div></div>
+      <div className="mutations-heading"><div className="mutations-heading-icon" aria-hidden="true"><Dna size={31} strokeWidth={1.5}/><span/></div><div><div className="eyebrow">EVRIMA · {mutationPatch}</div><h1>Mutations<span>.</span></h1><p>See when each mutation activates and how its effect changes with entombment.</p></div></div>
     </header>
     <section className="mutations-toolbar" aria-label="Mutation filters">
       <div className="mutations-search-row"><label className="mutations-search"><Search size={18}/><input aria-label="Search mutations" placeholder="Search by mutation, effect or species…" value={query} onChange={event => setQuery(event.target.value)}/>
