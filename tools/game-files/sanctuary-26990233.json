@@ -1,0 +1,104 @@
+{
+  "buildId": 26990233,
+  "patch": "0.22.164",
+  "source": "TheIsleClient-Win64-Shipping.exe / TICharacterBase.GeneralSettings",
+  "fields": [
+    "WeightThresholdWhenStung",
+    "WeightThresholdWhenSwarmed"
+  ],
+  "blueprint": "/Game/TheIsle/Core/Characters/Blueprints/BP_Bees",
+  "records": {
+    "Allosaurus": {
+      "firstStingKg": 83,
+      "fullSwarmKg": 250
+    },
+    "Austroraptor": {
+      "firstStingKg": 55,
+      "fullSwarmKg": 75
+    },
+    "Beipiosaurus": {
+      "firstStingKg": 0,
+      "fullSwarmKg": 0
+    },
+    "Carnotaurus": {
+      "firstStingKg": 300,
+      "fullSwarmKg": 450
+    },
+    "Ceratosaurus": {
+      "firstStingKg": 325,
+      "fullSwarmKg": 440
+    },
+    "Deinosuchus": {
+      "firstStingKg": 1,
+      "fullSwarmKg": 2
+    },
+    "Diabloceratops": {
+      "firstStingKg": 500,
+      "fullSwarmKg": 700
+    },
+    "Dilophosaurus": {
+      "firstStingKg": 190,
+      "fullSwarmKg": 310
+    },
+    "Dryosaurus": {
+      "firstStingKg": 130,
+      "fullSwarmKg": 0
+    },
+    "Gallimimus": {
+      "firstStingKg": 120,
+      "fullSwarmKg": 200
+    },
+    "Herrerasaurus": {
+      "firstStingKg": 50,
+      "fullSwarmKg": 80
+    },
+    "Hypsilophodon": {
+      "firstStingKg": 0,
+      "fullSwarmKg": 0
+    },
+    "Kentrosaurus": {
+      "firstStingKg": 350,
+      "fullSwarmKg": 450
+    },
+    "Maiasaura": {
+      "firstStingKg": 550,
+      "fullSwarmKg": 750
+    },
+    "Omniraptor": {
+      "firstStingKg": 125,
+      "fullSwarmKg": 200
+    },
+    "Oviraptor": {
+      "firstStingKg": 60,
+      "fullSwarmKg": 65
+    },
+    "Pachycephalosaurus": {
+      "firstStingKg": 300,
+      "fullSwarmKg": 450
+    },
+    "Pteranodon": {
+      "firstStingKg": 0,
+      "fullSwarmKg": 0
+    },
+    "Stegosaurus": {
+      "firstStingKg": 180,
+      "fullSwarmKg": 250
+    },
+    "Tenontosaurus": {
+      "firstStingKg": 300,
+      "fullSwarmKg": 400
+    },
+    "Triceratops": {
+      "firstStingKg": 180,
+      "fullSwarmKg": 250
+    },
+    "Troodon": {
+      "firstStingKg": 0,
+      "fullSwarmKg": 0
+    },
+    "Tyrannosaurus": {
+      "firstStingKg": 200,
+      "fullSwarmKg": 300
+    }
+  }
+}

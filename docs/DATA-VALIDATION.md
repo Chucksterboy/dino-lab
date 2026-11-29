@@ -1,6 +1,6 @@
 # Game-file data validation
 
-Dino Lab 0.1.26 uses the installed EVRIMA client, patch 0.22.164, Steam build 26990233, depot 376212, manifest 4447233542586093770. Species Library, Compare, Complete Picture, Mutations and Combat Arena share this snapshot. Community spreadsheets, earlier in-game measurements and guides do not supply gameplay values in this release.
+Dino Lab uses the installed EVRIMA client, patch 0.22.164, Steam build 26990233, depot 376212, manifest 4447233542586093770. Species Library, Compare, Complete Picture, Mutations and Combat Arena share this snapshot. Combat Arena and Compare additionally use the player-tested injury modifiers described in [Health-dependent combat damage](HEALTH-DAMAGE-MODEL.md).
 
 ## Growth and movement
 
@@ -10,13 +10,15 @@ For wildlife, the adult attribute tables establish weight and maximum health for
 
 Disputed swim values are omitted per species and gait across both conditions. Missing measurements and unresolved effects use null. Prime composite peak is a comparison statistic computed from normalized weight, bite force and sprint speed.
 
+The sanctuary bee blueprint compares current weight against each species’ `WeightThresholdWhenStung` and `WeightThresholdWhenSwarmed` settings. An enabled threshold applies at equality. Zero disables that stage. The importer finds the first crossing on each condition’s native weight curve and keeps fractional growth for both graph markers.
+
 ## Combat and survival
 
 The base bite is the species' Damage.Bite balance multiplied by its bound AttackPower curve at the selected growth. Combat Arena also includes damage rows associated with an equipped ability by an explicit row reference or a matching ability name. The captured links record which association was used. At constant damage, event counts divide remaining HP by damage and round up. Accelerated Prey Drive switches at 35% remaining health. Hemomania checks bleeding, Hypermetabolic Inanition uses the attacker’s hunger fraction and Congenital Hypoalgesia uses the weight ratio. The arena applies the registered value for the chosen mutation level. The model covers repeated body-hit events with the selected conditions.
 
 The mutation catalog is built from the client’s named mutation records. The capture preserves the category, requirement flag and three effect values. A requirement flag alone does not establish the unlock action.
 
-Survival and recovery times express the specified reserve in units at the native balance rate. A 100-unit timer is a rate reference. The comparison's sprint time is displayed at the 75% growth baseline. Unknown growth-specific endurance and sanctuary thresholds remain unavailable.
+Survival and recovery times express the specified reserve in units at the native balance rate. A 100-unit timer is a rate reference. The comparison's sprint time is displayed at the 75% growth baseline.
 
 ## Reproduce the snapshot
 

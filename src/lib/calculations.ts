@@ -14,6 +14,15 @@ export function clampPercent(value: number, minimum = 0): number {
   return Math.max(minimum, Math.min(100, value));
 }
 
+/** Player-tested bite modifiers, applied to the attacker's native growth value. */
+export const FRACTURE_BITE_MULTIPLIER = 0.5;
+
+export function biteStrengthMultiplier(healthPercent: number, fractured: boolean): number {
+  const healthPointsBelowHalf = Math.max(0, 50 - Math.max(10, healthPercent));
+  const healthMultiplier = 1 - healthPointsBelowHalf * 0.0125;
+  return fractured ? healthMultiplier * FRACTURE_BITE_MULTIPLIER : healthMultiplier;
+}
+
 /** Seconds until hunger/water reaches zero; missing source duration is unknown. */
 export function survivalDuration(fullSeconds: OptionalNumber, levelPercent: OptionalNumber): number | null {
   if (!positive(fullSeconds) || !finite(levelPercent)) return null;

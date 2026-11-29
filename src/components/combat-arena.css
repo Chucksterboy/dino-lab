@@ -94,7 +94,9 @@
 }
 .arena-conditions{margin-top:14px;border-top:1px solid #69826944;padding-top:12px}
 .arena-conditions>summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--arena-accent)}
-.arena-condition-row,.arena-condition-check{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px}
-.arena-condition-row{justify-content:space-between}
-.arena-condition-row select{max-width:48%;min-width:0}
-.arena-condition-row input[type=range]{max-width:55%}
+.arena-condition-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(45%,10rem));align-items:center;gap:12px;margin-top:12px;font-size:13px}
+.arena-condition-row span{min-width:0;overflow-wrap:anywhere}
+.arena-condition-row select,.arena-condition-row input[type=range]{box-sizing:border-box;width:100%;min-width:0;margin:0}
+.arena-condition-check{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px}
+.arena-condition-check input{flex:none;margin:0}
+.arena-health .health-damage-summary>span:only-child{text-align:left}

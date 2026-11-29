@@ -60,8 +60,15 @@ export interface Species {
   diet?: Diet | null;
   nativeTable?: string;
   nativeBindings?: Record<string, string>;
+  sanctuary?: Record<State, SanctuaryMarker[]>;
   samples: Sample[];
   mechanics: Mechanic[];
+}
+
+export interface SanctuaryMarker {
+  kind: 'sting' | 'swarm';
+  weightKg: number;
+  growth: number;
 }
 
 export interface Dataset {

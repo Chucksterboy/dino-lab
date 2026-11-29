@@ -3,13 +3,13 @@ import { ArrowDown, ArrowDownUp, ArrowUp, Check, Plus, RotateCcw, Search, Settin
 import { minimumSampleGrowth, dataset, formatDuration, formatMetric, getSample, getSpecies, isRemovedSpeciesId, metricByKey, metrics, species } from '../data';
 import type { Metric, Species, State } from '../data';
 import { accentOf, num, comparisonDifference as percentDifference } from '../lib/ui';
-import { sampleSprintDuration } from '../lib/calculations';
+import { FRACTURE_BITE_MULTIPLIER, sampleSprintDuration } from '../lib/calculations';
 import { GrowthChart, ScatterChart } from './Chart';
 
 type ViewProps = { onSelect: (specimen: Species) => void; notify: (message: string) => void };
 type Selection = { speciesId: string; growth: number; state: State };
 type SelectionInput = { speciesId: string; growth: number; state: State; source?: unknown; column?: unknown };
-type Slot = Selection & { id: string };
+type Slot = Selection & { id: string; fractured: boolean };
 type RowConfig = Record<string, Selection>;
 const COMPARISON_KEY = 'dino-lab-comparison-v1';
 const TABLE_KEY = 'dino-lab-table-v1';
@@ -42,7 +42,8 @@ function comparisonValueFor(slot: Slot, key: string): number | null {
     const sample = getSample(slot.speciesId, slot.growth, slot.state);
     return sampleSprintDuration(sample);
   }
-  return valueFor(slot, key);
+  const value = valueFor(slot, key);
+  return slot.fractured && key === 'bite' && value !== null ? value * FRACTURE_BITE_MULTIPLIER : value;
 }
 
 function SpeciesOptions() {
@@ -79,12 +80,12 @@ function parseComparison(text: string): Slot[] {
     const row = item as Record<string, unknown>;
     const specimen = typeof row.speciesId === 'string' ? getSpecies(row.speciesId) : undefined;
     if (!specimen || !['Prime', 'Frail'].includes(String(row.state)) || typeof row.growth !== 'number' || !Number.isFinite(row.growth)) throw new Error('A slot contains an unknown species, condition or growth.');
-    return { ...normalizeSelection(row as unknown as Selection), id: uid() };
+    return { ...normalizeSelection(row as unknown as Selection), id: uid(), fractured: specimen.kind === 'playable' && row.fractured === true };
   });
 }
 
 function initialSlot(specimen: Species): Slot {
-  return { ...initialSelection(specimen), id: uid() };
+  return { ...initialSelection(specimen), id: uid(), fractured: false };
 }
 
 function defaultSlots(): Slot[] {
@@ -119,10 +120,11 @@ export function CompareView({ onSelect, notify }: ViewProps) {
     notify(`${specimen.name} added to the comparison.`);
   }, [notify, slots.length]);
   useEffect(() => { try { localStorage.setItem(COMPARISON_KEY, serializeSlots(slots)); } catch { /* Storage may be disabled. */ } }, [slots]);
-  const changeSlot = (id: string, patch: Partial<Selection>) => setSlots(previous => previous.map(slot => {
+  const changeSlot = (id: string, patch: Partial<Selection & Pick<Slot, 'fractured'>>) => setSlots(previous => previous.map(slot => {
     if (slot.id !== id) return slot;
     const selection = patchedSelection(slot, patch);
-    return { ...selection, id };
+    const fractured = slot.speciesId === selection.speciesId && (patch.fractured ?? slot.fractured);
+    return { ...selection, id, fractured };
   }));
   const comparedMetrics = metrics.filter(metric => allMetrics || metric.group === 'core' || metric.group === 'movement').flatMap(metric => metric.key === 'speed' ? [metric, MAX_SPRINT_DURATION] : [metric]);
   return <div className="analysis-view compare-view">
@@ -130,11 +132,12 @@ export function CompareView({ onSelect, notify }: ViewProps) {
     <div className="panel comparison-builder">
       <div className="section-heading"><div><h2>Your specimens <span className="muted">{slots.length}/6</span></h2><p className="muted">Add a species twice to compare life stages.</p></div><button className="btn" onClick={() => setSlots([])} disabled={!slots.length}>Clear all</button></div>
       <div className="comparison-slots" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 14 }}>
-        {slots.map(({ id, ...selection }, index) => { const specimen = getSpecies(selection.speciesId)!; return <div className="comparison-slot" key={id} style={{ borderTop: `2px solid ${COLORS[index]}`, padding: 16 }}>
+        {slots.map(({ id, fractured, ...selection }, index) => { const specimen = getSpecies(selection.speciesId)!; return <div className="comparison-slot" key={id} style={{ borderTop: `2px solid ${COLORS[index]}`, padding: 16 }}>
           <div className="section-heading"><span className="tag" style={{ color: COLORS[index] }}>{index === 0 ? 'REFERENCE' : `SPECIMEN ${index + 1}`}</span><button className="btn-icon" aria-label={`Remove specimen ${index + 1}`} onClick={() => setSlots(previous => previous.filter(item => item.id !== id))}><X size={15} /></button></div>
           <select className="specimen-select" aria-label={`Species in comparison slot ${index + 1}`} value={selection.speciesId} onChange={event => changeSlot(id, { speciesId: event.target.value })}><SpeciesOptions /></select>
           <SelectionControls value={selection} onChange={patch => changeSlot(id, patch)} />
           <div className="slot-foot">
+            {specimen.kind === 'playable' && <label className="checkbox-control" style={{marginRight: 'auto'}} title="In-game testing: a head fracture halves bite force."><input type="checkbox" aria-label={`Fractured in comparison slot ${index + 1}`} checked={fractured} onChange={event => changeSlot(id, {fractured: event.target.checked})}/> Fractured</label>}
             <button className="text-button" onClick={() => onSelect(specimen)}>Open species ↗</button>
           </div>
         </div>; })}
@@ -146,7 +149,7 @@ export function CompareView({ onSelect, notify }: ViewProps) {
     {!!slots.length && <>
       <div className="comparison-results">
         <div className="panel"><div className="section-heading"><div><div className="eyebrow">DINO LAB / COMPARISON</div><h2>Numbers that tell the story.</h2></div><label className="checkbox-control"><input type="checkbox" aria-label="Include survival & recovery" checked={allMetrics} onChange={event => setAllMetrics(event.target.checked)} /> Include survival & recovery</label></div>
-          <div className="table-wrap"><table className="comparison-table"><thead><tr><th>Metric</th>{slots.map((slot, index) => <th key={slot.id}><span style={{ color: COLORS[index] }}>{getSpecies(slot.speciesId)!.name}</span><small>{num(slot.growth, 5)}% · {slot.state}</small>{index === 0 && <small>Reference</small>}</th>)}</tr></thead><tbody>{comparedMetrics.map((metric, metricIndex) => {
+          <div className="table-wrap"><table className="comparison-table"><thead><tr><th>Metric</th>{slots.map((slot, index) => <th key={slot.id}><span style={{ color: COLORS[index] }}>{getSpecies(slot.speciesId)!.name}</span><small>{num(slot.growth, 5)}% · {slot.state}{slot.fractured && ' · Fractured'}</small>{index === 0 && <small>Reference</small>}</th>)}</tr></thead><tbody>{comparedMetrics.map((metric, metricIndex) => {
             const groupStart = metricIndex === 0 || comparedMetrics[metricIndex - 1].group !== metric.group;
             const reference = comparisonValueFor(slots[0], metric.key);
             return <tr className={groupStart ? 'metric-group-start' : ''} key={metric.key}>
@@ -154,7 +157,7 @@ export function CompareView({ onSelect, notify }: ViewProps) {
               {slots.map((slot, index) => {
                 const value = index === 0 ? reference : comparisonValueFor(slot, metric.key);
                 const difference = percentDifference(value, reference);
-                const title = `${metric.label} · Game files · ${value ?? 'Unavailable'} ${metric.unit}`.trimEnd();
+                const title = `${metric.label} · ${slot.fractured && metric.key === 'bite' ? 'After head fracture' : 'Game files'} · ${value ?? 'Unavailable'} ${metric.unit}`.trimEnd();
                 return <td key={slot.id} title={title}>
                   <strong>{metric.key === MAX_SPRINT_DURATION.key ? formatDuration(value) : formatMetric(value, metric.key)}</strong>
                   {index > 0 && difference !== null && <small className="comparison-delta">{difference} vs reference</small>}
@@ -164,7 +167,7 @@ export function CompareView({ onSelect, notify }: ViewProps) {
           })}</tbody></table></div><p className="muted table-note">— means the game-file value is unavailable.</p>
         </div>
         <div className="section-heading chart-section-heading"><div><h2>Growth, side by side.</h2><p className="muted">Click a chart to select nearby growth.</p></div><div className="header-actions"><select aria-label="Comparison chart metric" value={chartMetric} onChange={event => setChartMetric(event.target.value)}>{metrics.filter(metric => metric.group === 'core' || metric.group === 'movement').map(metric => <option key={metric.key} value={metric.key}>{metric.label}</option>)}</select><label className="checkbox-control"><input type="checkbox" checked={log} onChange={event => setLog(event.target.checked)} /> Log scale</label></div></div>
-        <div className="comparison-chart-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(310px,1fr))', gap: 16 }}>{slots.map((slot, index) => { const specimen = getSpecies(slot.speciesId)!; return <div className="panel" key={slot.id}><div className="section-heading"><h3 style={{ color: COLORS[index] }}>{specimen.name}</h3><span className="tag">{num(slot.growth, 5)}% · {slot.state}</span></div><p className="muted">Game files · {metricByKey[chartMetric]?.label}</p><GrowthChart specimen={specimen} metric={chartMetric} growth={slot.growth} state={slot.state} log={log} compact onGrowth={growth => changeSlot(slot.id, { growth })} /></div>; })}</div>
+        <div className="comparison-chart-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(310px,1fr))', gap: 16 }}>{slots.map((slot, index) => { const specimen = getSpecies(slot.speciesId)!; return <div className="panel" key={slot.id}><div className="section-heading"><h3 style={{ color: COLORS[index] }}>{specimen.name}</h3><span className="tag">{num(slot.growth, 5)}% · {slot.state}</span></div><p className="muted">{metricByKey[chartMetric]?.label}{slot.fractured && chartMetric === 'bite' && ' · Fractured'}</p><GrowthChart specimen={specimen} metric={chartMetric} growth={slot.growth} state={slot.state} fractured={slot.fractured} log={log} compact onGrowth={growth => changeSlot(slot.id, { growth })} /></div>; })}</div>
         <p className="muted snapshot-note">Offline snapshot · {dataset.importedAt.slice(0, 10)} · Dino Lab</p>
       </div>
     </>}

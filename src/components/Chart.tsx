@@ -1,16 +1,37 @@
 import { useId, useState } from 'react';
 import { getPeakSample, getSample, getSeries, metricByKey } from '../data';
 import type { Species, State } from '../data';
-import { isActiveMechanic, mechanicDamage } from '../lib/calculations';
+import { FRACTURE_BITE_MULTIPLIER, isActiveMechanic, mechanicDamage } from '../lib/calculations';
 import { num } from '../lib/ui';
 
-export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',log=false,onGrowth,compact=false,showOther=true,showMechanics=true,showPeak=true}:{specimen:Species,metric?:string,growth?:number,state?:State,log?:boolean,onGrowth?:(n:number)=>void,compact?:boolean,showOther?:boolean,showMechanics?:boolean,showPeak?:boolean}){
+const sanctuaryStyles = {
+ sting: { label: 'Leave sanctuary · first sting', color: '#ffc773' },
+ swarm: { label: 'Full swarm', color: '#ff928c' },
+};
+
+export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',log=false,onGrowth,compact=false,showOther=true,showMechanics=true,showPeak=true,fractured=false}:{specimen:Species,metric?:string,growth?:number,state?:State,log?:boolean,onGrowth?:(n:number)=>void,compact?:boolean,showOther?:boolean,showMechanics?:boolean,showPeak?:boolean,fractured?:boolean}){
  const id=useId().replaceAll(':','');
  const [hover,setHover]=useState<number|null>(null);
  const [hiddenMechanics,setHiddenMechanics]=useState<string[]>([]);
  const otherState:State=state==='Prime'?'Frail':'Prime';
  type CurvePoint={growth:number,value:number|null};
- const readSeries=(variant:State):CurvePoint[] => getSeries(specimen,metric,variant);
+ const showFracture=fractured&&metric==='bite'&&specimen.kind==='playable';
+ const adjusted=(value:number|null)=>showFracture&&value!==null?value*FRACTURE_BITE_MULTIPLIER:value;
+ const readSeries=(variant:State):CurvePoint[] => {
+  const curve=getSeries(specimen,metric,variant).map(point=>({growth:point.growth,value:adjusted(point.value)}));
+  if(metric==='weight') {
+   for(const marker of specimen.sanctuary?.[variant]??[]) {
+    const i=curve.findIndex(point=>point.growth>=marker.growth);
+    if(i<1) continue;
+    const start=curve[i-1], end=curve[i];
+    if(marker.growth-start.growth>1e-8&&end.growth-marker.growth>1e-8&&
+       start.value!==null&&end.value!==null&&start.value<marker.weightKg&&marker.weightKg<=end.value) {
+     curve.splice(i,0,{growth:marker.growth,value:marker.weightKg});
+    }
+   }
+  }
+  return curve;
+ };
  const series=readSeries(state);
  const otherSeries=showOther?readSeries(otherState):[];
  const valid=(value:number|null|undefined):value is number => value!=null&&Number.isFinite(value)&&(!log||value>0);
@@ -20,7 +41,7 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
  const minG=Math.min(...series.map(point=>point.growth)),maxG=Math.max(...series.map(point=>point.growth));
  const matchingMechanics=specimen.mechanics.filter(mechanic=>isActiveMechanic(mechanic)&&mechanic.chart===metric&&mechanic.value!=null&&Number.isFinite(mechanic.value)&&mechanic.minGrowth<=maxG);
  const ownSample=getSample(specimen,growth,state);
- const ownStat=ownSample?.values[metric]??null;
+ const ownStat=adjusted(ownSample?.values[metric]??null);
  const mechanicCurves=showMechanics?matchingMechanics.filter(mechanic=>!hiddenMechanics.includes(mechanic.id)&&growth>=mechanic.minGrowth).map(mechanic=>({
   mechanic,
   points:mechanic.mode==='threshold'
@@ -49,20 +70,46 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
  const segments:CurvePoint[][]=[];
  for(const point of series){if(valid(point.value)){if(!segments.length||!segments.at(-1)!.length)segments.push([]);segments.at(-1)!.push(point);}else if(segments.at(-1)?.length)segments.push([]);}
  const area=segments.filter(segment=>segment.length).map(segment=>path(segment)+` L${x(segment.at(-1)!.growth)},${H-B} L${x(segment[0].growth)},${H-B} Z`).join(' ');
- const nearest=(value:number)=>points.reduce((a,b)=>Math.abs(a.growth-value)<=Math.abs(b.growth-value)?a:b);
- const selected=nearest(hover??growth);
- const current=ownStat;
+ const sanctuary=(specimen.sanctuary?.[state]??[]).filter(marker=>marker.growth>=minG&&marker.growth<=maxG);
+ function pointerGrowth(event: React.MouseEvent<SVGSVGElement>) {
+  const matrix=event.currentTarget.getScreenCTM();
+  if(!matrix) return null;
+  const local=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+  if(local.x<L-.5||local.x>W-R+.5||local.y<T||local.y>H-B) return null;
+  return minG+Math.max(0,Math.min(1,(local.x-L)/(W-L-R)))*(maxG-minG);
+ }
+ function valueOnCurve(at:number) {
+  const i=series.findIndex(point=>point.growth>=at);
+  if(i<0) return null;
+  const end=series[i];
+  if(!valid(end.value)) return null;
+  if(i===0||end.growth===at) return end.value;
+  const start=series[i-1];
+  if(!valid(start.value)) return null;
+  const fraction=(at-start.growth)/(end.growth-start.growth);
+  const value=transform(start.value)+fraction*(transform(end.value)-transform(start.value));
+  return log?10**value:value;
+ }
+ const selectedGrowth=hover??ownSample?.growth??growth;
+ const selectedValue=hover===null?ownStat:valueOnCurve(hover);
  const peak=showPeak&&specimen.kind==='playable'?getPeakSample(specimen):undefined;
  const peakExplanation='Prime growth with the highest combined normalized weight, bite force and sprint speed.';
  const axisLabel=(value:number)=>value!==0&&Math.abs(value)<.01?value.toExponential(1):num(value,Math.abs(value)<1?3:Math.abs(value)<10?1:0);
- return <div className="growth-chart" onMouseLeave={()=>setHover(null)}>
-  <div className="chart-live"><span className="dot lime"/>{hover==null?`Selected growth · ${num(ownSample?.growth??growth,5)}%`:`${num(selected.growth,5)}% growth`}<strong title={`Game-file value: ${num(hover==null?current:selected.value,12)} ${metricByKey[metric]?.unit??''}`}>{num(hover==null?current:selected.value,metric==='weight'?0:2)} <small>{metricByKey[metric]?.unit}</small></strong></div>
+ return <div className="growth-chart">
+  <div className="chart-live"><span className="dot lime"/>{hover==null?`Selected growth · ${num(selectedGrowth,5)}%`:`${num(Math.round(hover*100)/100,2)}% growth`}<strong title={`${showFracture?'After head fracture':hover===null?'Game-file value':'Plotted value'}: ${num(selectedValue,12)} ${metricByKey[metric]?.unit??''}`}>{num(selectedValue,metric==='weight'&&hover===null?0:2)} <small>{metricByKey[metric]?.unit}</small></strong></div>
   <div className="chart-legend">
    <span className="chart-legend-item"><i style={{backgroundColor:'#b8ee75'}}/>{state}</span>
    {showOther&&otherSeries.some(point=>valid(point.value))&&<span className="chart-legend-item"><i style={{backgroundColor:'#79ded0'}}/>{otherState}</span>}
    {peak&&<span className="chart-legend-item" title={peakExplanation}><i style={{backgroundColor:'#edc77b'}}/>Composite peak {num(peak.growth)}%</span>}
+   {sanctuary.map(marker=>{
+    const {label,color}=sanctuaryStyles[marker.kind];
+    return <span className="chart-legend-item" key={marker.kind}><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path fill={color} d={marker.kind==='sting'?'M5 0 10 5 5 10 0 5Z':'M1 1H9V9H1Z'}/></svg>{label} {num(marker.growth,2)}% · {num(marker.weightKg)} kg</span>;
+   })}
+   {specimen.sanctuary?.[state].length===0&&<span className="chart-legend-item">Unaffected by sanctuary bees</span>}
   </div>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${specimen.name} ${metricByKey[metric]?.label??metric} by growth${log?', logarithmic scale':''}`} onMouseMove={event=>{const bounds=event.currentTarget.getBoundingClientRect();setHover(minG+Math.max(0,Math.min(1,((event.clientX-bounds.left)/bounds.width*W-L)/(W-L-R)))*(maxG-minG));}} onClick={()=>hover!=null&&onGrowth?.(selected.growth)}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${specimen.name} ${metricByKey[metric]?.label??metric} by growth${log?', logarithmic scale':''}`}
+   onPointerMove={event=>setHover(pointerGrowth(event))} onPointerLeave={()=>setHover(null)} onPointerCancel={()=>setHover(null)}
+   onClick={event=>{const at=pointerGrowth(event);const sample=at===null?undefined:getSample(specimen,at,state);if(sample) onGrowth?.(sample.growth);}}>
    <defs>
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#b8ee75" stopOpacity=".21"/><stop offset="100%" stopColor="#b8ee75" stopOpacity="0"/></linearGradient>
     <clipPath id={`${id}-plot`}><rect x={L} y={T} width={W-L-R} height={H-T-B}/></clipPath>
@@ -80,7 +127,15 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
     <path d={d} fill="none" stroke="#b8ee75" strokeWidth="2.5" strokeLinejoin="round"/>
    </g>
    {peak&&peak.growth>=minG&&peak.growth<=maxG&&<g><line x1={x(peak.growth)} x2={x(peak.growth)} y1={T} y2={H-B} stroke="#edc77b" strokeDasharray="2 5" opacity=".55"/><path d={`M${x(peak.growth)-4},${T-6} L${x(peak.growth)+4},${T-6} L${x(peak.growth)},${T-1} Z`} fill="#edc77b"/><title>{peakExplanation}</title></g>}
-   {(hover!=null||valid(current))&&<g><line x1={x(selected.growth)} x2={x(selected.growth)} y1={T} y2={H-B} stroke="#a8b6ad" strokeDasharray="3 5" opacity=".5"/><circle cx={x(selected.growth)} cy={y(selected.value)} r="5" fill="#b8ee75" stroke="#17201b" strokeWidth="3"/></g>}
+   {sanctuary.map(marker=>{
+    const {label,color}=sanctuaryStyles[marker.kind];
+    const first=marker.kind==='sting';
+    return <g key={marker.kind} transform={`translate(${x(marker.growth)} 0)`}><title>{`${label} at ${num(marker.growth,2)}% growth · ${num(marker.weightKg)} kg`}</title>
+     <line x1="0" x2="0" y1={T} y2={H-B} stroke={color} strokeDasharray={first?'5 4':'2 3'} opacity=".8"/>
+     {first?<path d={`M0 ${T-10} l4 4 -4 4 -4 -4 Z`} fill={color}/>:<rect x="-3.5" y={H-B+1} width="7" height="7" fill={color}/>}
+    </g>;
+   })}
+   {(hover!=null||valid(selectedValue))&&<g className="chart-crosshair" pointerEvents="none"><line x1={x(selectedGrowth)} x2={x(selectedGrowth)} y1={T} y2={H-B} stroke="#a8b6ad" strokeDasharray="3 5" opacity=".65"/>{valid(selectedValue)&&<circle cx={x(selectedGrowth)} cy={y(selectedValue)} r="5" fill="#b8ee75" stroke="#17201b" strokeWidth="3"/>}</g>}
   </svg>
   {showMechanics&&matchingMechanics.length>0&&!compact&&<div className="chart-mechanic-toggles" aria-label="Visible mechanic curves">{matchingMechanics.map(mechanic=><button type="button" key={mechanic.id} className={`chart-mechanic-toggle ${hiddenMechanics.includes(mechanic.id)||growth<mechanic.minGrowth?'is-muted':''}`} aria-pressed={!hiddenMechanics.includes(mechanic.id)&&growth>=mechanic.minGrowth} disabled={growth<mechanic.minGrowth} title={mechanic.description} onClick={()=>setHiddenMechanics(previous=>previous.includes(mechanic.id)?previous.filter(value=>value!==mechanic.id):[...previous,mechanic.id])}><i style={{backgroundColor:mechanic.color}}/>{mechanic.name}{growth<mechanic.minGrowth?` · from ${num(mechanic.minGrowth)}%`:''}</button>)}</div>}
   {log&&<div className="chart-scale-note">Logarithmic scale · zero and negative values are omitted.</div>}

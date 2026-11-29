@@ -1,6 +1,6 @@
 # Health-dependent combat damage
 
-Historical reference for Dino Lab versions through 0.1.25. For the current game-file model, see [Data validation](DATA-VALIDATION.md).
+Dino Lab applies these in-game measurements to the base stats from the installed EVRIMA snapshot.
 
 The user supplied in-game displayed bite-force measurements for four Frail dinosaurs on 30 October 2026 and explicitly selected a shared percentage model for all playable dinosaurs. The user also confirmed no further bite-force reduction below 10% HP.
 
@@ -32,10 +32,6 @@ The user corrected Carno's 30% reading from 65.50 to 67.50, and Cera's 49% readi
 
 ## Integration
 
-The health multiplier applies once to a playable attacker's unrounded selected base damage before outgoing mutation bonuses and the recipient's defense. Reversing combatant roles applies the target's own health to incoming damage. Recipient health separately controls remaining HP and the existing Prey Drive threshold. The selected attacker health stays fixed throughout each one-sided event-count estimate; this is not a reciprocal fight simulation. The “Without mutations” baseline retains the health penalty.
+Combat Arena applies each playable attacker's health multiplier to its game-file bite at the selected growth and condition. A head fracture multiplies the result by 0.5. At 10% HP or below, a fractured dinosaur retains 25% of its healthy bite. Bite-based attacks use that adjusted bite before applying the selected mutations. Each direction of the matchup uses the attacker's starting health and the recipient's remaining HP.
 
-Both health controls show primary bite force after the health penalty and the percentage reduction. Those compact readings exclude mutation modifiers; the main results include selected attack and mutation scenarios. Healthy source values remain the inputs and are never overwritten or pre-scaled, avoiding a double penalty.
-
-Source 1 remains the default matchup source. Only a playable species with **zero Source 1 samples** uses its Source 2 primary bite and weight/HP together. This currently covers Hypsilophodon, including selection as the target. Existing Source 1 profiles never borrow missing individual fields from Source 2. Hypsi Frail at 100% uses its captured Source 2 bite of 1.4 and weight/HP of 20; at 10% HP its bite is 0.7 and remaining HP is 2. Unknown special-attack values remain unknown. Raw source records are unchanged.
-
-Wildlife damage remains its original reference value; no measured dinosaur wound curve is inferred for AI animals. Existing tick and unverified venom classifications and calculation caveats remain in the scenario UI. The Source 1 modifier panel, Source 2 reference panel and bottom primary-damage notice are removed at the user's request, while their captured data remains available to the model and source audits.
+Compare applies the fracture multiplier to the selected specimen's bite reading, relative differences and bite curves. Wildlife use their fixed reference damage.

@@ -137,7 +137,7 @@ test('comparison shows native adult sprint time per 100 stamina and uses unround
   });
 });
 
-test('comparison discards legacy fracture flags and uses the native bite in every slot',()=>{
+test('comparison restores boolean fractures per slot and scales the native bite table and curves',()=>{
   const allo = { speciesId:'allosaurus', source:'dashboard', column:7, growth:75, state:'Prime' };
   withSaved({'dino-lab-comparison-v1':{slots:[
     {...allo, fractured:true},
@@ -148,8 +148,10 @@ test('comparison discards legacy fracture flags and uses the native bite in ever
     const html=renderDriven(CompareView,[
       tree=>labelled(tree,'Comparison chart metric').props.onChange({target:{value:'bite'}}),
     ],tree=>{savedSelections=compareSelections(tree);});
-    assert.deepEqual(comparisonReadings(html,'Bite force'),['120','120','2']);
-    assert.doesNotMatch(html,/fractured|after head fracture/i);
+    assert.deepEqual(comparisonReadings(html,'Bite force'),['60','120','1']);
+    assert.match(html,/After head fracture: 60/);
+    const reversed=renderDriven(CompareView,[tree=>labelled(tree,'Fractured in comparison slot 1').props.onChange({target:{checked:false}})]);
+    assert.deepEqual(comparisonReadings(reversed,'Bite force'),['120','120','1']);
     for(const selection of savedSelections) assert.deepEqual(Object.keys(selection).sort(),['growth','speciesId','state']);
   });
 });

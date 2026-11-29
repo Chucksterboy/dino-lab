@@ -50,9 +50,27 @@ test('all species render their native curves on both scales and handle missing m
           const markup=render({specimen,state,metric,log});
           assert.doesNotMatch(markup,/="[^"]*(?:NaN|Infinity|undefined)[^"]*"/);
           assert.ok(markup.includes('<svg')||markup.includes('chart-empty'),specimen.name);
-          assert.doesNotMatch(markup,/Source [12]|sanctuary-overlay/i);
+          assert.doesNotMatch(markup,/Source [12]/i);
         }
       }
+    }
+  }
+});
+
+test('growth charts show the two sanctuary thresholds independently in every metric and condition', () => {
+  for (const state of ['Prime','Frail'] as const) {
+    for (const metric of ['weight','bite','speed']) {
+      const trike = render({ specimen: getSpecies('Triceratops')!, state, metric });
+      assert.match(trike, /Leave sanctuary · first sting 35\.41% · 180 kg/);
+      assert.match(trike, /Full swarm 35\.89% · 250 kg/);
+      const dryo = render({ specimen: getSpecies('Dryosaurus')!, state, metric });
+      assert.match(dryo, /Leave sanctuary · first sting 75% · 130 kg/);
+      assert.doesNotMatch(dryo, /Full swarm/);
+    }
+    for (const name of ['Beipiosaurus','Hypsilophodon','Pteranodon','Troodon']) {
+      const markup = render({ specimen: getSpecies(name)!, state });
+      assert.match(markup, /Unaffected by sanctuary bees/);
+      assert.doesNotMatch(markup, /Leave sanctuary|Full swarm/);
     }
   }
 });

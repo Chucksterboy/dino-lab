@@ -62,8 +62,8 @@ function reading(markup:string,label:string){
  assert.ok(value,`${label} reading exists`);return Number(value.replaceAll(',',''));
 }
 const number=(value:string|undefined)=>Number(value?.replaceAll(',',''));
-const yourDamage=(markup:string)=>number(markup.match(/Your base damage \/ event<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]);
-const theirDamage=(markup:string)=>number(markup.match(/Base damage per event: ([\d.,]+)/)?.[1]);
+const yourDamage=(markup:string)=>number(markup.match(/Your damage \/ event<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]);
+const theirDamage=(markup:string)=>number(markup.match(/Damage per event: ([\d.,]+)/)?.[1]);
 
 test('the standalone arena starts with two complete portrait and health panels and every retained dinosaur',()=>{
  const markup=renderArena();
@@ -120,13 +120,13 @@ test('species, growth, condition, health and shared artwork update independently
  assert.ok(!markup.includes('alt="Allosaurus species artwork"'));
  assert.ok(!markup.includes('alt="Triceratops species artwork"'));
  const yourSample=getSample('gallimimus',88,'Frail')!,targetSample=getSample('ceratosaurus',40,'Frail')!;
- const outgoing=yourSample.values.bite!,incoming=targetSample.values.bite!;
+ const outgoing=yourSample.values.bite!*.9875,incoming=targetSample.values.bite!*.625;
  assert.ok(Math.abs(yourDamage(markup)-outgoing)<=.00501);
  assert.ok(Math.abs(theirDamage(markup)-incoming)<=.00501);
  assert.ok(Math.abs(reading(markup,'Your bite force')-outgoing)<=.00501);
  assert.ok(Math.abs(reading(markup,'Target bite force')-incoming)<=.00501);
- assert.equal(number(markup.match(/Events at base damage vs Ceratosaurus<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]),Math.ceil(targetSample.values.hp!*.2/outgoing));
- assert.equal(number(markup.match(/Their events at base damage vs you<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]),Math.ceil(yourSample.values.hp!*.49/incoming));
+ assert.equal(number(markup.match(/Events to defeat Ceratosaurus<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]),Math.ceil(targetSample.values.hp!*.2/outgoing));
+ assert.equal(number(markup.match(/Their events to defeat you<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]),Math.ceil(yourSample.values.hp!*.49/incoming));
 });
 
 test('both growth inputs respect their own native growth limits while wildlife retains a fixed reference',()=>{
@@ -188,14 +188,14 @@ test('choosing a native ability updates only its own combatant, and species chan
  assert.equal(yourDamage(changed),2);
  assert.equal(theirDamage(changed),40);
  assert.match(changed,/Hypsilophodon species artwork/);
- assert.doesNotMatch(changed,/Fractured|Venom stage|workbook|dashboard/i);
+ assert.doesNotMatch(changed,/Venom stage|workbook|dashboard/i);
 });
 
 test('adult Allosaurus claw retains exact native damage and hit count', () => {
  const claw=getSpecies('Allosaurus')!.mechanics.find(m=>m.raw['Balance row']==='Damage.ClawSwipe')!;
  const matchup=renderArena([{id:'attack',value:claw.id}]);
  assert.equal(yourDamage(matchup),250);
- assert.match(matchup,/Events at base damage vs Triceratops<\/span><strong>38<\/strong>/);
+ assert.match(matchup,/Events to defeat Triceratops<\/span><strong>38<\/strong>/);
 });
 
 test('Hypsi spit follows native growth and condition, including hatchlings', () => {
@@ -217,4 +217,28 @@ test('equipped native mutation levels respond to both combatants’ conditions a
  const changed=renderArena([...base,{aria:'Your species',value:'oviraptor'}]);
  assert.equal(yourDamage(changed),17);
  assert.doesNotMatch(changed,/Your Hemomania/);
+});
+
+test('the measured health curve and fracture stack on every playable bite, with a floor below 10% HP',()=>{
+ for(const specimen of playableSpecies){
+  const base=getSample(specimen,75,'Prime')!.values.bite!;
+  for(const [health,factor] of [[100,1],[50,1],[49,.9875],[40,.875],[30,.75],[22,.65],[20,.625],[10,.5],[1,.5]]){
+   const markup=renderArena([{aria:'Your starting health percentage',value:String(health)},{aria:'Your fractured',checked:true}],{specimen});
+   assert.ok(Math.abs(reading(markup,'Your bite force')-base*factor*.5)<.000051,specimen.name+' at '+health+'% health');
+   assert.equal(yourDamage(markup),reading(markup,'Your bite force'));
+  }
+ }
+});
+
+test('injury scales a selected attack once before mutations, and each side keeps its own fracture',()=>{
+ const claw=getSpecies('Allosaurus')!.mechanics.find(m=>m.raw['Balance row']==='Damage.ClawSwipe')!;
+ const actions=[{id:'attack',value:claw.id},{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'40'},{aria:'Your Hemomania',value:'1'},{aria:'Target bleeding',checked:true}];
+ const markup=renderArena(actions);
+ assert.ok(markup.includes('Your first damage / event</span><strong title="Damage.ClawSwipe">114.8438'));
+ assert.equal(reading(markup,'Target bite force'),900);
+ const both=renderArena([...actions,{aria:'Target fractured',checked:true}]);
+ assert.equal(reading(both,'Target bite force'),450);
+ const wildlife=renderArena([...actions,{aria:'Your species',value:'boar'},{aria:'Your starting health percentage',value:'1'}]);
+ assert.doesNotMatch(wildlife,/aria-label="Your fractured"/);
+ assert.equal(reading(wildlife,'Your bite force'),40);
 });

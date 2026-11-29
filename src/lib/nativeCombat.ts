@@ -6,6 +6,7 @@ type Name = typeof combatMutationNames[number];
 type Tier = 0 | 1 | 2 | 3;
 export type ArenaConditions = {
   tiers: Record<Name, Tier>;
+  fractured: boolean;
   hunger: number;
   bleeding: boolean;
 };
@@ -17,7 +18,7 @@ const PREDATION_THRESHOLD = 0.35;
 const WEIGHT_DIFFERENCE_FACTOR = 0.5;
 
 export function initialConditions(): ArenaConditions {
-  return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false};
+  return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false, fractured:false};
 }
 
 export function canEquip(name: Name, diet: string): boolean {

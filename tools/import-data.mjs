@@ -165,6 +165,30 @@ function growthSamples(specimen, curves) {
   return samples;
 }
 
+function sanctuaryMarkers(name, weightChannels, limits) {
+  if (!limits || ![limits.firstStingKg, limits.fullSwarmKg].every(n => Number.isFinite(n) && n >= 0))
+    throw new Error('Missing or invalid sanctuary weights for ' + name);
+  const markers = { Frail: [], Prime: [] };
+  for (const [channel, state] of ['Frail', 'Prime'].entries()) {
+    const keys = weightChannels[channel];
+    // Include native knots between whole-percent samples (e.g. Triceratops).
+    const stops = [...new Set([0, ...keys.map(key => key.Time).filter(t => t > 0 && t < 1), 1])].sort((a, b) => a - b);
+    for (const [kind, weightKg] of [['sting', limits.firstStingKg], ['swarm', limits.fullSwarmKg]]) {
+      if (weightKg === 0) continue;
+      const i = stops.findIndex(time => evaluateCurve(keys, time) >= weightKg);
+      if (i < 0) continue;
+      let low = stops[Math.max(0, i - 1)], high = stops[i];
+      for (let step = 0; step < 48 && low < high; step++) {
+        const mid = (low + high) / 2;
+        if (evaluateCurve(keys, mid) >= weightKg) high = mid;
+        else low = mid;
+      }
+      markers[state].push({ kind, weightKg, growth: high * 100 });
+    }
+  }
+  return markers;
+}
+
 async function readDiets(input) {
   const capture = await read(path.join(dataDir,'raw/native-diets.json'));
   if (capture.buildId !== input.buildId || capture.patch !== input.patch) throw new Error('Native diet capture version mismatch.');
@@ -181,10 +205,13 @@ async function readDiets(input) {
 async function buildDataset(input) {
   if (input.buildId !== build.buildId) throw new Error('Unexpected engine build for the current audit.');
   const diets = await readDiets(input);
+  const beeLimits = await read(path.join(nativeDir, 'sanctuary-26990233.json'));
+  if (beeLimits.buildId !== input.buildId || beeLimits.patch !== input.patch) throw new Error('Sanctuary capture version mismatch.');
   const playable = input.species.map(specimen => ({
     id: specimen.name.toLowerCase(), name: specimen.name,
     aliases: specimen.nativeName === specimen.name ? [] : [specimen.nativeName],
     kind: 'playable', diet: diets.get(specimen.name) ?? null, nativeTable: specimen.table, nativeBindings: specimen.bindings,
+    sanctuary: sanctuaryMarkers(specimen.name, input.curves[specimen.bindings.weight], beeLimits.records[specimen.name]),
     samples: growthSamples(specimen,input.curves), mechanics: specimen.mechanics,
   }));
   const wildlife = await read(path.join(dataDir,'raw/native-wildlife.json'));

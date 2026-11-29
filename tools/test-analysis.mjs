@@ -14,6 +14,31 @@ try {
   await expect(page.getByRole('heading', { name: 'Oviraptor', exact: true })).toBeVisible();
   await expect(page.getByLabel('Oviraptor growth', { exact: true })).toHaveValue('75');
   await checkSourceControls();
+  const chart = page.locator('.growth-chart').first();
+  await expect(chart.locator('.chart-legend')).toContainText('Leave sanctuary · first sting 52.42% · 60 kg');
+  await expect(chart.locator('.chart-legend')).toContainText('Full swarm 55.91% · 65 kg');
+  for (const width of [1840, 860]) {
+    await page.setViewportSize({width, height: 950});
+    const plot = chart.locator(':scope > svg');
+    await plot.scrollIntoViewIfNeeded();
+    const top = await plot.locator('.chart-gridline').first().boundingBox();
+    const bottom = await plot.locator('.chart-gridline').last().boundingBox();
+    const y = (top.y + bottom.y) / 2;
+    for (const fraction of [0.017, 0.523, 0.981]) {
+      const x = Math.round(top.x + fraction * top.width);
+      await page.mouse.move(x, y);
+      await expect.poll(async () => {
+        const dot = await plot.locator('.chart-crosshair circle').boundingBox();
+        return dot ? Math.abs(dot.x + dot.width / 2 - x) : Infinity;
+      }).toBeLessThan(1);
+    }
+    // Dispatch a click at a new location without a preceding move (e.g. touch).
+    const clickX = Math.round(top.x + 0.32 * top.width);
+    await plot.dispatchEvent('click', { clientX: clickX, clientY: y });
+    await expect(page.getByLabel('Oviraptor growth', {exact: true})).toHaveValue('32');
+    await page.mouse.move(top.x - 5, y);
+    await expect(chart.locator('.chart-live')).toContainText('Selected growth · 32%');
+  }
   for (const name of ['Movement', 'Survival', 'Overview']) {
     await page.getByRole('tab', { name, exact: true }).click();
     await checkSourceControls();
@@ -27,10 +52,12 @@ try {
   await growth.press('Tab');
   await expect(page.getByLabel('Oviraptor growth', { exact: true })).toHaveValue('0');
   await page.getByLabel('Oviraptor condition').selectOption('Frail');
+  await page.getByLabel('Fractured in comparison slot 1').check();
   await checkSourceControls();
   await page.reload();
   await page.getByRole('button', { name: 'Compare species', exact: true }).click();
   await expect(first).toHaveValue('oviraptor');
+  await expect(page.getByLabel('Fractured in comparison slot 1')).toBeChecked();
   await expect(page.getByLabel('Oviraptor condition')).toHaveValue('Frail');
   await expect(growth).toHaveValue('0');
 
@@ -46,6 +73,27 @@ try {
   await page.getByRole('button', { name: 'Combat Arena', exact: true }).click();
   await page.locator('#your-species').selectOption('oviraptor');
   await expect(page.getByLabel('Your bite force')).toHaveText('17');
+  await page.getByLabel('Your starting health percentage').fill('10');
+  await page.getByLabel('Your fractured').check();
+  await expect(page.getByLabel('Your bite force')).toHaveText('4.25');
+
+  // Both sets of mutation controls share the species selector's left and right insets.
+  await page.getByLabel('Your species', {exact: true}).selectOption('allosaurus');
+  for (const summary of await page.locator('.arena-conditions summary').all()) await summary.click();
+  for (const width of [1452, 1100, 740]) {
+    await page.setViewportSize({width, height: 950});
+    for (const card of await page.locator('.arena-combatant').all()) {
+      const aligned = await card.evaluate(element => {
+        const guide = element.querySelector('.arena-species-select select').getBoundingClientRect();
+        return [...element.querySelectorAll('.arena-condition-row')].every(row => {
+          const label = row.firstElementChild.getBoundingClientRect();
+          const control = row.lastElementChild.getBoundingClientRect();
+          return Math.abs(label.left - guide.left) < 1 && Math.abs(control.right - guide.right) < 1 && label.right < control.left;
+        });
+      });
+      expect(aligned).toBe(true);
+    }
+  }
   await checkSourceControls();
   await page.getByRole('button', { name: 'Mutations', exact: true }).click();
   await page.getByRole('textbox', { name: /search mutations/i }).fill('Hemomania');
