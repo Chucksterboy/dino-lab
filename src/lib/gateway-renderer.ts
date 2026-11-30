@@ -1,6 +1,6 @@
 import { MAP_EDGE, MAP_SPAN } from './gateway-map';
 import type { AtlasFrame } from './gateway-frame';
-import { featureInk, paintFeature, paperGrain } from './gateway-art';
+import { grassInk, paintGrass, paperGrain } from './gateway-art';
 
 type Region = { name: string; x: number; y: number };
 const ROOT = '/map/';
@@ -426,10 +426,11 @@ export class GatewayRenderer {
         ctx.restore();
       }
     }
+    if (camera.zoom < 3.5) return;
+    const surfaceLevel = Math.max(0, Math.ceil(Math.log2((size * pixelRatio) / 384)));
     ctx.save();
-    if (camera.zoom >= 3.5 && this.clipLand(ctx, left, top, size / 16, ranges(16))) {
+    if (this.clipLand(ctx, left, top, size / 16, ranges(16))) {
       this.ground(ctx, width, height, left, top, size, scale, camera.zoom);
-      const surfaceLevel = Math.max(0, Math.ceil(Math.log2((size * pixelRatio) / 384)));
       const rockLevel = Math.min(7, surfaceLevel);
       this.drawSurface('geology', ctx, left, top, size, rockLevel, ranges(2 ** rockLevel));
       // Include neighbouring cells containing large meshes whose centres are off screen.
@@ -471,28 +472,22 @@ export class GatewayRenderer {
                 ctx.rotate((data.getUint8(p + 7) * Math.PI) / 128);
                 ctx.drawImage(image, sx, sy, sw, sh, -w, -h, 2 * w, 2 * h);
                 ctx.restore();
-              } else if (radius < 2.75) {
-                ctx.fillStyle = featureInk[role];
-                ctx.fillRect(x - w * 0.7, y - h * 0.7, Math.max(0.8, w * 1.4), Math.max(0.8, h * 1.4));
-              } else {
-                paintFeature(
-                  ctx,
-                  role,
-                  x,
-                  y,
-                  w,
-                  h,
-                  (data.getUint8(p + 7) * Math.PI) / 128,
-                  role === 0 ? this.art('botany.webp') : undefined,
-                );
+              } else if (role === 0) {
+                if (radius < 2.75) {
+                  ctx.fillStyle = grassInk;
+                  ctx.fillRect(x - w * 0.7, y - h * 0.7, Math.max(0.8, w * 1.4), Math.max(0.8, h * 1.4));
+                } else {
+                  paintGrass(ctx, x, y, w, h, (data.getUint8(p + 7) * Math.PI) / 128, this.art('botany.webp'));
+                }
               }
             }
           }
         }
-      const buildingLevel = Math.min(8, surfaceLevel);
-      this.drawSurface('structures', ctx, left, top, size, buildingLevel, ranges(2 ** buildingLevel));
     }
     ctx.restore();
+    // Architecture tiles already test terrain and water elevation, including raised bridge decks.
+    const buildingLevel = Math.min(8, surfaceLevel);
+    this.drawSurface('structures', ctx, left, top, size, buildingLevel, ranges(2 ** buildingLevel));
   }
   private drawOverviewLabels(ctx: OffscreenCanvasRenderingContext2D, frame: AtlasFrame) {
     const { camera, width, height, scale } = frame;

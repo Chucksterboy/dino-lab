@@ -7,12 +7,23 @@ function NavIconFrame({ size = 26, children, className }: NavIconProps & { child
   return <svg className={'nav-glyph ' + className} width={size} height={size} viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>;
 }
 
-export function GatewayMapIcon({size}: NavIconProps) {
+export function GatewayMapIcon({ size }: NavIconProps) {
+  const route = 'M5.3 17.8 9.6 12.7 14.4 15.1 20.4 10.8';
   return <NavIconFrame size={size} className="nav-map">
-    <path d="m2.8 6.5 6.8-2.7 6.5 2.7 7.1-2.7v15.7l-7.1 2.7-6.5-2.7-6.8 2.7Z" fill="#22453c" stroke="#a2d9ad"/>
-    <path d="M9.6 4v15.4m6.5-12.7V22" stroke="#78b499" strokeWidth="1"/>
-    <path d="m5.8 16.4 4.8-4.5 4.3 2.4 5.2-5.6" stroke="#e7c778" strokeDasharray="1.2 2.2"/>
-    <g className="nav-map-fix"><circle cx="19.9" cy="8.7" r="2.2" fill="#ffd182" stroke="#273e30"/></g>
+    <g className="nav-map-sheet">
+      <path d="m2.5 7 7.1-3v15.7l-7.1 3Z" fill="#155e61" stroke="#62f0df" strokeWidth="1.25"/>
+      <path d="m9.6 4 6.5 2.7v15.7l-6.5-2.7Z" fill="#305d42" stroke="#a2ed82" strokeWidth="1.25"/>
+      <path d="m16.1 6.7 7.1-2.9v15.7l-7.1 2.9Z" fill="#463861" stroke="#bf9afa" strokeWidth="1.25"/>
+      <path d={route} stroke="#243c43" strokeWidth="3"/>
+      <path d={route} stroke="#ffda83" strokeWidth="1" strokeDasharray=".9 2.3"/>
+      <path className="nav-map-route" d={route} pathLength="100" stroke="#ffe18a" strokeWidth="1.65"/>
+      <circle cx="5.3" cy="17.8" r="1.45" fill="#b7fff1" stroke="#13555c" strokeWidth=".8"/>
+      <circle className="nav-map-echo" cx="20.4" cy="10.8" r="1.9" stroke="#ff99b0" strokeWidth="1"/>
+      <g className="nav-map-pin">
+        <path d="M20.4 10.8s-3.2-3.1-3.2-5.1a3.2 3.2 0 1 1 6.4 0c0 2-3.2 5.1-3.2 5.1Z" fill="#ff668d" stroke="#ffd3dd" strokeWidth=".9"/>
+        <circle cx="20.4" cy="5.8" r="1.15" fill="#542943" stroke="none"/>
+      </g>
+    </g>
   </NavIconFrame>;
 }
 

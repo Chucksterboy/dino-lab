@@ -13,6 +13,8 @@ The landscape starts at (−609600, −609600) and spans 8,128 quads on each axi
 The atlas uses a read-only capture of the installed game. Architecture and rocks use the complete package and export path of each placed mesh. The survey composes the instance, component and parent transforms, including elevation, pitch, roll and signed scale. Hidden components and unresolved proxy geometry are omitted.
 
 ```sh
+# Run CaptureWaterfalls(provider, surfaceDirectory) from capture-waterfalls.csx in the survey host.
+python tools/map/waterfall-surfaces.py <capture>/surface
 python tools/map/render-gateway.py <capture> public/map
 python tools/map/shoreline.py <capture> public/map
 python tools/map/structure-tiles.py <capture>/surface public/map --palette
@@ -58,9 +60,10 @@ python tools/map/zone-footprints.py <capture>/zones/native-zones.ndjson src/data
 | `forest-density.png` | Surveyed canopy density used for the island overview. |
 | `surface/keys.json`, `surface/world.bin` | Exact mesh object paths and placements. Each record contains a little-endian uint16 mesh index followed by ten float32 values for position XYZ, quaternion XYZW and scale XYZ. |
 | `surface/catalog.json`, `surface/meshes/<id>.bin` | Local bounds and geometry from the referenced export. Each architectural mesh stores int32 vertex and index counts, float32 XYZ vertices and int32 triangle indices. |
+| `surface/waterfalls/` | Placed waterfall and river-ledge meshes, material sections and projected water heights. Where river sections overlap, the highest visible water surface determines the shoreline. |
 | `surface/geology/` | Per-mesh first available render LOD, UV0, vertex normals, triangle sections, material texture names and cooked base-colour mip data. The rock capture includes Gateway's nature rock and cave mesh folders, developer biome rocks and the placed salt stone. |
 
-Terrain tiles are 512 px and the full relief is 8,192 px across. The shoreline derives from the intersection of water and terrain at the same 1.5 m sampling interval. The packer excludes wet and buried scenery, and the renderer clips each remaining illustration to the shoreline, including islands. Architecture is rasterized at 12.5 cm per pixel against terrain height and a depth buffer so the highest exposed surface wins. A sparse tile pyramid carries those drawings to smaller scales. Region names use the game's spawn volumes.
+Terrain tiles are 512 px and the full relief is 8,192 px across. The shoreline derives from the intersection of water and terrain at the same 1.5 m sampling interval. The renderer clips vegetation and geology to dry land, including islands. Architecture is rasterized at 12.5 cm per pixel against terrain height and a depth buffer so the highest exposed surface wins. Over water, only game-placed bridge triangles above the local water elevation are visible. A sparse tile pyramid carries those drawings to smaller scales. Region names use the game's spawn volumes.
 
 At detailed zoom levels, the rock layer projects the native triangles, rotation and scale of each dry-centred placement at 25 cm per pixel. Each triangle uses the base-colour texture assigned to its material section. Shared materials use their reference colour layer. Lighting is baked for the atlas using transformed vertex normals and surrounding surface heights. Mountain relief uses the game landscape's 1.5 m elevation samples to shade ridges and sheltered gullies. The offline atlas does not simulate live weather, wetness or the game's dynamic material blends.
 

@@ -36,7 +36,7 @@ def water_surface(source, height):
     surface = np.full((N, N), OCEAN, np.float32)
     mud = Image.new('L', (N, N))
     river = Image.new('F', (N, N), OCEAN)
-    brush = ImageDraw.Draw(river)
+    river_quads = []
     places = {}
     for record in data:
         owner = names[record['outer']]
@@ -89,12 +89,21 @@ def water_surface(source, height):
                 center = world_to_grid(xyz[:2])
                 edges = [tuple(center+normal),tuple(center-normal)]
                 if previous:
-                    brush.polygon([previous[0],edges[0],edges[1],previous[1]],fill=float(xyz[2]))
+                    river_quads.append((float(xyz[2]), [previous[0],edges[0],edges[1],previous[1]]))
                 previous = edges
+    # Sections overlap at drops. A top-down view sees the highest water first.
+    brush = ImageDraw.Draw(river)
+    for elevation, quad in sorted(river_quads, key=lambda item: item[0]):
+        brush.polygon(quad, fill=elevation)
     np.maximum(surface, np.asarray(river), out=surface)
+    with np.load(source/'surface'/'waterfalls'/'surface.npz') as cascades:
+        samples, water, falls = cascades['samples'], cascades['water'], cascades['falls']
+    top = np.maximum(surface.flat[samples], water)
+    surface.flat[samples] = top
+    visible_falls = samples[falls >= top-1]
     # East Plains has several spawn volumes. Other repeated names can be distant access points.
     labels = [{'name':k, 'x':round(v[0][0]), 'y':round(v[0][1])} for k,v in places.items()]
-    return surface, np.asarray(mud), labels
+    return surface, np.asarray(mud), labels, visible_falls
 
 
 def lut(values, stops):
@@ -104,7 +113,7 @@ def lut(values, stops):
 def render(source, dest):
     dest.mkdir(parents=True,exist_ok=True)
     height = load_fields(source)
-    surface, mud, labels = water_surface(source, height)
+    surface, mud, labels, visible_falls = water_surface(source, height)
     cover = np.asarray(Image.open(source/'forest-density.png').resize((N, N), Image.Resampling.BILINEAR))
     relief = Image.new('RGB', (N, N))
     materials = [Image.new('L', (1024, 1024)) for _ in range(4)]
@@ -139,6 +148,11 @@ def render(source, dest):
             material.paste(mask.resize((1024,(y1-y0)//8),Image.Resampling.BOX),(0,y0//8))
         ocean=lut(depth,[(0,(134,227,194)),(2,(75,198,179)),(8,(42,169,161)),(23,(24,131,144)),(58,(20,102,127)),(115,(21,78,104)),(195,(23,59,81)),(310,(20,48,68))])
         ocean*=np.clip(.94-.09*gx-.08*gy,.78,1.12)[...,None]
+        # Use a lighter water colour on the visible faces of the falling sheets.
+        falling = visible_falls[(visible_falls >= y0*N) & (visible_falls < y1*N)] - y0*N
+        cascade_y, cascade_x = np.divmod(falling, N)
+        foam = (.26+.22*np.minimum(1,slope[cascade_y,cascade_x]))[:,None]
+        ocean[cascade_y,cascade_x] = ocean[cascade_y,cascade_x]*(1-foam) + np.array([177,231,219])*foam
         cont=np.maximum(0,1-abs((ground+10)%20-10)/np.clip(slope*.85,.12,2))
         color*= (1-.12*cont)[...,None]
         ocean*= (1-.055*np.maximum(0,1-np.abs((depth+10)%20-10)/.65))[...,None]

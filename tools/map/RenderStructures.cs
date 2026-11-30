@@ -8,7 +8,7 @@ internal static class RenderStructures
     private const float Edge = 614400f;
 
     private sealed record Mesh(Vector3[] Points, int[] Faces, Vector3 Centre, Vector3 Half,
-        byte R, byte G, byte B, RockSurface? Rock);
+        byte R, byte G, byte B, RockSurface? Rock, bool IsBridge);
     private sealed record Instance(Mesh Mesh, Vector3 Position, Quaternion Orientation, Vector3 Scale);
     private static Vector3 Vector(JsonElement a) => new(a[0].GetSingle(), a[1].GetSingle(), a[2].GetSingle());
     private static Vector3 Vector(BinaryReader r) => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
@@ -37,7 +37,7 @@ internal static class RenderStructures
     }
 
     private static readonly Vector3 Sun = Vector3.Normalize(new(-.48f,-.55f,.69f));
-    private static void Draw(Instance item, int tx, int ty, float step, float[] depth, byte[] rgba)
+    private static void Draw(Instance item, int tx, int ty, float step, float[] depth, byte[] rgba, bool[]? wet)
     {
         var mesh = item.Mesh;
         var vertices = System.Buffers.ArrayPool<Vector3>.Shared.Rent(mesh.Points.Length);
@@ -83,6 +83,7 @@ internal static class RenderStructures
                         float dx=x+.5f-a.X, s=(dx*v.Y-dy*v.X)*inv, t=(u.X*dy-u.Y*dx)*inv;
                         if(s<0||t<0||s+t>1)continue;
                         int p=y*Tile+x;
+                        if(wet is not null && wet[p] && !mesh.IsBridge)continue;
                         float z=a.Z+s*u.Z+t*v.Z;
                         if(z<depth[p])continue;
                         depth[p]=z;
@@ -115,6 +116,8 @@ internal static class RenderStructures
         var root=Path.GetFullPath(args[0]);
         var target=Path.Combine(root,geology ? "geology-raster" : "architecture-raster"); Directory.CreateDirectory(target);
         var catalog=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"catalog.json"))).RootElement;
+        var keys=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"keys.json"))).RootElement;
+        const string bridgePath="/Game/TheIsle/Art/Human/Structures/Bridges/Meshes/";
         var colors=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"building-colors.json"))).RootElement;
         var rockDir=Path.Combine(root,"geology");
         JsonElement models=geology ? JsonDocument.Parse(File.ReadAllText(Path.Combine(rockDir,"models.json"))).RootElement : default;
@@ -133,7 +136,8 @@ internal static class RenderStructures
             }
             for(int j=0;j<faces.Length;j++)faces[j]=reader.ReadInt32();
             meshes[i]=new(points,faces,Vector(catalog[i].GetProperty("origin")),Vector(catalog[i].GetProperty("extent")),
-                geology?(byte)0:colors[i][0].GetByte(),geology?(byte)0:colors[i][1].GetByte(),geology?(byte)0:colors[i][2].GetByte(),surface);
+                geology?(byte)0:colors[i][0].GetByte(),geology?(byte)0:colors[i][1].GetByte(),geology?(byte)0:colors[i][2].GetByte(),surface,
+                !geology && keys[i].GetString() is bridgePath+"SM_Bridge_Heavy.SM_Bridge_Heavy" or bridgePath+"SM_Bridge_Heavy_End.SM_Bridge_Heavy_End");
         }
         var tiles=new Dictionary<int,List<Instance>>();int instances=0;
         var ground=Elevation(Path.Combine(root,"ground-cm.npy"));
@@ -166,11 +170,20 @@ internal static class RenderStructures
         Parallel.ForEach(tiles,new ParallelOptions{MaxDegreeOfParallelism=6},entry=>{
             int tx=entry.Key%grid,ty=entry.Key/grid;
             var depth=new float[Tile*Tile];var pixels=new byte[Tile*Tile*4];
+            var wet=entry.Value.Any(i=>i.Mesh.IsBridge) ? new bool[Tile*Tile] : null;
             for(int y=0;y<Tile;y++)for(int x=0;x<Tile;x++){
                 double gx=(tx*Tile+x+.5)*step/150, gy=(ty*Tile+y+.5)*step/150;
-                depth[y*Tile+x]=Sample(dry,gx,gy)<=0.001 ? float.PositiveInfinity : (float)Sample(ground,gx,gy)-2;
+                int p=y*Tile+x;
+                double clearance=Sample(dry,gx,gy);
+                if(clearance>0.001)depth[p]=(float)Sample(ground,gx,gy)-2;
+                else if(wet is null)depth[p]=float.PositiveInfinity;
+                else {
+                    wet[p]=true;
+                    // Over water, a surveyed bridge must clear the actual water elevation.
+                    depth[p]=MathF.BitIncrement((float)(Sample(ground,gx,gy)-clearance));
+                }
             }
-            foreach(var item in entry.Value)Draw(item,tx,ty,step,depth,pixels);
+            foreach(var item in entry.Value)Draw(item,tx,ty,step,depth,pixels,wet);
             for(int a=3;a<pixels.Length;a+=4)if(pixels[a]!=0){
                 if(geology) {
                     // Sample visible rock at the game landscape grid so buried foliage can be culled.
@@ -185,7 +198,7 @@ internal static class RenderStructures
             }
         });
         File.WriteAllText(Path.Combine(target,"tiles.json"),JsonSerializer.Serialize(written.Order().ToArray()));
-        Console.WriteLine($"Rendered {written.Count} dry surface tiles at {step} cm per pixel.");
+        Console.WriteLine($"Rendered {written.Count} surface tiles at {step} cm per pixel.");
         return 0;
     }
 }

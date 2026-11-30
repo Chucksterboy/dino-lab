@@ -3,10 +3,11 @@ import argparse
 from io import BytesIO
 import json
 from pathlib import Path
+import runpy
 import struct
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 EDGE = 614400
 NATURAL_TILE = 76800
@@ -25,9 +26,103 @@ def clearance(surface, x, y):
     return upper * (1 - dy) + lower * dy
 
 
+def expected_wet_spans(capture, field):
+    """Project the placed bridge triangles independently at the shipped pixel centres."""
+    packer = runpy.run_path(str(Path(__file__).with_name('pack-gateway.py')))
+    keys = json.loads((capture / 'keys.json').read_text())
+    names = ('SM_Bridge_Heavy', 'SM_Bridge_Heavy_End')
+    bridge_ids = [keys.index(f'/Game/TheIsle/Art/Human/Structures/Bridges/Meshes/{name}.{name}') for name in names]
+    rows = np.memmap(capture / 'world.bin', dtype=packer['PLACEMENT'], mode='r')
+    ground = np.load(capture / 'ground-cm.npy', mmap_mode='r')
+    expected = {}
+    for mesh in bridge_ids:
+        with (capture / 'meshes' / f'{mesh}.bin').open('rb') as f:
+            n, indices = struct.unpack('<ii', f.read(8))
+            vertices = np.fromfile(f, '<f4', n*3).reshape(-1, 3)
+            faces = np.fromfile(f, '<i4', indices).reshape(-1, 3)
+        transforms = rows['v'][rows['mesh'] == mesh].astype(float)
+        for v, rotation in zip(transforms, packer['rotation'](transforms[:, 3:7])):
+            points = (vertices*v[7:]) @ rotation.T + v[:3]
+            points[:, :2] = (points[:, :2] + EDGE)/PIXEL - .5
+            left, top = np.ceil(points[:, :2].min(axis=0)).astype(int)
+            right, bottom = np.floor(points[:, :2].max(axis=0)).astype(int)
+            yy, xx = np.ogrid[top:bottom+1, left:right+1]
+            x, y = (xx+.5)*PIXEL-EDGE, (yy+.5)*PIXEL-EDGE
+            dry = clearance(field, x, y)
+            if np.all(dry > .001):
+                continue
+            water = clearance(ground, x, y) - dry
+            span = np.zeros(dry.shape, dtype=bool)
+            for a, b, c in points[faces]:
+                u, w = b-a, c-a
+                det = u[0]*w[1]-u[1]*w[0]
+                if abs(det) < .00001:
+                    continue
+                x0, y0 = np.ceil(np.minimum(np.minimum(a[:2], b[:2]), c[:2])).astype(int)
+                x1, y1 = np.floor(np.maximum(np.maximum(a[:2], b[:2]), c[:2])).astype(int)
+                if x0 > x1 or y0 > y1:
+                    continue
+                region = np.s_[y0-top:y1-top+1, x0-left:x1-left+1]
+                dx, dy = xx[:, x0-left:x1-left+1]-a[0], yy[y0-top:y1-top+1]-a[1]
+                s, t = (dx*w[1]-dy*w[0])/det, (u[0]*dy-u[1]*dx)/det
+                span[region] |= (s >= 0) & (t >= 0) & (s+t <= 1) & (a[2]+s*u[2]+t*w[2] > water[region])
+            row, col = np.nonzero(span & (dry <= .001))
+            row, col = row+top, col+left
+            tiles = (row//384)*256 + col//384
+            for key in np.unique(tiles):
+                if key not in expected:
+                    expected[key] = np.zeros((384, 384), dtype=bool)
+                selected = tiles == key
+                expected[key][row[selected]%384, col[selected]%384] = True
+    return expected
+
+
+def check_river_drops(field):
+    # Each reach includes wet points on both sides and a point in the former gap.
+    # Coordinates are Unreal X/Y in cm. Several distinct drops share a landmark.
+    crossings = [
+        ('South Plains', (-189096, 192389), (-190000, 197687), (-191594, 202080)),
+        ('Forks Pond river', (207402, -150925), (209871, -150925), (212998, -150925)),
+        ('Fall above the bridge', (363130, -253996), (363069, -252690), (363130, -251432)),
+        ('Plains River', (372610, -298909), (374782, -302049), (379413, -304927)),
+        ('Cascades Bridge', (146250, -205350), (148950, -200700), (153750, -195900)),
+        ('Cascades Bridge', (202650, -168750), (199200, -173400), (194850, -174300)),
+        ('Hollow Falls', (356850, -196500), (349500, -192300), (343050, -197250)),
+        ('Hollow Falls', (363900, -188700), (361500, -180450), (355650, -178950)),
+        ('Hollow Falls', (325350, -165450), (325050, -177750), (334200, -188100)),
+        ('Hollow Falls', (343200, -170250), (351300, -165000), (359700, -162300)),
+        ('Hollow Falls', (350700, -150750), (347850, -150000), (348900, -151500)),
+        ('Hollow Falls', (346350, -144450), (344850, -147750), (344100, -150450)),
+        ('Hollow Falls', (346350, -144450), (350400, -140400), (353250, -141000)),
+        ('Hollow Falls', (358650, -130350), (355650, -125700), (352500, -127200)),
+        ('Hollow Falls Bridge', (346650, -123450), (350700, -125400), (352500, -127200)),
+        ('Hollow Falls Bridge', (327150, -123600), (330600, -123450), (333900, -127500)),
+        ('North Bridge', (364350, -266700), (364950, -264900), (365400, -262350)),
+        ('Plains River', (368100, -289350), (366600, -285750), (367050, -283200)),
+        ('South Plains', (-197400, 235200), (-195150, 232050), (-193350, 229050)),
+        ('Water Access', (126150, -223500), (129000, -220050), (130800, -217200)),
+    ]
+    for name, *world in crossings:
+        points = np.rint((np.asarray(world)+EDGE)/150).astype(int)
+        # Include the channel bend around the rock island at Hollow Falls.
+        margin = 20
+        x0, y0 = points.min(axis=0)-margin
+        x1, y1 = points.max(axis=0)+margin+1
+        channel = Image.fromarray((field[y0:y1, x0:x1] < 0).astype('uint8')).copy()
+        local = [tuple(p) for p in points-[x0, y0]]
+        if channel.getpixel(local[0]) == 1:
+            ImageDraw.floodfill(channel, local[0], 2)
+        if any(channel.getpixel(p) != 2 for p in local):
+            x, y = world[1]
+            raise ValueError(f'Interrupted river near {name} at latitude {y}, longitude {x}')
+    print(f'Checked local water continuity at all {len(crossings)} reported drops.')
+
+
 def verify(capture, assets):
     field = np.load(capture / 'dry-clearance-cm.npy', mmap_mode='r')
     survey = json.loads((assets / 'survey.json').read_text())
+    if survey['build'] == 26990233:
+        check_river_drops(field)
     natural_count = 0
     views = json.loads((assets / 'canopies.json').read_text())
     for page in sorted({v[0] for v in views if v}):
@@ -42,8 +137,8 @@ def verify(capture, assets):
         role=records['appearance'][:,0]
         if np.any(((role>=4) & (role<=8)) != (records['view']>0)) or np.any(records['view']>=len(views)):
             raise ValueError(f'Incorrect canopy reference in tile {tx}-{ty}')
-        if np.any(records['appearance'][:,0] == 3):
-            raise ValueError(f'Legacy rock illustration in tile {tx}-{ty}')
+        if np.any((role != 0) & ((role < 4) | (role > 8))):
+            raise ValueError(f'Unexpected scenery symbol in tile {tx}-{ty}')
         x = (tx + records['x'] / 65535) * NATURAL_TILE - EDGE
         y = (ty + records['y'] / 65535) * NATURAL_TILE - EDGE
         if np.any(clearance(field, x, y) <= 0):
@@ -54,6 +149,8 @@ def verify(capture, assets):
 
     levels = json.loads((assets / 'structure-tiles.json').read_text())
     pixel_count = 0
+    wet_spans = expected_wet_spans(capture, field)
+    wet_count = 0
     # Locations independently registered from the two reported screenshots in this build.
     sites = [(182132, -326155), (183259, -352448), (318768, -345122)]
     facility = (500096, -298174)
@@ -64,8 +161,17 @@ def verify(capture, assets):
             row, col = np.nonzero(np.asarray(image.convert('RGBA'))[:, :, 3])
         x = tx * STRUCTURE_TILE - EDGE + (col + 0.5) * PIXEL
         y = ty * STRUCTURE_TILE - EDGE + (row + 0.5) * PIXEL
-        if np.any(clearance(field, x, y) <= 0):
-            raise ValueError(f'Wet architecture pixel in tile {tx}-{ty}')
+        wet = clearance(field, x, y) <= .001
+        expected = wet_spans.pop(key, None)
+        if expected is not None or wet.any():
+            actual = np.zeros((384, 384), dtype=bool)
+            actual[row[wet], col[wet]] = True
+            # Account for subpixel placement rounding at triangle edges in the C# raster.
+            def expanded(mask):
+                return np.asarray(Image.fromarray(mask.astype('uint8')).filter(ImageFilter.MaxFilter(3))) != 0
+            if expected is None or not actual.any() or (actual & ~expanded(expected)).any() or (expected & ~expanded(actual)).any():
+                raise ValueError(f'Architecture over water differs from the placed bridge geometry at {tx}-{ty}')
+            wet_count += int(wet.sum())
         pixel_count += len(col)
         if survey['build'] == 26990233:
             for sx, sy in sites:
@@ -74,7 +180,9 @@ def verify(capture, assets):
             facility_seen |= bool(np.any((abs(x-facility[0]) < 9000) & (abs(y-facility[1]) < 9000)))
     if survey['build'] == 26990233 and not facility_seen:
         raise ValueError('Known surface facility is missing')
-    print(f'Checked {natural_count:,} scenery anchors and {pixel_count:,} visible structure pixels.')
+    if wet_spans:
+        raise ValueError(f'Missing bridge deck tiles: {sorted(wet_spans)}')
+    print(f'Checked {natural_count:,} scenery anchors and {pixel_count:,} structure pixels, including {wet_count:,} bridge pixels over water.')
     geology = json.loads((assets / 'geology-tiles.json').read_text())
     rock_pixels = 0
     for z, level in enumerate(geology):

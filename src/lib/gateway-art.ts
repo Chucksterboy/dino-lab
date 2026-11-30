@@ -1,24 +1,7 @@
-/** The atlas paints native footprints in local mesh coordinates, with X pointing east. */
-export const featureInk = [
-  '#81924a',
-  '#8e8974',
-  '#afa995',
-  '#898c79',
-  '#699354',
-  '#75a653',
-  '#71994f',
-  '#568451',
-  '#49744c',
-  '#a47b62',
-  '#67746f',
-  '#eac487',
-  '#82938a',
-  '#847451',
-];
+export const grassInk = '#81924a';
 
-export function paintFeature(
+export function paintGrass(
   ctx: OffscreenCanvasRenderingContext2D,
-  role: number,
   x: number,
   y: number,
   w: number,
@@ -29,26 +12,14 @@ export function paintFeature(
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  if (sheet && role === 0) {
+  if (sheet) {
     const unit = sheet.width / 3;
     ctx.drawImage(sheet, 0, 2 * unit, unit, unit, -w, -h, w * 2, h * 2);
   } else {
-    ctx.fillStyle = featureInk[role];
-    if (role === 13 || role === 0) {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, w, role === 13 ? h * 0.55 : h, 0, 0, Math.PI * 2);
-      ctx.fill();
-      if (role === 13 && w > 5) {
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.8, h * 0.13);
-        ctx.quadraticCurveTo(0, -h * 0.21, w * 0.8, 0);
-        ctx.strokeStyle = '#b1a07a';
-        ctx.lineWidth = Math.min(2, h * 0.15);
-        ctx.stroke();
-      }
-    } else {
-      ctx.fillRect(-w, -h, w * 2, h * 2);
-    }
+    ctx.fillStyle = grassInk;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 }

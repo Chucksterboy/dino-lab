@@ -13,7 +13,7 @@ def write_shoreline(source, destination):
     relief = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(relief)
     height = relief.load_fields(source)
-    water, _, _ = relief.water_surface(source, height)
+    water, _, _, _ = relief.water_surface(source, height)
     ground = (height.astype('f') - 32768) * (500 / 128) + 98511
     clearance = ground - water
     np.save(source/'surface'/'ground-cm.npy',ground)

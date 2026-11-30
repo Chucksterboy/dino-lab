@@ -152,8 +152,15 @@
 @keyframes nav-flask-halo{0%,100%{transform:scale(.92);opacity:.07}50%{transform:scale(1.02);opacity:.27}}
 @keyframes nav-flask-glint{0%,100%{stroke-opacity:.4}50%{stroke-opacity:1}}
 
-.nav-glyph .nav-map-fix{transform-origin:19.9px 8.7px;animation:nav-map-fix 3.2s ease-in-out infinite}
-@keyframes nav-map-fix{0%,100%{transform:scale(.9)}50%{transform:scale(1.28)}}
+.nav-map{--map-cycle:4s}
+.nav-map-sheet{transform-origin:13px 15px;animation:nav-map-tilt var(--map-cycle) ease-in-out infinite}
+.nav-map-route{stroke-dasharray:100 100;animation:nav-map-trace var(--map-cycle) ease-in-out infinite}
+.nav-map-pin{transform-origin:20.4px 10.8px;animation:nav-map-arrival var(--map-cycle) ease-in-out infinite}
+.nav-map-echo{opacity:0;transform-origin:20.4px 10.8px;animation:nav-map-echo var(--map-cycle) ease-out infinite}
+@keyframes nav-map-tilt{0%,100%{transform:rotate(-3deg)}55%{transform:rotate(3deg)}}
+@keyframes nav-map-trace{0%,8%{stroke-dashoffset:100;opacity:1}64%,84%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes nav-map-arrival{0%,48%,76%,100%{transform:none}59%{transform:translateY(-2.2px)}67%{transform:scale(1.1,.9)}}
+@keyframes nav-map-echo{0%,65%,100%{opacity:0;transform:scale(.65)}68%{opacity:.9;transform:scale(.75)}94%{opacity:0;transform:scale(2.6)}}
 
 /* A bright, complete still icon remains when either reduction preference is on. */
 @media(prefers-reduced-motion:reduce){

@@ -8,7 +8,7 @@ import numpy as np
 
 SPAN = 1228800
 CELLS = 16
-ROLES = {'grass':0, 'shrub':4, 'fern':5, 'palm':6, 'tree':7, 'conifer':8, 'timber':13}
+ROLES = {'grass':0, 'shrub':4, 'fern':5, 'palm':6, 'tree':7, 'conifer':8}
 PLACEMENT = np.dtype([('mesh','<u2'),('v','<f4',(10,))])
 FEATURE = np.dtype([('x','<u2'),('y','<u2'),('role','u1'),('width','u1'),('height','u1'),('angle','u1'),('view','<u2')])
 
@@ -16,7 +16,7 @@ FEATURE = np.dtype([('x','<u2'),('y','<u2'),('role','u1'),('width','u1'),('heigh
 def category(name):
     name=name.lower()
     if re.search('collision|occlud|invisible|blocking|proxy|hlod|decal|trigger|reflection|billboard',name):return None
-    if re.search('log|fallen|branch|cypress_knee|mangrove_base|stump',name):return 'timber'
+    if re.search('log|fallen|branch|cypress_knee|mangrove_base|stump',name):return None
     if re.search('grass|reed|bulrush|papyrus|cattail|eelgrass',name) and not re.search('tree|acacia',name):return 'grass'
     if re.search('palm|banana',name):return 'palm'
     if re.search('redwood|conifer|araucaria|cypress',name) and not re.search('knee|herb|root',name):return 'conifer'
