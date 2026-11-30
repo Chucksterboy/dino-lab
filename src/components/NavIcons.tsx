@@ -7,6 +7,15 @@ function NavIconFrame({ size = 26, children, className }: NavIconProps & { child
   return <svg className={'nav-glyph ' + className} width={size} height={size} viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>;
 }
 
+export function GatewayMapIcon({size}: NavIconProps) {
+  return <NavIconFrame size={size} className="nav-map">
+    <path d="m2.8 6.5 6.8-2.7 6.5 2.7 7.1-2.7v15.7l-7.1 2.7-6.5-2.7-6.8 2.7Z" fill="#22453c" stroke="#a2d9ad"/>
+    <path d="M9.6 4v15.4m6.5-12.7V22" stroke="#78b499" strokeWidth="1"/>
+    <path d="m5.8 16.4 4.8-4.5 4.3 2.4 5.2-5.6" stroke="#e7c778" strokeDasharray="1.2 2.2"/>
+    <g className="nav-map-fix"><circle cx="19.9" cy="8.7" r="2.2" fill="#ffd182" stroke="#273e30"/></g>
+  </NavIconFrame>;
+}
+
 /** A fixed book spine with a hinged cover and two independently turning leaves. */
 export function SpeciesLibraryIcon({ size }: NavIconProps) {
   return <NavIconFrame size={size} className="nav-guide">

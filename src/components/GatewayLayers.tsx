@@ -1,0 +1,107 @@
+import { memo } from 'react';
+import landmarks from '../data/gateway-landmarks.json';
+import zones from '../data/gateway-zones.json';
+import type { MapCamera, PinSet } from '../lib/gateway-map';
+
+const titles = { migration: 'Migration Zones', patrol: 'Patrol Zones', sanctuary: 'Sanctuaries' };
+type Layer = keyof typeof titles;
+export type MapLayers = Record<Layer, boolean>;
+const kinds = Object.keys(titles) as Layer[];
+const key = 'dinolab-gateway-zones-v1';
+
+export function readLayers(): MapLayers {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+  } catch { /* Use the initial map when storage is unavailable. */ }
+  return {
+    migration: saved?.migration === true,
+    patrol: saved?.patrol === true,
+    sanctuary: saved?.sanctuary === true,
+  };
+}
+
+export function persistLayers(layers: MapLayers) {
+  try { localStorage.setItem(key, JSON.stringify(layers)); } catch { /* Session state still works. */ }
+}
+
+export function ZoneControls({ layers, toggle }: { layers: MapLayers; toggle: (kind: Layer) => void }) {
+  return (
+    <fieldset className="gateway-layer-controls" aria-label="Map layers" title="Mapped areas. Active zones depend on the server.">
+      {kinds.map((kind) => (
+        <label key={kind} className={'gateway-layer-switch ' + kind}>
+          <input type="checkbox" checked={layers[kind]} onChange={() => toggle(kind)} />
+          <span className="gateway-switch-track" aria-hidden="true" />
+          {titles[kind]}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+const zoneExtents = new Map(zones.map((z) => {
+  if (z.circle) {
+    const [x, y, r] = z.circle;
+    return [z.id, [x-r, y-r, x+r, y+r]] as const;
+  }
+  const xs = z.polygon!.map(([x]) => x);
+  const ys = z.polygon!.map(([, y]) => y);
+  return [z.id, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]] as const;
+}));
+
+const ZoneShapes = memo(function ZoneShapes({ layers, x, y, halfWidth, halfHeight }: {
+  layers: MapLayers; x: number; y: number; halfWidth: number; halfHeight: number;
+}) {
+  const nearby = zones.filter((z) => {
+    const [left, top, right, bottom] = zoneExtents.get(z.id)!;
+    return right >= x-halfWidth && left <= x+halfWidth && bottom >= y-halfHeight && top <= y+halfHeight;
+  });
+  return kinds.map((kind) => layers[kind] && (
+    <g key={kind} className={'gateway-zone ' + kind} data-zone-layer={kind}>
+      {nearby.filter((z) => z.kind === kind).map((z) => z.circle
+        ? <circle key={z.id} cx={z.circle[0]} cy={z.circle[1]} r={z.circle[2]} vectorEffect="non-scaling-stroke" />
+        : <polygon key={z.id} points={z.polygon!.map((p) => p.join(',')).join(' ')} vectorEffect="non-scaling-stroke" />)}
+    </g>
+  ));
+});
+
+export function GatewayLayers({ camera, scale, width, height, layers, pins }: {
+  camera: MapCamera; scale: number; width: number; height: number; layers: MapLayers; pins: PinSet;
+}) {
+  const visible: { name: string; kind: string; x: number; y: number; width: number; top: number }[] = [];
+  for (const p of landmarks) {
+    if (camera.zoom < p.minZoom) continue;
+    const x = width / 2 + (p.x - camera.x) * scale;
+    const y = height / 2 + (p.y - camera.y) * scale;
+    const labelWidth = p.name.length * (p.kind === 'region' ? 8.2 : 7.1) + 15;
+    if (x < labelWidth / 2 || x > width - labelWidth / 2 || y < 23 || y > height - 4) continue;
+    const sharesPin = Object.values(pins).some((pin) => pin &&
+      Math.abs(p.x-pin.x)*scale < labelWidth/2+45 && Math.abs(p.y-pin.y)*scale < 22);
+    const top = sharesPin ? 7 : -22;
+    if (y+top+18>height || visible.some((q) =>
+      Math.abs(x-q.x) < (labelWidth+q.width)/2+4 && Math.abs(y+top-q.y-q.top) < 21)) continue;
+    visible.push({ name: p.name, kind: p.kind, x, y, width: labelWidth, top });
+  }
+  const pad = 160;
+  const cx = Math.round(camera.x * scale / pad) * pad / scale;
+  const cy = Math.round(camera.y * scale / pad) * pad / scale;
+  return (<>
+    {kinds.some((kind) => layers[kind]) && (
+      <svg className="gateway-zone-plane" width={width+2*pad} height={height+2*pad} aria-hidden="true"
+        style={{transform: `translate3d(${(cx-camera.x)*scale-pad}px,${(cy-camera.y)*scale-pad}px,0)`}}>
+        <g transform={`translate(${width/2+pad} ${height/2+pad}) scale(${scale}) translate(${-cx} ${-cy})`}>
+          <ZoneShapes layers={layers} x={cx} y={cy} halfWidth={(width/2+pad)/scale} halfHeight={(height/2+pad)/scale} />
+        </g>
+      </svg>
+    )}
+    <svg className="gateway-overlays" width={width} height={height} aria-hidden="true">
+      {visible.map((p) => (
+        <g key={p.name} className={'gateway-place '+p.kind} transform={`translate(${p.x} ${p.y})`}>
+          <rect x={-p.width/2} y={p.top} width={p.width} height={18} rx={4} />
+          <text y={p.top+13} textAnchor="middle">{p.name}</text>
+          <circle r={2} />
+        </g>
+      ))}
+    </svg>
+  </>);
+}

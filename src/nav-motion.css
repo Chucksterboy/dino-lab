@@ -152,6 +152,9 @@
 @keyframes nav-flask-halo{0%,100%{transform:scale(.92);opacity:.07}50%{transform:scale(1.02);opacity:.27}}
 @keyframes nav-flask-glint{0%,100%{stroke-opacity:.4}50%{stroke-opacity:1}}
 
+.nav-glyph .nav-map-fix{transform-origin:19.9px 8.7px;animation:nav-map-fix 3.2s ease-in-out infinite}
+@keyframes nav-map-fix{0%,100%{transform:scale(.9)}50%{transform:scale(1.28)}}
+
 /* A bright, complete still icon remains when either reduction preference is on. */
 @media(prefers-reduced-motion:reduce){
  .nav-glyph *{animation:none!important;transition:none!important}

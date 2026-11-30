@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { FlaskConical, Database, Settings2, Search, Star, X, Minus, Square, ArrowUpRight, ChevronRight, Check, Footprints, RotateCcw, Keyboard } from 'lucide-react';
@@ -15,9 +15,10 @@ import { APP_VERSION } from './lib/updates';
 import { WindowPreferences } from './components/WindowPreferences';
 import { MutationsView } from './components/MutationsView';
 import { CombatArena } from './components/CombatArena';
-import { SpeciesLibraryIcon, CompareSpeciesIcon, CombatArenaIcon, SpeciesTableIcon, MutationsIcon, AnimatedFlaskIcon } from './components/NavIcons';
+import { SpeciesLibraryIcon, CompareSpeciesIcon, CombatArenaIcon, SpeciesTableIcon, MutationsIcon, AnimatedFlaskIcon, GatewayMapIcon } from './components/NavIcons';
 
-type View='library'|'species'|'compare'|'combat'|'table'|'mutations';
+const MapView=lazy(()=>import('./components/MapView').then(m=>({default:m.MapView})));
+type View='library'|'species'|'compare'|'combat'|'table'|'mutations'|'map';
 function stored<T>(key:string,fallback:T):T{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw) as T:fallback;}catch{return fallback;}}
 export default function App({introVisible=false}:{introVisible?:boolean}={}){
  const [view,setView]=useState<View>('library'),[selected,setSelected]=useState<Species>(playableSpecies[0]);
@@ -34,7 +35,7 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
  useEffect(()=>{localStorage.setItem('dinolab-reduce-motion',JSON.stringify(reduceMotion));},[reduceMotion]);
  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();setView('library');setTimeout(()=>queryRef.current?.focus(),0);}if(e.key==='Escape'){setSettings(false);setQuery('');}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[]);
  const windowAction=async(action:'minimize'|'toggleMaximize'|'close')=>{if('__TAURI_INTERNALS__' in window)await getCurrentWindow()[action]();};
- const nav=[{id:'library',label:'Species library',icon:SpeciesLibraryIcon},{id:'compare',label:'Compare species',icon:CompareSpeciesIcon},{id:'combat',label:'Combat Arena',icon:CombatArenaIcon},{id:'table',label:'Data table',icon:SpeciesTableIcon},{id:'mutations',label:'Mutations',icon:MutationsIcon}] as const;
+ const nav=[{id:'library',label:'Species library',icon:SpeciesLibraryIcon},{id:'compare',label:'Compare species',icon:CompareSpeciesIcon},{id:'combat',label:'Combat Arena',icon:CombatArenaIcon},{id:'table',label:'Data table',icon:SpeciesTableIcon},{id:'mutations',label:'Mutations',icon:MutationsIcon},{id:'map',label:'Map',icon:GatewayMapIcon}] as const;
  const visible=playableSpecies.filter(s=>(s.name+' '+s.aliases.join(' ')).toLowerCase().includes(query.toLowerCase())&&(filter==='All species'||filter==='Favorites'&&favorites.includes(s.id)||dietOf(s)===filter));
  return <MotionConfig reducedMotion={reduceMotion?'always':'user'} transition={{duration:.2,ease:[.22,.61,.36,1]}}>
   <div className={`desktop-shell ${reduceMotion?'reduce-motion':''} ${motionSuspended||introVisible?'motion-suspended':''}`}>
@@ -53,6 +54,7 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
     {view==='combat'&&<CombatArena/>}
     {view==='table'&&<TableView onSelect={open} notify={notify}/>}
     {view==='mutations'&&<MutationsView/>}
+    {view==='map'&&<Suspense fallback={<div className="full-page" role="status">Loading Gateway…</div>}><MapView/></Suspense>}
    </motion.div></AnimatePresence></main></div></div>
    <AnimatePresence>{toast&&<motion.div className="toast" role="status" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}><span><Check size={15}/></span>{toast}<button aria-label="Dismiss notification" onClick={()=>setToast('')}><X size={14}/></button></motion.div>}</AnimatePresence>
    {settings&&<div className="modal-backdrop" onClick={()=>setSettings(false)}><section className="modal preferences" role="dialog" aria-modal="true" aria-labelledby="preferences-title" onClick={e=>e.stopPropagation()}><div className="panel-heading"><h2 id="preferences-title"><Settings2 size={20}/> Preferences</h2><button className="btn-icon" aria-label="Close preferences" onClick={()=>setSettings(false)}><X size={18}/></button></div><WindowPreferences/><div className="preference-row"><div><strong>Reduced motion</strong><p>Use gentle fades and limit movement. System preferences are respected automatically.</p></div><input type="checkbox" aria-label="Reduced motion" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/></div><div className="preference-row"><div><strong>Keyboard navigation</strong><p>Search species with Ctrl K. Use Tab and Enter to navigate. Arrow keys adjust sliders.</p></div><Keyboard size={22}/></div><div className="preference-row"><div><strong>Local research workspace</strong><p>Favorites and comparison setups are saved on this device.</p></div><Database size={22}/></div><button className="btn" onClick={()=>{setFavorites([]);notify('Favorites cleared');}}><RotateCcw size={14}/> Clear favorites</button></section></div>}

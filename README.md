@@ -16,6 +16,8 @@ Download **[Dino Lab 0.1.29](https://github.com/Chucksterboy/dino-lab/releases/t
 - Compare up to six specimens, including several growth stages of the same species. Complete Picture displays sortable stats and lets you set growth and condition per row or in bulk.
 - Search all 41 mutations by name, effect or species. See unlock conditions, tier values and worked examples for weight-based defense and hunger-based damage. Survival profiles show reserve and recovery times where the game provides the necessary rates.
 - Use animated species artwork and backgrounds, reduced-motion preferences, local favorites and saved comparison setups.
+- Explore Gateway offline in **Map**. The whole-island view shows the surveyed forests, rocks, buildings and waterways as soon as the map opens. Paste Asset Location coordinates for yourself and a friend to place two saved pins, measure their distance and zoom in to inspect the scenery.
+- Switch Migration Zones, Patrol Zones and Sanctuaries on individually on the left of the map. Zoom in to see named lakes, bridges and tunnel entrances.
 
 **Ctrl K** opens species search. By default, closing the window minimizes Dino Lab to the tray. Click the tray icon to restore the app or choose **Exit Dino Lab** to quit.
 
@@ -26,6 +28,8 @@ Dino Lab uses an offline snapshot of **The Isle: EVRIMA 0.22.164, Steam build 26
 The growth slider selects whole percentages. Base bite damage is the species’ bite balance multiplied by its attack-power curve at the selected growth. A dash marks an unavailable value, including swim speeds under review. Survival times use the stated number of reserve units. Combat counts model repeated hits with the selected conditions. [Data and calculation details](docs/DATA-VALIDATION.md)
 
 Species illustrations are credited separately in the [artwork manifest](src/art-manifest.json). Dino Lab is an independent fan companion.
+
+The Gateway map uses the installed build’s elevation samples, water surfaces and object placements with custom cartographic artwork. [Map survey and art details](tools/map/README.md)
 
 ## Development
 
