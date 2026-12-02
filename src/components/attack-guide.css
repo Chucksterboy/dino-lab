@@ -1,0 +1,13 @@
+.species-attacks .panel-heading { flex-wrap: wrap; gap: 8px; }
+.attack-context { color: var(--muted); font-size: 13px; }
+.species-attack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr)); gap: 12px; }
+.species-attack-card { min-width: 0; padding: 16px; background: #17201b; border: 1px solid var(--line, #354538); border-radius: 9px; }
+.species-attack-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.species-attack-title h3 { margin: 0; font-size: 16px; }
+.species-attack-title strong { color: var(--lime); font-size: 14px; font-variant-numeric: tabular-nums; }
+.species-attack-card p, .arena-move-summary { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 9px 0; }
+.species-attack-card summary { cursor: pointer; color: var(--mint); width: fit-content; font-size: 12px; }
+.attack-bleed { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; color: var(--muted); font-size: 12px; }
+.attack-bleed b { color: var(--text); font-variant-numeric: tabular-nums; }
+.species-attack-card details { margin-top: 10px; }
+.arena-damage-scope { color: var(--muted); font-size: 12px; margin: 12px 0 0; }

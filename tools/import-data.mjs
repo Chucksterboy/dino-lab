@@ -62,6 +62,8 @@ const rateMetrics = [
   ['healthStand','Standing refill · 100 health','s','recovery','Health.Regen'],
 ];
 const metrics = [...growthMetrics, ...rateMetrics].map(([key,label,unit,group,sourceColumn]) => ({key,label,unit,group,sourceColumn}));
+// Used by venom and hallucination damage without adding another visible stat.
+const boundAttributes = [...growthMetrics, ['defensePower', '', '', '', 'DefensePower']];
 
 async function capture(exportDir) {
   const {buildNativeCombat} = await import('./native-combat-data.mjs');
@@ -85,12 +87,14 @@ async function capture(exportDir) {
     const table = (await read(path.join(tablesDir,filename)))[0];
     const balance = await read(path.join(exportDir,nativeName+'-balance.json'));
     const bindings = {};
-    for (const [key,,, ,attr] of growthMetrics) {
+    for (const [key,,, ,attr] of boundAttributes) {
       const target = table.Rows[attr]?.AttributeCurve?.ObjectPath;
       if (!target || omittedSwims[name]?.includes(key)) continue;
       if (!assets.has(target)) throw new Error('Unresolved bound curve: ' + name + ' ' + target);
       bindings[key] = target;
-      const channels = assets.get(target).slice(0,2);
+      const channels = assets.get(target).slice(0,2).map(channel =>
+        key === 'defensePower' && !channel.Keys.length && channel.DefaultValue === 1
+          ? {...channel, Keys:[{Time:0, Value:1, InterpMode:'RCIM_Constant'}]} : channel);
       for (const channel of channels) {
         if (!channel.Keys.length || channel.PreInfinityExtrap !== 'RCCE_Constant' || channel.PostInfinityExtrap !== 'RCCE_Constant')
           throw new Error('Unsupported native channel/extrapolation: '+target);
@@ -110,6 +114,8 @@ async function captureWildlife(exportDir) {
     const virtualPath = '/Game/' + asset.path.split('/Content/')[1].replace(/\.uasset$/i,'.0');
     return [virtualPath.toLowerCase(), asset.rows];
   }));
+  const hypsiCurves = await read(path.join(exportDir,'Hypsilophodon-curves.json'));
+  const defenseCurve = hypsiCurves.find(c => c.File === 'ATT_Hypsilophodon_DefensePower.uasset');
   const species = [];
   const verifiedAttributes = [
     ['weight','Weight'], ['hp','MaxHealth'], ['walk','WalkSpeed'], ['trot','TrotSpeed'],
@@ -119,6 +125,9 @@ async function captureWildlife(exportDir) {
     const [table] = await read(path.join(directory,'ATT_'+name+'AttributeCurves.json'));
     const values = Object.fromEntries(metrics.map(metric => [metric.key,null]));
     const nativeBindings = {};
+    const defenseBinding = table.Rows.DefensePower?.AttributeCurve?.ObjectPath;
+    if (defenseBinding !== '/Game/'+defenseCurve.Path.split('/Content/')[1]+'.0') throw new Error('Unknown wildlife defense binding: '+name);
+    nativeBindings.defensePower = defenseBinding;
     for (const [key,attribute] of verifiedAttributes) {
       const target = table.Rows[attribute]?.AttributeCurve?.ObjectPath;
       if (!target) continue;
@@ -137,7 +146,8 @@ async function captureWildlife(exportDir) {
       }
     }
     const samples = ['Prime','Frail'].map(state => ({
-      growth:100, state, stage:'Fixed reference', sourceId, peak:false, evicted:false, values, raw:{},
+      growth:100, state, stage:'Fixed reference', sourceId, peak:false, evicted:false,
+      values, defensePower:evaluateCurve(defenseCurve.Channels[state === 'Prime' ? 1 : 0].Keys, 1), raw:{},
     }));
     species.push({id:name.toLowerCase(),name,kind:'wildlife',aliases:[],samples,mechanics:[],nativeTable:table.Name,nativeBindings});
   }
@@ -151,15 +161,19 @@ function growthSamples(specimen, curves) {
   for (let growth=0; growth<=100; growth++) {
     for (const [channel,state] of ['Frail','Prime'].entries()) {
       const values = {...baseline};
-      for (const [key,,, ,attr] of growthMetrics) {
+      let attackPower, defensePower;
+      for (const [key,,, ,attr] of boundAttributes) {
         const target = specimen.bindings[key];
         if (!target) continue;
         const scale = attr === 'AttackPower' ? specimen.biteBase : attr.endsWith('Speed') ? 0.036 : 1;
-        const value = evaluateCurve(curves[target][channel], growth/100) * scale;
+        const attributeValue = evaluateCurve(curves[target][channel], growth/100);
+        const value = attributeValue * scale;
         if (!Number.isFinite(value)) throw new Error('Invalid growth value: '+[specimen.name,state,growth,key].join('/'));
-        values[key] = value;
+        if (attr === 'AttackPower') attackPower = attributeValue;
+        if (attr === 'DefensePower') defensePower = attributeValue;
+        else values[key] = value;
       }
-      samples.push({state,growth,stage:growth+'% growth',peak:false,evicted:false,sourceId,values,raw:{}});
+      samples.push({state,growth,stage:growth+'% growth',peak:false,evicted:false,sourceId,values,attackPower,defensePower,raw:{}});
     }
   }
   return samples;

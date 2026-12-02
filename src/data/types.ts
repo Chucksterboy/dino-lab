@@ -30,6 +30,8 @@ export interface Sample {
   peak: boolean;
   evicted: boolean;
   values: Record<string, number | null>;
+  attackPower?: number;
+  defensePower?: number;
   /** Per-stat provenance where the active value comes from a different source than the raw sample. */
   valueSources?: Record<string, string>;
   /** Exact source text. Blank source cells remain empty strings here. */

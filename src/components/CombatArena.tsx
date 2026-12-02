@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Crosshair, Shield, Swords, Footprints } from 'lucide-react';
 import { getSample, minimumSampleGrowth, species } from '../data';
-import type { Species, State } from '../data';
+import type { Sample, Species, State } from '../data';
 import { dietOf, num } from '../lib/ui';
-import { biteStrengthMultiplier, mechanicDamage } from '../lib/calculations';
+import { biteStrengthMultiplier } from '../lib/calculations';
+import { speciesAttacks } from '../lib/species-attacks';
+import { AttackBleed, attackAmount } from './SpeciesAttacks';
 import { combatEstimate, initialConditions } from '../lib/nativeCombat';
 import type { ArenaConditions } from '../lib/nativeCombat';
 import { ArenaConditionsPanel } from './ArenaConditionsPanel';
@@ -53,22 +55,20 @@ function boundedGrowth(value:number,s:Species){
  return Math.round(Math.max(minimumSampleGrowth(s),Math.min(100,Number.isFinite(value)?value:75)));
 }
 
-function profile(specimen:Species,growth:number,state:State,selected:string,health:number,fractured:boolean){
- const sample=getSample(specimen,growth,state);
+function profile(specimen:Species,growth:number,state:State,selected:string,health:number,fractured:boolean,sample:Sample|undefined,opponent:{specimen:Species;sample?:Sample}){
  const multiplier=specimen.kind==='playable'?biteStrengthMultiplier(health,fractured):1;
  const baseBite=sample?.values.bite;
  const bite=baseBite==null?null:baseBite*multiplier;
- const attacks=specimen.mechanics.filter(m=>m.minGrowth<=growth&&(m.mode==='absolute'||m.mode==='multiplier'&&m.chart==='bite'));
- const options=[...(bite!=null?[{id:'bite',name:'Bite',damage:bite,source:'Damage.Bite'}]:[]),
-  ...attacks.filter(m=>!(bite!=null&&m.raw['Balance row']==='Damage.Bite')).map(m=>({id:m.id,name:m.name,damage:mechanicDamage(bite,m),source:m.raw['Balance row']??m.name}))];
+ const options=speciesAttacks(specimen,growth,bite,state,opponent);
  const attack=options.find(a=>a.id===selected)??options[0];
  return {options,attack,bite,multiplier,weight:sample?.values.weight,hp:sample?.values.hp??null};
 }
 
 function AttackSelector({label,id,options,selected,onSelect}:{label:string;id:string;options:ReturnType<typeof profile>['options'];selected?:string;onSelect:(id:string)=>void}){
+ const move=options.find(option=>option.id===selected);
  return <div><label htmlFor={id}>{label} · damage before mutations</label><select id={id} title="Damage at the selected growth and injury settings. Individual abilities may have additional in-game requirements." value={selected??''} onChange={e=>onSelect(e.target.value)}>
-  {options.length?options.map(a=><option key={a.id} value={a.id}>{a.name} · {num(a.damage,4)} damage</option>):<option value="">No recorded attack</option>}
- </select></div>;
+  {options.length?options.map(a=><option key={a.id} value={a.id}>{a.name} · {attackAmount(a)}</option>):<option value="">No recorded attack</option>}
+ </select>{move&&<><p className="arena-move-summary">{move.summary}</p><AttackBleed move={move}/></>}</div>;
 }
 
 type CombatArenaProps={specimen?:Species;growth?:number;state?:State};
@@ -79,8 +79,9 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
  const [yourHealth,setYourHealth]=useState(100),[targetHealth,setTargetHealth]=useState(100);
  const [yourConditions,setYourConditions]=useState(initialConditions),[targetConditions,setTargetConditions]=useState(initialConditions);
  const specimen=combatSpecies.find(s=>s.id===yourId)??initialSpecimen,target=combatSpecies.find(s=>s.id===targetId)??combatSpecies[0];
- const yours=profile(specimen,growth,state,attackId,yourHealth,yourConditions.fractured);
- const theirs=profile(target,targetGrowth,targetState,incomingId,targetHealth,targetConditions.fractured);
+ const yourSample=getSample(specimen,growth,state), targetSample=getSample(target,targetGrowth,targetState);
+ const yours=profile(specimen,growth,state,attackId,yourHealth,yourConditions.fractured,yourSample,{specimen:target,sample:targetSample});
+ const theirs=profile(target,targetGrowth,targetState,incomingId,targetHealth,targetConditions.fractured,targetSample,{specimen,sample:yourSample});
  const changeSpecies=(id:string,yours:boolean)=>{
   const next=combatSpecies.find(s=>s.id===id);if(!next)return;
   const g=next.kind==='wildlife'?100:boundedGrowth(yours?growth:targetGrowth,next);
@@ -89,13 +90,14 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
  };
  const actor={conditions:yourConditions,diet:dietOf(specimen),weight:yours.weight};
  const opponent={conditions:targetConditions,diet:dietOf(target),weight:theirs.weight};
- const outgoing=combatEstimate(yours.attack?.damage,actor,opponent,theirs.hp,targetHealth);
- const incoming=combatEstimate(theirs.attack?.damage,opponent,actor,yours.hp,yourHealth);
+ const outgoing=combatEstimate(yours.attack?.damage,actor,opponent,theirs.hp,targetHealth,yours.attack?.bypassCombatMutations);
+ const incoming=combatEstimate(theirs.attack?.damage,opponent,actor,yours.hp,yourHealth,theirs.attack?.bypassCombatMutations);
  return <div className="full-page combat-arena"><header className="page-header arena-header"><div><h1>Combat Arena<span className="heading-dot">.</span></h1></div><span className="arena-header-mark" aria-hidden="true"><Swords size={30}/></span></header>
   <div className="arena-combatants"><CombatantCard specimen={specimen} label="Your" prefix="your" growth={growth} state={state} onSpecies={id=>changeSpecies(id,true)} onGrowth={n=>setGrowth(boundedGrowth(n,specimen))} onState={setState} health={yourHealth} onHealth={setYourHealth} maxHp={yours.hp} opponentWeight={theirs.weight} bite={yours.bite} multiplier={yours.multiplier} conditions={yourConditions} onConditions={setYourConditions}/>
    <div className="arena-versus"><Swords size={20}/><strong>VS</strong></div>
    <CombatantCard specimen={target} label="Target" prefix="target" growth={targetGrowth} state={targetState} onSpecies={id=>changeSpecies(id,false)} onGrowth={n=>setTargetGrowth(boundedGrowth(n,target))} onState={setTargetState} health={targetHealth} onHealth={setTargetHealth} maxHp={theirs.hp} opponentWeight={yours.weight} bite={theirs.bite} multiplier={theirs.multiplier} conditions={targetConditions} onConditions={setTargetConditions}/></div>
   <section className="panel combat-panel"><h2>Attack analysis</h2><div className="arena-attack-selectors"><AttackSelector label="Your attack" id="attack" options={yours.options} selected={yours.attack?.id} onSelect={setAttackId}/><AttackSelector label="Their attack" id="incoming-attack" options={theirs.options} selected={theirs.attack?.id} onSelect={setIncomingId}/></div>
-   <div className="combat-results"><div><Crosshair size={21}/><span>{outgoing.modeled ? 'Your first damage / event' : 'Your damage / event'}</span><strong title={yours.attack?.source}>{num(outgoing.first,4)}</strong></div><div><Swords size={21}/><span>{outgoing.modeled ? 'Events with selected effects vs ' : 'Events to defeat '}{target.name}</span><strong>{num(outgoing.events,0)}</strong></div><div><Shield size={21}/><span>{incoming.modeled ? 'Their events with selected effects vs you' : 'Their events to defeat you'}</span><strong>{num(incoming.events,0)}</strong><small>{incoming.modeled ? 'First damage per event: ' : 'Damage per event: '}{num(incoming.first,4)}</small></div></div>
+   <div className="combat-results"><div><Crosshair size={21}/><span>{outgoing.modeled ? 'Your first damage / event' : 'Your damage / event'}</span><strong>{num(outgoing.first,4)}</strong></div><div><Swords size={21}/><span>{outgoing.modeled ? 'Events with selected effects vs ' : 'Events to defeat '}{target.name}</span><strong>{num(outgoing.events,0)}</strong></div><div><Shield size={21}/><span>{incoming.modeled ? 'Their events with selected effects vs you' : 'Their events to defeat you'}</span><strong>{num(incoming.events,0)}</strong><small>{incoming.modeled ? 'First damage per event: ' : 'Damage per event: '}{num(incoming.first,4)}</small></div></div>
+   <p className="arena-damage-scope">Event counts use direct HP damage. Bleed chance applies on eligible hits. Blood loss over time is separate.</p>
   </section></div>;
 }

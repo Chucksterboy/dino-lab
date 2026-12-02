@@ -1,0 +1,294 @@
+{
+  "build": 26990233,
+  "baseBiteAbilities": {
+    "allosaurus": "GA_Bite_Allosaurus",
+    "austroraptor": "GA_Bite",
+    "beipiosaurus": "GA_BiteBeipiGround",
+    "boar": "GA_Bite_Boar",
+    "carnotaurus": "GA_Bite_Carno",
+    "ceratosaurus": "GA_BiteCerato",
+    "deinosuchus": "GA_BiteDeino",
+    "diabloceratops": "GA_Bite_Diablo",
+    "dilophosaurus": "GA_BiteDilo",
+    "dryosaurus": "GA_Bite_NoBleed",
+    "gallimimus": "GA_Bite_NoBleed",
+    "herrerasaurus": "GA_Bite_Herrerasaurus",
+    "hypsilophodon": "GA_Bite_Hypsilophodon",
+    "kentrosaurus": "GA_Bite_Kentrosaurus",
+    "maiasaura": "GA_Bite_NoBleed_Maiasaura",
+    "omniraptor": "GA_BiteClaw",
+    "oviraptor": "GA_OviraptorBiteClaw",
+    "pachycephalosaurus": "GA_Bite_NoBleed",
+    "pteranodon": "GA_Bite_NoBleed",
+    "stegosaurus": "GA_Bite_NoBleedStego",
+    "tenontosaurus": "GA_Bite_NoBleed",
+    "triceratops": "GA_Bite_Triceratops",
+    "troodon": "GA_Bite",
+    "tyrannosaurus": "GA_BiteTyrannosaurus"
+  },
+  "effects": {
+    "GA_AllosaurusSwipe": {
+      "chance": 1,
+      "multiplier": 5
+    },
+    "GA_BeipiaosaurusClawGround": {
+      "chance": 1,
+      "multiplier": 3
+    },
+    "GA_BeipiaosaurusClawSwimming": {
+      "chance": 1,
+      "multiplier": 3
+    },
+    "GA_Bite": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_BiteBeipiGround": {
+      "chance": 1,
+      "multiplier": 0.75
+    },
+    "GA_BiteBeipiSwimming": {
+      "chance": 1,
+      "multiplier": 0.75
+    },
+    "GA_BiteClaw": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_BiteDeino": {
+      "chance": 1,
+      "multiplier": 0.25
+    },
+    "GA_BiteDilo": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_BiteFlying_NoBleed": {
+      "chance": 0
+    },
+    "GA_BiteTyrannosaurus": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_BiteTyrannosaurus_Spasm": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_Bite_AlloSpasm": {
+      "chance": 1,
+      "multiplier": 2
+    },
+    "GA_Bite_Boar": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_Bite_Carno": {
+      "chance": 1,
+      "multiplier": 0.75
+    },
+    "GA_Bite_Crouched_NoBleed": {
+      "chance": 0,
+      "multiplier": 0
+    },
+    "GA_Bite_Diablo": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_Bite_NoBleed": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_Bite_NoBleedStego": {
+      "chance": 0
+    },
+    "GA_Bite_NoBleed_Maiasaura": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_Bite_Triceratops": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_CeratopsianFlip": {
+      "chance": 1,
+      "multiplier": 1.100000023841858
+    },
+    "GA_Charge": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_ChargeHeadbutt": {
+      "chance": 1,
+      "multiplier": 1.75
+    },
+    "GA_Crush": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_DirectionalAllosaurusBite": {
+      "chance": 1,
+      "multiplier": 4
+    },
+    "GA_DirectionalAllosaurusBiteSwimming": {
+      "chance": 1,
+      "multiplier": 4
+    },
+    "GA_DirectionalAustroraptorAttack": {
+      "chance": 1,
+      "multiplier": 3
+    },
+    "GA_DirectionalAustroraptorAttackSwimming": {
+      "multiplier": 5
+    },
+    "GA_DirectionalAustroraptorAttackUnderwater": {
+      "multiplier": 5
+    },
+    "GA_DirectionalBeipiaosaurusClaw": {
+      "chance": 1,
+      "multiplier": 3
+    },
+    "GA_DirectionalBeipiaosaurusClawSwimming": {
+      "multiplier": 5
+    },
+    "GA_DirectionalCarnotaurusBite": {
+      "chance": 1,
+      "multiplier": 0.75
+    },
+    "GA_DirectionalCeratosaurusBite": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_DirectionalCeratosaurusBiteSwimming": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_DirectionalDeinosuchusBite": {
+      "multiplier": 0.25
+    },
+    "GA_DirectionalDilophosaurusBite": {
+      "multiplier": 1.25
+    },
+    "GA_DirectionalDryosaurusBite": {
+      "chance": 0
+    },
+    "GA_DirectionalGallimimusKick": {
+      "chance": 0,
+      "multiplier": 1.5
+    },
+    "GA_DirectionalHerrerasaurusBite": {
+      "multiplier": 1.25
+    },
+    "GA_DirectionalHypsilophodonSpit": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_DirectionalMaiasauraAttack": {
+      "chance": 0,
+      "multiplier": 1.25
+    },
+    "GA_DirectionalMaiasauraBipedAttack": {
+      "multiplier": 1.25
+    },
+    "GA_DirectionalPachycephalosaurusHeadbutt": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_DirectionalPteranodonBite": {
+      "chance": 0
+    },
+    "GA_DirectionalStegosaurusTail": {
+      "chance": 1,
+      "multiplier": 2
+    },
+    "GA_DirectionalTenontosaurusClaw": {
+      "chance": 1,
+      "multiplier": 1.75
+    },
+    "GA_DirectionalTyrannosaurusBite": {
+      "multiplier": 1.25
+    },
+    "GA_DirectionalTyrannosaurusBiteSwimming": {
+      "multiplier": 1.25
+    },
+    "GA_DirectionalTyrannosaurusMuzzleSwing": {
+      "chance": 0,
+      "multiplier": 0
+    },
+    "GA_GallimimusKickLeft": {
+      "multiplier": 1.5
+    },
+    "GA_GallimimusKickRight": {
+      "multiplier": 1.5
+    },
+    "GA_HerrerasaurusDrop": {
+      "chance": 1,
+      "multiplier": 3
+    },
+    "GA_Lunge": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_MaiasauraShove": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_MaiasauraStamp": {
+      "multiplier": 1
+    },
+    "GA_MaiasauraStomp": {
+      "multiplier": 1,
+      "chance": 0
+    },
+    "GA_OviraptorBiteClaw": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_OviraptorEvade": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_PounceLatchAttack1": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_PounceLatchAttack2": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_SparringFlipDiabloceratops": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_SparringFlipTriceratops": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_SparringFlip_Tyrannosaurus": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_TenontoKick": {
+      "chance": 1,
+      "multiplier": 1.5
+    },
+    "GA_TenontoTail": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_ThrashDiabloceratops": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_TyrannosaurusFlip": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_TyrannosaurusMuzzleSwingHold": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_TyrannosaurusMuzzleSwingTap": {
+      "multiplier": 1
+    }
+  }
+}

@@ -11,6 +11,7 @@ import './updates.css';
 import './mutations.css';
 import './components/combat-mutations.css';
 import './components/combat-arena.css';
+import './components/attack-guide.css';
 import './nav-motion.css';
 import { StartupScreen } from './components/StartupScreen';
 

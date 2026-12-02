@@ -39,7 +39,11 @@ function bonus(actor: ArenaActor, name: Name): number {
 }
 
 /** Each direction models repeated equal attack events at fixed attacker HP, hunger, weight and bleeding conditions. */
-export function combatEstimate(base: number | null | undefined, attacker: ArenaActor, target: ArenaActor, targetMaxHp: number | null, targetHealth: number) {
+export function combatEstimate(base: number | null | undefined, attacker: ArenaActor, target: ArenaActor, targetMaxHp: number | null, targetHealth: number, bypassCombatMutations = false) {
+  if (bypassCombatMutations) {
+    const first = base != null && Number.isFinite(base) && base >= 0 ? base : null;
+    return {first, events:hitsToKill(targetMaxHp == null ? null : targetMaxHp * targetHealth / 100, first), modeled:false};
+  }
   const bleeding = bonus(attacker, 'Hemomania');
   const predation = bonus(attacker, 'Accelerated Prey Drive');
   const hunger = bonus(attacker, 'Hypermetabolic Inanition');

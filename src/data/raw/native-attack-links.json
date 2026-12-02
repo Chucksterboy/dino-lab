@@ -77,6 +77,12 @@
       }
     },
     "Carnotaurus": {
+      "Damage.Stagger": {
+        "nativeAbility": "GA_Charge"
+      },
+      "Damage.Knockdown": {
+        "nativeAbility": "GA_Charge"
+      },
       "Damage.Bite": {
         "balance": true
       },
@@ -132,6 +138,15 @@
       },
       "Damage.Thrash": {
         "matchingAbility": "GA_ThrashDiabloceratops"
+      },
+      "Damage.FlipKnockdown": {
+        "nativeAbility": "GA_CeratopsianFlip"
+      },
+      "Damage.SprintFlipKnockdown": {
+        "nativeAbility": "GA_CeratopsianSprintingFlip"
+      },
+      "Damage.ThrashKnockdown": {
+        "nativeAbility": "GA_ThrashDiabloceratops"
       }
     },
     "Dilophosaurus": {
@@ -145,6 +160,12 @@
       }
     },
     "Dryosaurus": {
+      "Damage.DirFront": {
+        "nativeAbility": "GA_DirectionalDryosaurusBite"
+      },
+      "Damage.DirTail": {
+        "nativeAbility": "GA_DirectionalDryosaurusBite"
+      },
       "Damage.Bite": {
         "balance": true
       }
@@ -219,6 +240,18 @@
       }
     },
     "Maiasaura": {
+      "Damage.AltBiteFront": {
+        "nativeAbility": "GA_DirectionalMaiasauraAttack"
+      },
+      "Damage.AltBiteSide": {
+        "nativeAbility": "GA_DirectionalMaiasauraAttack"
+      },
+      "Damage.AltBite135": {
+        "nativeAbility": "GA_DirectionalMaiasauraAttack"
+      },
+      "Damage.AltBiteBack": {
+        "nativeAbility": "GA_DirectionalMaiasauraAttack"
+      },
       "Damage.Bite": {
         "balance": true
       },
@@ -388,6 +421,15 @@
         "references": [
           "GA_SparEngage"
         ]
+      },
+      "Damage.FlipKnockdown": {
+        "nativeAbility": "GA_CeratopsianFlip"
+      },
+      "Damage.SprintFlipKnockdown": {
+        "nativeAbility": "GA_CeratopsianSprintingFlip"
+      },
+      "Damage.ThrashKnockdown": {
+        "nativeAbility": "GA_ThrashTriceratops"
       }
     },
     "Troodon": {

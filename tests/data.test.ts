@@ -60,7 +60,9 @@ test('integer native curve keys reproduce the game measurements across both cond
           const percentage=k.Time*100;
           if (Math.abs(percentage-Math.round(percentage))>1e-10 || percentage<0 || percentage>100) continue;
           const expected=k.Value * (speedKeys.has(metric)?0.036:metric==='bite'?s.biteBase:1);
-          close(getSample(s.name,Math.round(percentage),state)!.values[metric],expected);
+          const sample=getSample(s.name,Math.round(percentage),state)!;
+          close(metric==='defensePower'?sample.defensePower:sample.values[metric],expected);
+          if(metric==='bite') close(sample.attackPower,k.Value);
           checked++;
         }
       }

@@ -2,9 +2,9 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { FlaskConical, Database, Settings2, Search, Star, X, Minus, Square, ArrowUpRight, ChevronRight, Check, Footprints, RotateCcw, Keyboard } from 'lucide-react';
-import { dataset, playableSpecies, wildlifeSpecies, species, getSample, isRemovedSpeciesId } from './data';
+import { dataset, playableSpecies, wildlifeSpecies, species, isRemovedSpeciesId } from './data';
 import type { Species } from './data';
-import { accentOf, dietOf, num } from './lib/ui';
+import { accentOf, dietOf } from './lib/ui';
 import { SpeciesArtwork } from './components/SpeciesArtwork';
 import { EmeraldBackground } from './components/EmeraldBackground';
 import { watchWindowMotion } from './lib/window-motion';
@@ -45,7 +45,16 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
    <div className="research-stage"><EmeraldBackground reducedMotion={reduceMotion||motionSuspended||introVisible}/><main className="main-content" ref={contentRef}><AnimatePresence mode="wait" initial={false}><motion.div key={view==='species'?`species-${selected.id}`:view} initial={{opacity:0,y:reduceMotion?0:6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduceMotion?0:-3}} transition={{duration:.16}}>
     {view==='library'&&<div className="library full-page"><div className="library-top"><div className="workspace-label"><span className="dot lime"/> THE ISLE: EVRIMA<span className="tag">RESEARCH EDITION</span></div><div className="snapshot-label" title={`Steam build ${dataset.buildId}`}><Database size={13}/> Game files · {dataset.patch}</div></div><div className="page-header library-header"><div><span className="eyebrow">EXPLORE THE ISLAND</span><h1>Species library<span className="heading-dot">.</span></h1><p>Choose a species. Understand every stage.</p></div></div>
      <div className="library-toolbar"><div className="library-filters">{['All species','Carnivore','Herbivore','Omnivore','Favorites'].map(f=><button key={f} className={filter===f?'selected':''} data-diet={['Carnivore','Herbivore','Omnivore'].includes(f)?f.toLowerCase():undefined} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==='Favorites'&&<Star size={13}/>} {f}{f==='All species'&&<span>{playableSpecies.length}</span>}</button>)}</div><label className="library-search"><Search size={16}/><input ref={queryRef} aria-label="Search species" placeholder="Search species…" value={query} onChange={e=>setQuery(e.target.value)}/>{query?<button aria-label="Clear search" onClick={()=>setQuery('')}><X size={14}/></button>:<kbd>Ctrl K</kbd>}</label></div>
-     <div className="species-gallery">{visible.map((s,i)=>{const sample=getSample(s,75,'Prime');return <motion.article className="species-card" key={s.id} style={{'--species-accent':accentOf(s)} as React.CSSProperties} initial={{opacity:0,y:reduceMotion?0:8}} animate={{opacity:1,y:0}} transition={{delay:reduceMotion?0:Math.min(i*.018,.22),duration:.25}}><button className="species-card-main" onClick={()=>open(s)} aria-label={`Open ${s.name}`}><div className="card-topline"><span data-diet={dietOf(s).toLowerCase()}>{dietOf(s)}</span><ArrowUpRight size={14}/></div><div className="card-art"><SpeciesArtwork specimen={s} eager={i<10}/><span className="card-floor"/></div><div className="card-bottom"><h2>{s.name}</h2><span>{sample?.values.weight!=null?`${num(sample?.values.weight,0)} kg · 75% growth`:'Weight unavailable'}</span></div></button><button className={`card-favorite ${favorites.includes(s.id)?'is-favorite':''}`} aria-label={`${favorites.includes(s.id)?'Unfavorite':'Favorite'} ${s.name}`} onClick={()=>toggleFavorite(s.id)}><Star size={13} fill={favorites.includes(s.id)?'currentColor':'none'}/></button></motion.article>;})}</div>
+     <div className="species-gallery">{visible.map((s,i)=>(
+      <motion.article className="species-card" key={s.id} style={{'--species-accent':accentOf(s)} as React.CSSProperties} initial={{opacity:0,y:reduceMotion?0:8}} animate={{opacity:1,y:0}} transition={{delay:reduceMotion?0:Math.min(i*.018,.22),duration:.25}}>
+       <button className="species-card-main" onClick={()=>open(s)} aria-label={`Open ${s.name}`}>
+        <div className="card-topline"><span data-diet={dietOf(s).toLowerCase()}>{dietOf(s)}</span><ArrowUpRight size={14}/></div>
+        <div className="card-art"><SpeciesArtwork specimen={s} eager={i<10}/><span className="card-floor"/></div>
+        <div className="card-bottom"><h2>{s.name}</h2></div>
+       </button>
+       <button className={`card-favorite ${favorites.includes(s.id)?'is-favorite':''}`} aria-label={`${favorites.includes(s.id)?'Unfavorite':'Favorite'} ${s.name}`} onClick={()=>toggleFavorite(s.id)}><Star size={13} fill={favorites.includes(s.id)?'currentColor':'none'}/></button>
+      </motion.article>
+     ))}</div>
      {!visible.length&&<div className="empty-state"><Search size={28}/><h2>{filter==='Favorites'?'Your favorites start here':'No species found'}</h2><p>{filter==='Favorites'?'Use the star on a species to keep it close.':'Try another name or clear your filters.'}</p><button className="btn" onClick={()=>{setQuery('');setFilter('All species');}}>Show all species</button></div>}
 
     </div>}

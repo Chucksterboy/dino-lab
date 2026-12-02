@@ -48,6 +48,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -92,12 +93,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_BoarAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_MaxHealth.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_WalkSpeed.0",
@@ -153,6 +156,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -197,12 +201,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_BullfrogAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Bullfrog/Attributes/ATT_Bullfrog_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Bullfrog/Attributes/ATT_Bullfrog_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Bullfrog/Attributes/ATT_Bullfrog_WalkSpeed.0",
@@ -259,6 +265,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -303,12 +310,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_ChickenAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Chicken/Attributes/ATT_Chicken_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Chicken/Attributes/ATT_Chicken_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Chicken/Attributes/ATT_Chicken_WalkSpeed.0",
@@ -365,6 +374,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -409,12 +419,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_CrabAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Crab/Attributes/ATT_Crab_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Crab/Attributes/ATT_Crab_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Crab/Attributes/ATT_Crab_WalkSpeed.0",
@@ -471,6 +483,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -515,12 +528,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_DeerAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Deer/Attributes/ATT_Deer_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Deer/Attributes/ATT_Deer_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Deer/Attributes/ATT_Deer_WalkSpeed.0",
@@ -577,6 +592,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -621,12 +637,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_GoatAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Goat/Attributes/ATT_Goat_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Goat/Attributes/ATT_Goat_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Goat/Attributes/ATT_Goat_WalkSpeed.0",
@@ -683,6 +701,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -727,12 +746,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_RabbitAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Rabbit/Attributes/ATT_Rabbit_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Rabbit/Attributes/ATT_Rabbit_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Rabbit/Attributes/ATT_Rabbit_WalkSpeed.0",
@@ -789,6 +810,7 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         },
         {
@@ -833,12 +855,14 @@
             "healthRest": null,
             "healthStand": null
           },
+          "defensePower": 1,
           "raw": {}
         }
       ],
       "mechanics": [],
       "nativeTable": "ATT_SeaturtleAttributeCurves",
       "nativeBindings": {
+        "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Seaturtle/Attributes/ATT_Seaturtle_Weight.0",
         "hp": "/Game/TheIsle/Core/Characters/Animals/Seaturtle/Attributes/ATT_Seaturtle_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Seaturtle/Attributes/ATT_Seaturtle_WalkSpeed.0",

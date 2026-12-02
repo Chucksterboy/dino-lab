@@ -9,8 +9,9 @@ import { WildlifeEncounters } from './WildlifeEncounters';
 import { GrowthChart } from './Chart';
 import { Survival } from './Survival';
 import { SpeciesArtwork } from './SpeciesArtwork';
+import { SpeciesAttacks } from './SpeciesAttacks';
 
-const tabs=['Overview','Movement','Survival'];
+const tabs=['Overview','Movement','Survival','Attacks'];
 function GrowthNumber({value,min,onCommit}:{value:number,min:number,onCommit:(n:number)=>void}){
  const [text,setText]=useState(String(value));const [editing,setEditing]=useState(false);
  useEffect(()=>{if(!editing)setText(String(value));},[value,editing]);
@@ -47,6 +48,7 @@ export function SpeciesPage({specimen,onBack,onSelect,favorite,onFavorite,onComp
    </div>}
    {tab==='Movement'&&<div className="panel-stack"><div className="section-heading"><div><h2>Movement profile</h2><p>Movement speeds at the selected growth.</p></div><Footprints size={21} className="mint-text"/></div><div className="movement-grid">{metrics.filter(m=>m.group==='movement').map(m=><section className="panel movement-card" key={m.key}><span>{m.label}</span><strong>{formatMetric(value(m.key),m.key)}</strong></section>)}</div><section className="panel"><div className="panel-heading"><h3>Movement across growth</h3><select aria-label="Chart movement gait" value={metric==='weight'||metric==='bite'?'speed':metric} onChange={e=>setMetric(e.target.value)}><option value="speed">Sprint speed</option>{metrics.filter(m=>m.group==='movement').map(m=><option value={m.key} key={m.key}>{m.label}</option>)}</select></div><GrowthChart specimen={specimen} metric={metric==='weight'||metric==='bite'?'speed':metric} growth={actualGrowth} state={state} onGrowth={setGrowth}/></section></div>}
    {tab==='Survival'&&<Survival specimen={specimen} growth={actualGrowth} state={state}/>}
+   {tab==='Attacks'&&<SpeciesAttacks specimen={specimen} growth={actualGrowth} state={state} bite={value('bite')}/>}
   </motion.div>
  </div>;
 }

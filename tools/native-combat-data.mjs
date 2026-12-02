@@ -25,6 +25,7 @@ function attackMechanics(name, balance, wildlife) {
     if (!(baseDamage > 0) || !(baseBite > 0) || /SelfStagger/.test(row)) continue;
     const value = wildlife ? baseDamage : baseDamage / baseBite;
     const description = link.references ? 'Damage row referenced by ' + link.references.join(', ') + '.'
+      : link.nativeAbility ? 'Damage row bound by the native class of ' + link.nativeAbility + '.'
       : link.matchingAbility ? 'Damage row shares its attack name with the equipped ' + link.matchingAbility + '.'
       : 'Base bite damage.';
     result.push({
@@ -33,7 +34,7 @@ function attackMechanics(name, balance, wildlife) {
       value, baseDamage, baseBite, minGrowth: 0, color: '#9ad1ff', description,
       sourceId: 'installed-game-files',
       raw: { 'Balance row': row, 'Native damage': String(baseDamage), 'Native bite': String(baseBite), Value: String(value),
-        'Ability': link.references?.join(', ') ?? link.matchingAbility ?? '', 'Association': link.references ? 'Serialized reference' : link.matchingAbility ? 'Matching ability name' : 'Balance row' },
+        'Ability': link.references?.join(', ') ?? link.nativeAbility ?? link.matchingAbility ?? '', 'Association': link.references ? 'Serialized reference' : link.nativeAbility ? 'Native ability default' : link.matchingAbility ? 'Matching ability name' : 'Balance row' },
     });
   }
   return result;

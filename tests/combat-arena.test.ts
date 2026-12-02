@@ -7,6 +7,10 @@ import { CombatArena, CombatantCard } from '../src/components/CombatArena.tsx';
 import { ArenaConditionsPanel } from '../src/components/ArenaConditionsPanel.tsx';
 import { getSample, getSpecies, playableSpecies } from '../src/data/index.ts';
 import { artFor } from '../src/lib/ui.ts';
+import { speciesAttacks } from '../src/lib/species-attacks.ts';
+import { SpeciesAttacks, attackAmount } from '../src/components/SpeciesAttacks.tsx';
+import effectsCapture from '../src/data/raw/native-attack-effects.json';
+import { dataset } from '../src/data/index.ts';
 
 type Action={aria?:string;id?:string;value?:string;checked?:boolean;blur?:boolean;normalized?:string};
 type ArenaProps=Parameters<typeof CombatArena>[0];
@@ -64,6 +68,99 @@ function reading(markup:string,label:string){
 const number=(value:string|undefined)=>Number(value?.replaceAll(',',''));
 const yourDamage=(markup:string)=>number(markup.match(/Your damage \/ event<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]);
 const theirDamage=(markup:string)=>number(markup.match(/Damage per event: ([\d.,]+)/)?.[1]);
+
+test('Omniraptor held latch bites use different direct damage and bleed settings on either side',()=>{
+ const omni=getSpecies('omniraptor')!;
+ const list=speciesAttacks(omni,75,getSample(omni,75,'Prime')!.values.bite!);
+ const primary=list.find(a=>a.name.includes('hold LMB'))!,secondary=list.find(a=>a.name.includes('hold RMB'))!;
+ assert.deepEqual([primary.damage,primary.bleed?.chance,secondary.damage,secondary.bleed?.chance,secondary.bleed?.multiplier],[32.5,0,10,1,1]);
+ assert.deepEqual(list.filter(a=>a.unit==='tick').map(a=>a.damage).sort((a,b)=>a!-b!),[5,35]);
+ const actions=[{aria:'Your species',value:omni.id},{aria:'Target species',value:omni.id},{id:'attack',value:primary.id},{id:'incoming-attack',value:secondary.id}];
+ const normal=renderArena(actions);
+ assert.equal(yourDamage(normal),32.5);
+ assert.equal(theirDamage(normal),10);
+ assert.match(normal,/Base bleed chance <b>0%/);
+ assert.match(normal,/Base bleed chance <b>100%/);
+ assert.equal(number(normal.match(/Their events to defeat you<\/span><strong[^>]*>([^<]+)/)?.[1]),Math.ceil(getSample(omni,75)!.values.hp!/10));
+ const reversed=renderArena([...actions,{id:'attack',value:secondary.id},{id:'incoming-attack',value:primary.id},{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'40'}]);
+ assert.equal(yourDamage(reversed),4.375);
+ assert.equal(theirDamage(reversed),32.5);
+ const guide=renderToStaticMarkup(createElement(SpeciesAttacks,{specimen:omni,growth:75,state:'Prime',bite:65}));
+ for(const a of [primary,secondary])assert.ok(guide.includes(a.name)&&guide.includes(attackAmount(a)));
+});
+
+test('library and arena offer only confirmed damage for every playable species',()=>{
+ assert.equal(effectsCapture.build,dataset.buildId);
+ for(const specimen of playableSpecies){
+  const bite=getSample(specimen,75,'Prime')!.values.bite!;
+  const options=speciesAttacks(specimen,75,bite);
+  assert.equal(options[0].damage,bite);
+  assert.equal(new Set(options.map(o=>o.id)).size,options.length,specimen.name);
+  const guide=renderToStaticMarkup(createElement(SpeciesAttacks,{specimen,growth:75,state:'Prime',bite}));
+  const outgoing=renderArena([{aria:'Your species',value:specimen.id}]);
+  const incoming=renderArena([{aria:'Target species',value:specimen.id}]);
+  assert.doesNotMatch(guide,/unconfirmed|Game files ·|GA_|Damage\.Bite/i);
+  assert.doesNotMatch(outgoing+incoming,/damage unconfirmed|>Sparring flip ·/i);
+  assert.equal((guide.match(/<article\b/g)??[]).length,options.length);
+  for(const move of options){
+   assert.ok(guide.includes(attackAmount(move)),move.name);
+   for(const [id,markup] of [['attack',outgoing],['incoming-attack',incoming]]){
+    const select=markup.match(new RegExp('<select id="'+id+'"[^>]*>([\\s\\S]*?)</select>'))![1];
+    assert.ok(select.includes('value="'+move.id+'"'),specimen.id+' '+move.id);
+   }
+   assert.ok(Number.isFinite(move.damage),move.name);
+  }
+ }
+ const carno=getSpecies('carnotaurus')!;
+ const estimates=speciesAttacks(carno,75,100);
+ assert.ok(!estimates.some(a=>a.id==='GA_ChargeHeadbutt'));
+ assert.equal(estimates.find(a=>a.id==='bite')!.bleed?.multiplier,.75);
+ assert.deepEqual(speciesAttacks(getSpecies('gallimimus')!,75,null),[]);
+});
+
+test('Troodon pounce uses the target’s stage before contact and has a separate pinned tick',()=>{
+ const troodon=getSpecies('troodon')!;
+ const options=speciesAttacks(troodon,75,15);
+ assert.equal(options.find(a=>a.unit==='tick')?.damage,3.5);
+ for(const [stage,damage] of [25,37.5,50,100].entries()){
+  const id='venom-pounce-'+stage;
+  const outgoing=renderArena([{aria:'Your species',value:'troodon'},{id:'attack',value:id}]);
+  assert.equal(yourDamage(outgoing),damage);
+  assert.match(outgoing,new RegExp('Events to defeat Triceratops</span><strong>'+Math.ceil(9500/damage)+'</strong>'));
+  const incoming=renderArena([{aria:'Target species',value:'troodon'},{id:'incoming-attack',value:id}]);
+  assert.equal(theirDamage(incoming),damage);
+ }
+ const changed=renderArena([{aria:'Your species',value:'troodon'},{id:'attack',value:'venom-pounce-3'},{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'20'},{aria:'Target species',value:'troodon'}]);
+ assert.doesNotMatch(changed,/value="venom-pounce-3"/);
+ assert.match(changed,/value="venom-pounce-0"/);
+ const staged:Action[]=[{aria:'Your species',value:'troodon'},{id:'attack',value:'venom-pounce-3'},{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'20'}];
+ assert.equal(yourDamage(renderArena(staged)),100);
+ const bleeding=renderArena([...staged,{aria:'Your Hemomania',value:'1'},{aria:'Target bleeding',checked:true}]);
+ assert.match(bleeding,/Your first damage \/ event<\/span><strong>105<\/strong>/);
+ const sample=getSample(troodon,39,'Frail')!;
+ const target={specimen:getSpecies('triceratops')!,sample:{...sample,defensePower:1.2}};
+ const low=speciesAttacks(troodon,39,0,'Frail',target).find(a=>a.id==='venom-pounce-1')!;
+ assert.ok(Math.abs(low.damage-37.5*sample.attackPower!*.8)<1e-12);
+ assert.match(low.summary,/cannot advance/);
+ assert.ok(!speciesAttacks(troodon,75,15,'Prime',{specimen:target.specimen}).some(a=>a.id.startsWith('venom-pounce')));
+});
+
+test('Dilo hallucinations count one successful clone bite at the causer’s attack power',()=>{
+ const dilo=getSpecies('dilophosaurus')!;
+ const actions:Action[]=[{aria:'Your species',value:dilo.id},{id:'attack',value:'hallucination-clone'}];
+ const normal=renderArena(actions);
+ assert.equal(yourDamage(normal),85);
+ assert.match(normal,/Events to defeat Triceratops<\/span><strong>112<\/strong>/);
+ const affected=renderArena([...actions,{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'10'},{aria:'Your Hemomania',value:'1'},{aria:'Target bleeding',checked:true},{aria:'Target Congenital Hypoalgesia',value:'2'}]);
+ assert.equal(yourDamage(affected),85);
+ assert.equal(theirDamage(renderArena([{aria:'Target species',value:dilo.id},{id:'incoming-attack',value:'hallucination-clone'}])),85);
+ const frail=getSample(dilo,90,'Frail')!;
+ assert.equal(speciesAttacks(dilo,90,1,'Frail').find(a=>a.id==='hallucination-clone')?.damage,85*frail.attackPower!);
+ assert.ok(!speciesAttacks(dilo,49,85).some(a=>a.id==='hallucination-clone'));
+ assert.ok(speciesAttacks(dilo,50,85).some(a=>a.id==='hallucination-clone'));
+ const immune=renderArena([...actions,{aria:'Target species',value:dilo.id}]);
+ assert.doesNotMatch(immune,/value="hallucination-clone"/);
+});
 
 test('the standalone arena starts with two complete portrait and health panels and every retained dinosaur',()=>{
  const markup=renderArena();
@@ -234,7 +331,7 @@ test('injury scales a selected attack once before mutations, and each side keeps
  const claw=getSpecies('Allosaurus')!.mechanics.find(m=>m.raw['Balance row']==='Damage.ClawSwipe')!;
  const actions=[{id:'attack',value:claw.id},{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'40'},{aria:'Your Hemomania',value:'1'},{aria:'Target bleeding',checked:true}];
  const markup=renderArena(actions);
- assert.ok(markup.includes('Your first damage / event</span><strong title="Damage.ClawSwipe">114.8438'));
+ assert.match(markup,/Your first damage \/ event<\/span><strong[^>]*>114\.8438<\/strong>/);
  assert.equal(reading(markup,'Target bite force'),900);
  const both=renderArena([...actions,{aria:'Target fractured',checked:true}]);
  assert.equal(reading(both,'Target bite force'),450);

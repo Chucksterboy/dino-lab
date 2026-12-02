@@ -92,9 +92,13 @@
  .combat-arena .combat-results>div:last-child{border-bottom:0}
  .combat-arena .mutation-model-heading{align-items:flex-start;flex-direction:column}
 }
-.arena-conditions{margin-top:14px;border-top:1px solid #69826944;padding-top:12px}
+.arena-conditions{container-type:inline-size;margin-top:14px;border-top:1px solid #69826944;padding-top:12px}
 .arena-conditions>summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--arena-accent)}
 .arena-condition-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(45%,10rem));align-items:center;gap:12px;margin-top:12px;font-size:13px}
+.arena-condition-row:has(select){grid-template-columns:minmax(0,1fr) minmax(16em,max-content)}
+@container (max-width:24rem){
+ .arena-condition-row:has(select){grid-template-columns:minmax(0,1fr);gap:5px}
+}
 .arena-condition-row span{min-width:0;overflow-wrap:anywhere}
 .arena-condition-row small{display:block;color:var(--arena-accent);font-size:12px}
 .arena-weight-reduction{margin-top:12px;color:var(--muted);font-size:13px}
