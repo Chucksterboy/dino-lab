@@ -60,6 +60,7 @@ export const moves: Record<string, Move> = {
 
 const hornStrike: Move = {name:'Directional horn strike', summary:'Turn the head and strike toward the aim direction with the horns.'};
 export const speciesMoves: Record<string, Record<string, Move>> = {
+  allosaurus: {'Damage.ClawSwipe': {name:'Claw swipe',summary:'Hold primary attack while running to step into a swipe with the foreclaws and open a bleeding wound.'}},
   austroraptor: {'Damage.AltBite': {name:'Directional strike', summary:'Aim a close-range strike on land. Surface swimming and underwater strikes have separate entries.'}},
   diabloceratops: {'Damage.AltBite': hornStrike},
   dilophosaurus: {
@@ -74,7 +75,10 @@ export const speciesMoves: Record<string, Record<string, Move>> = {
   tenontosaurus: {'Damage.Tail':{name:'Tail slam',summary:'Bring the tail down on a target behind you.'}, 'Damage.Claw':{name:'Directional claw strike',summary:'Aim a foreclaw strike at a nearby target.'}},
   triceratops: {'Damage.AltBite': hornStrike},
   troodon: {'Damage.Pounce.PinLoop':{name:'Venom pounce · pinned',summary:'Pounce and pin prey. This value covers one direct pin tick. Venom progression is a separate effect.',unit:'tick'}},
-  tyrannosaurus: {'Damage.Flip':{name:'Jaw flip',summary:'Use the jaws to flip an opponent. The value is the direct damage of the flip.'}},
+  tyrannosaurus: {
+    'Damage.Flip':{name:'Jaw flip',summary:'Use the jaws to flip an opponent. The value is the direct damage of the flip.'},
+    'Damage.Crush':{name:'Crush',summary:'Hold primary attack to lunge and clamp down. A crush can fracture its target, pin smaller or wounded prey, or stagger a similarly sized opponent.'},
+  },
 };
 
 // These equipped variants reuse another move's verified direct damage row.

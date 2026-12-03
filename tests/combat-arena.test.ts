@@ -11,6 +11,8 @@ import { speciesAttacks } from '../src/lib/species-attacks.ts';
 import { SpeciesAttacks, attackAmount } from '../src/components/SpeciesAttacks.tsx';
 import effectsCapture from '../src/data/raw/native-attack-effects.json';
 import { dataset } from '../src/data/index.ts';
+import inputs from '../src/data/raw/native-combat-inputs.json';
+import { combatAbilities } from '../src/lib/species-capabilities.ts';
 
 type Action={aria?:string;id?:string;value?:string;checked?:boolean;blur?:boolean;normalized?:string};
 type ArenaProps=Parameters<typeof CombatArena>[0];
@@ -101,7 +103,7 @@ test('library and arena offer only confirmed damage for every playable species',
   const incoming=renderArena([{aria:'Target species',value:specimen.id}]);
   assert.doesNotMatch(guide,/unconfirmed|Game files ·|GA_|Damage\.Bite/i);
   assert.doesNotMatch(outgoing+incoming,/damage unconfirmed|>Sparring flip ·/i);
-  assert.equal((guide.match(/<article\b/g)??[]).length,options.length);
+  assert.equal((guide.match(/data-move-type="damage"/g)??[]).length,options.length);
   for(const move of options){
    assert.ok(guide.includes(attackAmount(move)),move.name);
    for(const [id,markup] of [['attack',outgoing],['incoming-attack',incoming]]){
@@ -116,6 +118,65 @@ test('library and arena offer only confirmed damage for every playable species',
  assert.ok(!estimates.some(a=>a.id==='GA_ChargeHeadbutt'));
  assert.equal(estimates.find(a=>a.id==='bite')!.bleed?.multiplier,.75);
  assert.deepEqual(speciesAttacks(getSpecies('gallimimus')!,75,null),[]);
+});
+
+test('each playable species has its own combat abilities inside its capabilities guide',()=>{
+ assert.equal(inputs.build,dataset.buildId);
+ assert.deepEqual(Object.keys(inputs.species).sort(),playableSpecies.map(s=>s.id).sort());
+ for(const specimen of playableSpecies){
+  const abilities=combatAbilities(specimen,75,'Prime');
+  assert.ok(abilities.some(a=>a.name==='Buck off a pouncer'),specimen.name);
+  assert.equal(new Set(abilities.map(a=>a.name)).size,abilities.length);
+  const html=renderToStaticMarkup(createElement(SpeciesAttacks,{specimen,growth:75,state:'Prime',bite:100}));
+  assert.match(html,/<h2>Capabilities<\/h2>/);
+  assert.equal((html.match(/class="species-attack-grid"/g)??[]).length,1);
+  for(const ability of abilities) assert.ok(html.includes(ability.name),specimen.name+' '+ability.name);
+  assert.doesNotMatch(html,/>Utilities<|>Nesting<|>Feeding</);
+  assert.equal(abilities.some(a=>a.name==='Ambush sprint'),specimen.id==='tyrannosaurus');
+  assert.equal(abilities.some(a=>a.name==='Sparring stance'),['diabloceratops','triceratops'].includes(specimen.id));
+ }
+});
+
+test('Rex ambush unlock, subadult multiplier, adult boundary, and elder condition follow its game data',()=>{
+ const rex=getSpecies('tyrannosaurus')!;
+ function facts(growth:number, state:'Prime'|'Frail'){
+  const ability=combatAbilities(rex,growth,state).find(a=>a.name==='Ambush sprint')!;
+  assert.match(ability.control!,/Space/);
+  assert.match(ability.summary,/15 seconds/);
+  return Object.fromEntries(ability.facts!.map(f=>[f.label,f.value]));
+ }
+ assert.equal(facts(49,'Prime')['Unlocks at'],'50% growth');
+ assert.equal(facts(49,'Prime')['Ambush sprint'],undefined);
+ for(const growth of [50,74,75,100]){
+  for(const state of ['Prime','Frail'] as const){
+   const sample=getSample(rex,growth,state)!;
+   const values=facts(growth,state);
+   assert.equal(parseFloat(values['Ambush sprint']),Number((sample.values.speed!*(growth<75?1.3:1.2)).toFixed(2)));
+   assert.equal(parseFloat(values['Activate above']),Number((sample.values.trot!*1.1).toFixed(2)));
+   assert.equal(values['Base cooldown'],'90 s');
+  }
+ }
+ assert.equal(facts(100,'Prime')['Ambush sprint'],'33.48 km/h');
+ assert.equal(facts(100,'Frail')['Ambush sprint'],'30.24 km/h');
+ assert.ok(!speciesAttacks(rex,75,100).some(m=>m.name==='Ambush sprint'));
+});
+
+test('special moves show their own measured values and shared moves use inherited cooldowns',()=>{
+ function find(id:string,name:string,growth=75,state:'Prime'|'Frail'='Prime'){
+  return combatAbilities(getSpecies(id)!,growth,state).find(a=>a.name===name)!;
+ }
+ for(const state of ['Prime','Frail'] as const){
+  for(const growth of [25,75,100]){
+   const power=getSample('pachycephalosaurus',growth,state)!.attackPower!;
+   const ram=find('pachycephalosaurus','Ramming headbutt',growth,state);
+   assert.equal(parseFloat(ram.facts!.find(f=>f.label==='Tap impact')!.value),Number((75*power).toFixed(2)));
+   assert.equal(parseFloat(ram.facts!.find(f=>f.label==='Held impact')!.value),Number((125*power).toFixed(2)));
+   assert.ok(ram.facts!.some(f=>f.value==='1.6 s'));
+  }
+ }
+ assert.ok(find('gallimimus','Mobilize').facts!.some(f=>f.label==='Base sprint bonus' && f.value==='+14.4 km/h'));
+ assert.ok(find('ceratosaurus','Carcass defense').facts!.some(f=>f.value==='25% or 50%'));
+ assert.ok(find('allosaurus','Buck off a pouncer').facts!.some(f=>f.value==='1.5 s'));
 });
 
 test('Troodon pounce uses the target’s stage before contact and has a separate pinned tick',()=>{

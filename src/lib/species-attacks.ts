@@ -14,6 +14,7 @@ export type SpeciesAttack = {
   summary: string;
   unit: 'hit' | 'tick' | 'impact';
   damage: number;
+  abilities?: string[];
   /** Damage of this event relative to the bite at the same growth and condition. */
   biteRatio?: number;
   directional: boolean;
@@ -41,7 +42,7 @@ function venomAttacks(specimen: Species, growth: number, state: State, opponent?
   if (specimen.id === 'dilophosaurus') {
     if (growth < 50 || opponent?.specimen.id === 'dilophosaurus' || opponent?.specimen.kind === 'wildlife') return [];
     return [{
-      id:'hallucination-clone', name:'Hallucination clone · bite', unit:'hit', damage:85 * scale,
+      id:'hallucination-clone', name:'Hallucination clone · bite', unit:'hit', damage:85 * scale, abilities:['GA_HallucinationSpawn'],
       directional:false, bypassCombatMutations:true,
       summary:'At full hallucination (stage 3), send a clone after the target. Each event counts one successful clone bite. Combat mutations on the sender and target do not modify this hit.',
       detail:'One clone bite uses 85 × the venom-causing Dilo’s attack power × the target’s defense factor. The clone applies its own HP effect. The estimate counts successful clone bites during full hallucination.',
@@ -56,7 +57,7 @@ function venomAttacks(specimen: Species, growth: number, state: State, opponent?
       : 'A qualifying pounce starts the next stage after 5 seconds. During buildup, venom can also deal 2 HP per tick for up to five ticks.';
     return [{
       id:'venom-pounce-'+stage, name:'Venom pounce · '+label, unit:'hit' as const,
-      damage:base * scale, directional:false,
+      damage:base * scale, directional:false, abilities:['GA_PounceVenom'],
       summary:'Choose the target’s venom stage before contact. '+progression+' Event counts hold that stage fixed and count direct pounce damage.',
       detail:`One pounce at this stage uses ${base} × Troodon’s attack power × the target’s defense factor. The pinned tick is a separate damage event.`,
     }];
@@ -84,7 +85,7 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
     const move = speciesMoves[specimen.id]?.[row] ?? moves[row];
     const entry: SpeciesAttack = {
       id, name: move?.name ?? name, summary: move?.summary ?? 'One contact with the selected attack.',
-      damage, unit: move?.unit ?? 'hit', directional: abilities.some(ability => ability.startsWith('GA_Directional')), biteRatio,
+      damage, unit: move?.unit ?? 'hit', directional: abilities.some(ability => ability.startsWith('GA_Directional')), biteRatio, abilities,
       bleed: row.startsWith('Damage.Pounce.') || row === 'Damage.Crush.Pin' ? undefined : sharedBleed(abilities),
     };
     options.push(entry);
@@ -105,7 +106,7 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
     if (!shared) continue;
     options.push({
       id: variant.ability, name: variant.name, summary: variant.summary, unit: variant.unit ?? 'hit',
-      damage: shared.damage, biteRatio: shared.biteRatio,
+      damage: shared.damage, biteRatio: shared.biteRatio, abilities:[variant.ability],
       directional: variant.ability.startsWith('GA_Directional'),
       bleed: bleedByAbility[variant.ability],
     });

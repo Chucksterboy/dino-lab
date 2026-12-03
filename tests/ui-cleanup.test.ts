@@ -34,7 +34,7 @@ test('species profiles omit the removed growth captions, footer strips, survival
   assert.ok(!/patch (?:unspecified|unlabeled|0\.)/i.test(html));
   assert.ok(html.includes('Growth stage'));
   assert.ok(!html.includes('Data source'));
-  assert.match(html,/<button\b[^>]*role="tab"[^>]*>Attacks<\/button>/);
+  assert.match(html,/<button\b[^>]*role="tab"[^>]*>Capabilities<\/button>/);
   assert.doesNotMatch(html,/Your starting health percentage|Their attack · damage before mutations/);
   assert.ok(html.includes('8 wildlife entries'));
  }

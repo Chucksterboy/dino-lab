@@ -10,4 +10,8 @@
 .attack-bleed { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; color: var(--muted); font-size: 12px; }
 .attack-bleed b { color: var(--text); font-variant-numeric: tabular-nums; }
 .species-attack-card details { margin-top: 10px; }
+.capability-control { display: inline-block; margin-top: 6px; color: var(--mint); font-size: 12px; }
+.capability-facts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 0; }
+.capability-facts dt { color: var(--muted); font-size: 12px; }
+.capability-facts dd { margin: 2px 0 0; color: var(--lime); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .arena-damage-scope { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
