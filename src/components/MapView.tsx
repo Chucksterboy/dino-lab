@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, Crosshair, Expand, MapPin as PinIcon, Minus, Plus, X } from 'lucide-react';
 import {
   fitPoints,
@@ -12,6 +12,8 @@ import {
 import type { MapCamera, MapPin, MapPoint, PinSet } from '../lib/gateway-map';
 import { GatewayCanvas } from './GatewayCanvas';
 import { GatewayLayers, persistLayers, readLayers, ZoneControls } from './GatewayLayers';
+import { SpawnControls } from './SpawnControls';
+import { fitSpawns, spawnsFor } from '../lib/gateway-spawns';
 import './map.css';
 
 const PIN_KEY = 'dinolab-gateway-pins-v1';
@@ -146,6 +148,8 @@ function scaleBar(pixelsPerCm: number) {
 export function MapView() {
   const [pins, setPins] = useState<PinSet>(loadPins);
   const [layers, setLayers] = useState(readLayers);
+  const [spawnSpecies, setSpawnSpecies] = useState('');
+  const spawns = useMemo(()=>spawnsFor(spawnSpecies),[spawnSpecies]);
   useEffect(() => persistLayers(layers), [layers]);
   const [camera, setCamera] = useState<MapCamera>(islandView);
   const [size, setSize] = useState({ width: 720, height: 520 });
@@ -298,10 +302,10 @@ export function MapView() {
         >
           <GatewayCanvas
             key={retry}
-            view={{ camera, ...size, pixelRatio: Math.min(window.devicePixelRatio || 1, 3) }}
+            view={{ camera, ...size, spawnSpecies, pixelRatio: Math.min(window.devicePixelRatio || 1, 3) }}
             onError={reportLayerError}
           />
-          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} />
+          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} spawns={spawns} />
           {owners.map((owner) => {
             const p = pins[owner];
             if (!p) return null;
@@ -326,7 +330,15 @@ export function MapView() {
           <b>N</b>
           <i />
         </span>
-        <ZoneControls layers={layers} toggle={(kind) => setLayers((current) => ({...current, [kind]: !current[kind]}))} />
+        <div className="gateway-map-options">
+          <ZoneControls layers={layers} toggle={(kind) => setLayers((current) => ({...current, [kind]: !current[kind]}))} />
+          <SpawnControls selected={spawnSpecies} areas={spawns}
+            choose={id=>{
+              setSpawnSpecies(id);
+              if(id) setCamera(fitSpawns(spawnsFor(id),size.width,size.height));
+            }}
+            focus={areas=>setCamera(fitSpawns(areas,size.width,size.height))} />
+        </div>
         <div className="map-tools">
           <button
             aria-label="Zoom in"

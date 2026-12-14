@@ -1,4 +1,5 @@
 import { MAP_EDGE, MAP_SPAN } from './gateway-map';
+import { spawnsFor } from './gateway-spawns';
 import type { AtlasFrame } from './gateway-frame';
 import { grassInk, paintGrass, paperGrain } from './gateway-art';
 
@@ -53,6 +54,7 @@ export class GatewayRenderer {
   private sheets = new Map<string, ImageBitmap>();
   private canopies?: (CanopySprite | null)[];
   private surface: OffscreenCanvas | undefined;
+  private stitched?: OffscreenCanvas;
   private materials = new Map<number, CanvasPattern>();
   private grain: CanvasPattern | null = null;
   private detail = new Map<number, ReturnType<typeof indexGeometry>>();
@@ -135,7 +137,8 @@ export class GatewayRenderer {
     const brush = surface.getContext('2d')!;
     ctx.save();
     ctx.globalCompositeOperation = 'soft-light';
-    ctx.globalAlpha = Math.min(0.87, (zoom - 24) / 70);
+    // Avoid a repeating crosshatch when a 4 m patch is only a handful of pixels.
+    ctx.globalAlpha = Math.min(0.78, (zoom - 24) / 70, scale * 6);
     for (let i = 0; i < 4; i++) {
       const mask = this.art('cover-' + i + '.png');
       const texture = this.art('ground-' + i + '.webp');
@@ -249,6 +252,8 @@ export class GatewayRenderer {
     }
     const n = 2 ** z,
       side = size / n;
+    if(this.joinTiles(ctx,left,top,ctx.canvas.width/ctx.getTransform().a,ctx.canvas.height/ctx.getTransform().d,
+      size,z,layer)) return;
     // Both sides of a tile boundary must reach the same device pixel. A fractional
     // transparent edge otherwise leaves a thin grid across a continuous cliff.
     const transform = ctx.getTransform();
@@ -295,6 +300,32 @@ export class GatewayRenderer {
       if (data.byteLength % RECORD_SIZE) throw new Error('detail format');
       this.detail.set(id, indexGeometry(new DataView(data)));
     });
+  }
+  /** Interpolate across neighbouring tiles when a texel covers several
+   * screen pixels. Use only the visible source rectangle plus a one-texel gutter. */
+  private joinTiles(ctx: OffscreenCanvasRenderingContext2D, left: number, top: number,
+    width: number, height: number, size: number, z: number, layer?: SurfaceLayer) {
+    const tile=layer?384:512, n=2**z, extent=n*tile, unit=size/extent;
+    if (unit<=1 || (!layer && !this.uplands)) return false;
+    const x0=Math.max(0,Math.floor(-left/unit)-1), y0=Math.max(0,Math.floor(-top/unit)-1);
+    const x1=Math.min(extent,Math.ceil((width-left)/unit)+1), y1=Math.min(extent,Math.ceil((height-top)/unit)+1);
+    if(x1<=x0 || y1<=y0) return false;
+    const firstX=Math.floor(x0/tile), firstY=Math.floor(y0/tile);
+    const lastX=Math.floor((x1-1)/tile), lastY=Math.floor((y1-1)/tile);
+    if(firstX===lastX && firstY===lastY) return false;
+    const w=x1-x0,h=y1-y0;
+    if(!this.stitched || this.stitched.width<w || this.stitched.height<h)
+      this.stitched=new OffscreenCanvas(Math.max(256,w),Math.max(256,h));
+    const composite=this.stitched.getContext('2d')!;
+    composite.clearRect(0,0,w,h);
+    for(let y=firstY;y<=lastY;y++) for(let x=firstX;x<=lastX;x++){
+      if(layer && !this.surfaceTiles[layer]![z].has(y*n+x)) continue;
+      const image=this.image(z,x,y,layer ?? (this.uplands!.has(y*n+x)?'uplands':'terrain'));
+      if(!image) return false;
+      composite.drawImage(image,x*tile-x0,y*tile-y0);
+    }
+    ctx.drawImage(this.stitched,0,0,w,h,left+x0*unit,top+y0*unit,w*unit,h*unit);
+    return true;
   }
   overviewReady() {
     return !!this.art('atlas/0/0-0.webp');
@@ -383,6 +414,7 @@ export class GatewayRenderer {
     }
     // Parent tiles stay visible while the native-detail children decode.
     for (let z = 0; z <= lod; z++) {
+      if(z===4 && this.joinTiles(ctx,left,top,width,height,size,z)) break;
       const n = 2 ** z,
         side = size / n,
         r = ranges(n);
@@ -515,11 +547,13 @@ export class GatewayRenderer {
       ctx.lineJoin = 'round';
       ctx.font = '600 ' + (camera.zoom < 1.5 ? 11 : 13) + 'px "DM Sans Variable", sans-serif';
       const used: { x: number; y: number; w: number }[] = [];
+      const spawns = frame.spawnSpecies ? spawnsFor(frame.spawnSpecies) : [];
       for (const p of this.regions) {
         const x = width / 2 + (p.x - camera.x) * scale,
           y = height / 2 + (p.y - camera.y) * scale;
         const label = p.name.replace('Jungle I Sector', 'Jungle Sector I'),
           w = ctx.measureText(label).width;
+        if (spawns.some(z=>Math.abs(p.x-z.x)*scale < w/2+16 && Math.abs(p.y-z.y)*scale<23)) continue;
         if (
           x - w / 2 < 6 ||
           x + w / 2 > width - 6 ||

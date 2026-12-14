@@ -1,0 +1,15 @@
+[
+  {"name":"North Lake","x":322221.12,"y":-379473.03,"width":52030.2,"height":40435.468,"yaw":-0.000049,"species":["austroraptor","beipiosaurus","deinosuchus"]},
+  {"name":"Northern Jungle","x":204565,"y":-338557,"width":70109.0393530154,"height":74608.304,"yaw":-0.0000458151,"species":["ceratosaurus","dilophosaurus","gallimimus","kentrosaurus","maiasaura","omniraptor","oviraptor","pachycephalosaurus","troodon"]},
+  {"name":"Water Access","x":76681.13,"y":-255833.03,"width":52030.2,"height":40435.468,"yaw":-0.00004863739,"species":["austroraptor","beipiosaurus","deinosuchus","hypsilophodon","pteranodon","stegosaurus","tenontosaurus"]},
+  {"name":"Northwest Ridge","x":-120943.75,"y":-168114.77,"width":35527.66,"height":38682.274,"yaw":53.26792,"species":["ceratosaurus","diabloceratops","gallimimus","hypsilophodon","maiasaura","stegosaurus","tenontosaurus","triceratops","tyrannosaurus"]},
+  {"name":"East Lake","x":458642.56,"y":-144866.33,"width":101667.946,"height":64321.582,"yaw":-80.000084,"species":["austroraptor","beipiosaurus","deinosuchus"]},
+  {"name":"East Jungle","x":445709,"y":-75642,"width":79782.484,"height":50030.7,"yaw":7.464278,"species":["allosaurus","austroraptor","carnotaurus","ceratosaurus","dryosaurus","gallimimus","omniraptor","oviraptor","pachycephalosaurus","stegosaurus","tenontosaurus","troodon"]},
+  {"name":"Jungle I Sector","x":73748,"y":-38679,"width":40000,"height":63032.278,"yaw":-63.12366,"species":["austroraptor","beipiosaurus","gallimimus","herrerasaurus","hypsilophodon","maiasaura","oviraptor","stegosaurus","tenontosaurus","triceratops","tyrannosaurus"]},
+  {"name":"West Rail Access","x":-237791,"y":-16527,"width":76945.92,"height":30293.154,"yaw":-4.986586,"species":["allosaurus","beipiosaurus","carnotaurus","ceratosaurus","diabloceratops","dilophosaurus","dryosaurus","gallimimus","herrerasaurus","kentrosaurus","omniraptor","triceratops","tyrannosaurus"]},
+  {"name":"K/L 15/16","x":301540,"y":69374,"width":56689.704,"height":37759.132,"yaw":-27.280653,"species":["austroraptor","carnotaurus","ceratosaurus","dryosaurus","gallimimus","kentrosaurus","omniraptor","oviraptor","pachycephalosaurus","stegosaurus","tenontosaurus","troodon"]},
+  {"name":"Swamps Center","x":97141.13,"y":264506.97,"width":86426.226,"height":148888.94,"yaw":-0.000049,"species":["austroraptor","beipiosaurus","deinosuchus"]},
+  {"name":"Swamps East","x":162910,"y":290341.62,"width":115108.172,"height":26126.24,"yaw":-90.00008,"species":["austroraptor","beipiosaurus","dryosaurus","herrerasaurus","hypsilophodon","maiasaura","omniraptor","stegosaurus"]},
+  {"name":"Southern Plains","x":-209564.73,"y":351616.1,"width":69553.726,"height":29393.416,"yaw":-52.45801,"species":["allosaurus","carnotaurus","diabloceratops","dilophosaurus","dryosaurus","gallimimus","omniraptor","triceratops","tyrannosaurus"]},
+  {"name":"Southern Beach","x":128480.45,"y":371649.97,"width":120902.492,"height":42814.208,"yaw":-25.000057,"species":["allosaurus","beipiosaurus","dryosaurus","herrerasaurus","hypsilophodon","kentrosaurus","omniraptor","stegosaurus","tyrannosaurus"]}
+]

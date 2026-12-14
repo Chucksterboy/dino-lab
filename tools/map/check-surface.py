@@ -27,11 +27,11 @@ def clearance(surface, x, y):
 
 
 def expected_wet_spans(capture, field):
-    """Project the placed bridge triangles independently at the shipped pixel centres."""
+    """Project bridge, quay and fence triangles independently at the shipped pixel centres."""
     packer = runpy.run_path(str(Path(__file__).with_name('pack-gateway.py')))
     keys = json.loads((capture / 'keys.json').read_text())
-    names = ('SM_Bridge_Heavy', 'SM_Bridge_Heavy_End')
-    bridge_ids = [keys.index(f'/Game/TheIsle/Art/Human/Structures/Bridges/Meshes/{name}.{name}') for name in names]
+    names = json.loads(Path(__file__).with_name('waterfront.json').read_text())
+    bridge_ids = [keys.index(name) for name in names]
     rows = np.memmap(capture / 'world.bin', dtype=packer['PLACEMENT'], mode='r')
     ground = np.load(capture / 'ground-cm.npy', mmap_mode='r')
     expected = {}
@@ -170,7 +170,7 @@ def verify(capture, assets):
             def expanded(mask):
                 return np.asarray(Image.fromarray(mask.astype('uint8')).filter(ImageFilter.MaxFilter(3))) != 0
             if expected is None or not actual.any() or (actual & ~expanded(expected)).any() or (expected & ~expanded(actual)).any():
-                raise ValueError(f'Architecture over water differs from the placed bridge geometry at {tx}-{ty}')
+                raise ValueError(f'Architecture over water differs from the placed crossing geometry at {tx}-{ty}')
             wet_count += int(wet.sum())
         pixel_count += len(col)
         if survey['build'] == 26990233:
@@ -182,7 +182,7 @@ def verify(capture, assets):
         raise ValueError('Known surface facility is missing')
     if wet_spans:
         raise ValueError(f'Missing bridge deck tiles: {sorted(wet_spans)}')
-    print(f'Checked {natural_count:,} scenery anchors and {pixel_count:,} structure pixels, including {wet_count:,} bridge pixels over water.')
+    print(f'Checked {natural_count:,} scenery anchors and {pixel_count:,} structure pixels, including {wet_count:,} waterfront pixels above water.')
     geology = json.loads((assets / 'geology-tiles.json').read_text())
     rock_pixels = 0
     for z, level in enumerate(geology):

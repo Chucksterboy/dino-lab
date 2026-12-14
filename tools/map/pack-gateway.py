@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import numpy as np
+import cv2
 
 SPAN = 1228800
 CELLS = 16
@@ -58,6 +59,11 @@ def main(source, dest):
         heights=np.fromfile(rock_folder/f'{tile}.heights','<f4').reshape(64,64)
         np.maximum(rock_top[y:y+64,x:x+64],heights,out=rock_top[y:y+64,x:x+64])
     dry=np.load(source/'dry-clearance-cm.npy',mmap_mode='r')
+    # Distance to the nearest wet terrain sample, in the same grid as the placement.
+    # A dry trunk alone does not guarantee a crown that fits on a narrow bank.
+    bank=np.load(source/'bank-cm.npy',mmap_mode='r')
+    shore_distance=cv2.distanceTransform((bank>0).astype('uint8'),cv2.DIST_L2,5)
+    adjusted=omitted=0
     packed=[]
     boxes=[]
     rejected_water=rejected_buried=0
@@ -112,7 +118,20 @@ def main(source, dest):
         # A sub-centimetre coordinate rounding at a shoreline can put a dry anchor back in water.
         encoded_xy=(cell+np.column_stack((out['x'],out['y']))/65535)*(SPAN/CELLS)-SPAN/2
         dry_after_rounding=(sample(dry,encoded_xy)>0) & np.all((cell>=0) & (cell<CELLS),axis=1)
-        rejected_water+=np.count_nonzero(~dry_after_rounding)
+        # Retain the stem position and the aspect of the overhead projection. Pull
+        # the canopy in slightly at the bank, skipping it if most would be cut away.
+        margin=sample(shore_distance,encoded_xy)*150-95
+        radius=2.**(np.maximum(out['width'],out['height'])/16.)
+        fit=margin/radius
+        omit=(fit<.56) | (sample(bank,encoded_xy)<=0)
+        trim=~omit & (fit<1)
+        correction=np.floor(16*np.log2(fit[trim])).astype(int)
+        for field in ['width','height']:
+            out[field][trim]=np.maximum(1,out[field][trim]+correction)
+        adjusted+=np.count_nonzero(trim)
+        omitted+=np.count_nonzero(omit & dry_after_rounding)
+        dry_after_rounding &= ~omit
+        rejected_water+=np.count_nonzero(~dry_after_rounding & ~omit)
         packed.append(out[dry_after_rounding])
         boxes.append((cell[:,0]+CELLS*cell[:,1])[dry_after_rounding])
 
@@ -132,7 +151,7 @@ def main(source, dest):
               'maxFeatureReachCm':int(np.ceil(1.415 * 2**(largest/16))),
               'detailTiles':unique.tolist()}
     (dest/'survey.json').write_text(json.dumps(manifest,separators=(',',':')))
-    print(f'{len(features)} dry-land features; omitted {rejected_water} centres on water and {rejected_buried} below terrain or exposed rock. Maximum reach {manifest["maxFeatureReachCm"]} cm.')
+    print(f'{len(features)} dry-land features. Trimmed {adjusted} shoreline crowns and omitted {omitted} clipped plants, {rejected_water} wet and {rejected_buried} buried. Maximum reach {manifest["maxFeatureReachCm"]} cm.')
 
 
 if __name__=='__main__':

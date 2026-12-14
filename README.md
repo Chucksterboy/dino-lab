@@ -4,10 +4,10 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.39](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.39)** for Windows.
+Download **[Dino Lab 0.1.40](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.40)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.39/Dino-Lab-0.1.39-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.39/Dino-Lab-0.1.39-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.40/Dino-Lab-0.1.40-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.40/Dino-Lab-0.1.40-Windows-Portable.exe)**
 
 ## Features
 
@@ -15,9 +15,10 @@ Download **[Dino Lab 0.1.39](https://github.com/Chucksterboy/dino-lab/releases/t
 - Choose both combatants, attacks, growth and starting health in **Combat Arena**. Damage and body-hit estimates use the installed build’s attack values, growth curves and supported mutation effects.
 - Compare up to six specimens, including several growth stages of the same species. Complete Picture displays sortable stats and lets you set growth and condition per row or in bulk.
 - Search all 41 mutations by name, effect or species. See unlock conditions, tier values and worked examples for weight-based defense and hunger-based damage. Survival profiles show reserve and recovery times where the game provides the necessary rates.
-- Use animated species artwork and backgrounds, reduced-motion preferences, local favorites and saved comparison setups.
+- See a unique idle animation for each playable species in the library, profiles and Combat Arena. Reduced Motion keeps portraits still. Save favorites and comparison setups locally.
 - Explore Gateway offline in **Map**. The whole-island view shows the surveyed forests, rocks, buildings and waterways as soon as the map opens. Paste Asset Location coordinates for yourself and a friend to place two saved pins, measure their distance and zoom in to inspect the scenery.
 - Switch Migration Zones, Patrol Zones and Sanctuaries on individually on the left of the map. Zoom in to see named lakes, bridges and tunnel entrances.
+- Open **Spawn locations** below the zone switches and choose a dinosaur. Click a numbered area to zoom in or collapse the panel to keep the outlines visible.
 
 **Ctrl K** opens species search. By default, closing the window minimizes Dino Lab to the tray. Click the tray icon to restore the app or choose **Exit Dino Lab** to quit.
 

@@ -113,10 +113,17 @@
   will-change: transform;
   overflow: hidden;
 }
-.gateway-layer-controls {
+.gateway-map-options {
   position: absolute;
   top: 72px;
   left: 12px;
+  width: 190px;
+  max-height: calc(100% - 124px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.gateway-layer-controls, .gateway-spawns {
   margin: 0;
   padding: 5px 9px;
   border: 1px solid #729487;
@@ -124,6 +131,33 @@
   background: #142b29f2;
   color: #e7eee6;
   font: 600 12px/1.25 'DM Sans Variable', sans-serif;
+}
+.gateway-layer-controls{min-width:0}
+.gateway-spawns{display:flex;flex-direction:column;min-height:0;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.gateway-spawns summary{position:sticky;top:0;display:flex;align-items:center;gap:7px;padding:11px 9px;list-style:none;cursor:pointer;background:#142b29;color:#ffe093;z-index:1}
+.gateway-spawns summary svg:last-child{margin-left:auto}
+.gateway-spawns[open] summary svg:last-child{transform:rotate(180deg)}
+.gateway-spawns summary small{display:block;color:#e7eee6;font-size:11px;margin-top:4px}
+.gateway-spawns[open] summary small{display:none}
+.gateway-spawn-options{padding:0 7px 7px}
+.gateway-spawn-options select{font:inherit;font-size:12px;padding:7px 4px;width:100%;height:34px;color:#f2f6f2;background:#0d1e1b;border:1px solid #648476;border-radius:5px}
+.gateway-spawns button,.spawn-actions{display:flex;align-items:center;gap:7px}
+.spawn-actions{justify-content:space-between;margin-top:4px;color:#ffe093}
+.gateway-spawns button{padding:6px 4px;font:inherit;border-radius:4px;text-align:left}
+.gateway-spawns button:hover{background:#38584b}
+.spawn-link{width:100%}
+.spawn-link span{display:grid;place-items:center;color:#ffe093;background:#0b1f1d;border:1px solid #ffdc796e;border-radius:50%;width:18px;height:18px;font-size:11px}
+.gateway-zone.spawn{--zone:#ffdd73;fill-opacity:.20;stroke-width:2px}
+.gateway-spawn-marker circle{fill:#102523;stroke:#ffdf80;stroke-width:1.7px}
+.gateway-spawn-marker text{font:750 12px 'DM Sans Variable',sans-serif;fill:#ffeaad}
+@media(max-height:850px){
+  .gateway-map-options .gateway-layer-switch{min-height:24px}
+  .gateway-spawns button{padding:3px 4px}
+  .gateway-spawns summary{padding:8px 9px}
+  .gateway-spawn-options select{height:30px;padding:4px}
+}
+@media(max-height:620px){
+  .gateway-map-options{top:12px;left:47px;max-height:calc(100% - 58px)}
 }
 .gateway-layer-switch {
   position: relative;

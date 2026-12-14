@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import contourpy
+import cv2
 import numpy as np
 
 
@@ -20,7 +21,15 @@ def write_shoreline(source, destination):
     np.save(source/'surface'/'dry-clearance-cm.npy',clearance)
     side = relief.TILE
     tiles = []
-    padded = np.pad(clearance,((0,1),(0,1)),mode='edge')
+    # The water colour raster samples pixel centres, while the elevations are
+    # registered at vertices. Keep the land clip inside both shorelines. Limit
+    # extreme jumps at falls so a single steep sample doesn't leave a sawtooth.
+    bounded = np.clip(clearance,-150,150)
+    smooth = cv2.GaussianBlur(bounded,(5,5),.85)
+    centred = cv2.blur(bounded,(2,2),anchor=(1,1))
+    bank = np.minimum(np.minimum(bounded,centred),smooth)
+    np.save(source/'surface'/'bank-cm.npy',bank)
+    padded = np.pad(bank,((0,1),(0,1)),mode='edge')
     for y in range(16):
         for x in range(16):
             block = padded[y*side:y*side+side+1,x*side:x*side+side+1]
@@ -36,7 +45,7 @@ def write_shoreline(source, destination):
             paths = []
             for polygon, ends in zip(polygons,offsets):
                 for start,end in zip(ends[:-1],ends[1:]):
-                    points=np.rint(polygon[start:end]*8).astype(int)
+                    points=np.rint(polygon[start:end]*32).astype(int)
                     points=points[np.any(points != np.roll(points,1,axis=0),axis=1)]
                     if len(points)<3:continue
                     before=points-np.roll(points,1,axis=0)
@@ -45,7 +54,7 @@ def write_shoreline(source, destination):
                     if len(points)>=3:
                         paths.append('M'+' '.join(f'{a} {b}' for a,b in points)+'Z')
             tiles.append(''.join(paths))
-    (destination/'shoreline.json').write_text(json.dumps({'units':side*8,'tiles':tiles},separators=(',',':')))
+    (destination/'shoreline.json').write_text(json.dumps({'units':side*32,'tiles':tiles},separators=(',',':')))
     print('Shoreline tiles:',sum(t is True for t in tiles),'land,',sum(t is False for t in tiles),'water,',sum(isinstance(t,str) for t in tiles),'coastal or inland water')
 
 

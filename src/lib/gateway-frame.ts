@@ -1,7 +1,7 @@
 import { mapScale } from './gateway-map';
 import type { MapCamera } from './gateway-map';
 
-export type AtlasView = { camera: MapCamera; width: number; height: number; pixelRatio: number };
+export type AtlasView = { camera: MapCamera; width: number; height: number; pixelRatio: number; spawnSpecies?: string };
 export type AtlasFrame = AtlasView & { scale: number; padding: number; id: number };
 export type AtlasReply = { type: 'frame'; frame: AtlasFrame; bitmap: ImageBitmap } | { type: 'error' };
 
@@ -25,6 +25,7 @@ export function makeFrame(view: AtlasView, id: number): AtlasFrame {
 export function coversView(frame: AtlasFrame, view: AtlasView) {
   if (
     view.camera.zoom !== frame.camera.zoom ||
+    view.spawnSpecies !== frame.spawnSpecies ||
     view.pixelRatio !== frame.pixelRatio ||
     view.width !== frame.width - 2 * frame.padding ||
     view.height !== frame.height - 2 * frame.padding

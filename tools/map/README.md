@@ -34,9 +34,10 @@ python tools/map/check-surface.py <capture>/surface public/map
 python tools/map/pack-art.py <botanical-sheet.png> <ground-sheet.png> public/map
 node tools/map/bake-overview.mjs <capture>/overview
 python tools/map/overview-pyramid.py <capture>/overview public/map
+node tools/map/spawn-areas.mjs <actor-dump.ndjson> src/data/gateway-spawns.json
 ```
 
-The offline tools use NumPy, Pillow, ContourPy and the .NET SDK. The capture directory provides these inputs.
+The offline tools use NumPy, Pillow, ContourPy, OpenCV, Node.js and the .NET SDK. The capture directory provides these inputs.
 
 Run `CaptureGeology(provider, surfaceDirectory)` from `capture-geology.csx` in the mounted CUE4Parse survey host to refresh the geology inputs.
 
@@ -47,6 +48,8 @@ The overview baker uses the close-up renderer and waits for every local scenery 
 The detailed place names use the community coordinate calibration. The landmark exporter registers bridge labels against placed bridge decks and checks surface-water labels against Gateway’s shoreline. [NERF Gateway map](https://nerfofficial.org/map)
 
 The zone capture reads the shipped actor names and active scene components from the persistent map and its streamed cells. The zone exporter projects sphere radii, rotated box corners and authored spline polygon vertices into world coordinates. It excludes standalone advanced food spawners. These boundaries describe eligible areas. The server controls activation.
+
+The spawn exporter pairs each `BP_SpawnBounds_C` with its referenced `SpawnZone` box in the same package. It reads the scaled extents, yaw and character classes and filters the results to the playable roster. Build 26990233 contains 13 named boxes and 108 associations across the 23 playable species in Dino Lab. The numbered marks identify possible areas. The box centres do not predict the exact spawn point or live server availability.
 
 ```sh
 python tools/map/landmarks.py <community-label-registry.js> <capture>/surface src/data/gateway-landmarks.json
@@ -63,7 +66,9 @@ python tools/map/zone-footprints.py <capture>/zones/native-zones.ndjson src/data
 | `surface/waterfalls/` | Placed waterfall and river-ledge meshes, material sections and projected water heights. Where river sections overlap, the highest visible water surface determines the shoreline. |
 | `surface/geology/` | Per-mesh first available render LOD, UV0, vertex normals, triangle sections, material texture names and cooked base-colour mip data. The rock capture includes Gateway's nature rock and cave mesh folders, developer biome rocks and the placed salt stone. |
 
-Terrain tiles are 512 px and the full relief is 8,192 px across. The shoreline derives from the intersection of water and terrain at the same 1.5 m sampling interval. The renderer clips vegetation and geology to dry land, including islands. Architecture is rasterized at 12.5 cm per pixel against terrain height and a depth buffer so the highest exposed surface wins. Over water, only game-placed bridge triangles above the local water elevation are visible. A sparse tile pyramid carries those drawings to smaller scales. Region names use the game's spawn volumes.
+Terrain tiles are 512 px and the full relief is 8,192 px across. The shoreline derives from the intersection of water and terrain at the same 1.5 m sampling interval. The renderer clips vegetation and geology to dry land, including islands. The inland mask in `bank-cm.npy` accounts for pixel centres and elevation samples at the edges. The foliage packer measures each canopy against that boundary and omits plants that would be heavily clipped. This leaves the water raster intact.
+
+Architecture is rasterized at 12.5 cm per pixel against terrain height and a depth buffer so the highest exposed surface wins. The paths in `waterfront.json` identify bridges, raised dock components, aquatic fencing and associated structures that may cross water. They must still clear the local water surface. Authored openings in broken fence meshes stay open. A sparse tile pyramid carries those drawings to smaller scales. Region names use the game's spawn volumes.
 
 At detailed zoom levels, the rock layer projects the native triangles, rotation and scale of each dry-centred placement at 25 cm per pixel. Each triangle uses the base-colour texture assigned to its material section. Shared materials use their reference colour layer. Lighting is baked for the atlas using transformed vertex normals and surrounding surface heights. Mountain relief uses the game landscape's 1.5 m elevation samples to shade ridges and sheltered gullies. The offline atlas does not simulate live weather, wetness or the game's dynamic material blends.
 

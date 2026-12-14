@@ -2,6 +2,7 @@ import { memo } from 'react';
 import landmarks from '../data/gateway-landmarks.json';
 import zones from '../data/gateway-zones.json';
 import type { MapCamera, PinSet } from '../lib/gateway-map';
+import type { SpawnArea } from '../lib/gateway-spawns';
 
 const titles = { migration: 'Migration Zones', patrol: 'Patrol Zones', sanctuary: 'Sanctuaries' };
 type Layer = keyof typeof titles;
@@ -65,9 +66,15 @@ const ZoneShapes = memo(function ZoneShapes({ layers, x, y, halfWidth, halfHeigh
   ));
 });
 
-export function GatewayLayers({ camera, scale, width, height, layers, pins }: {
+export function GatewayLayers({ camera, scale, width, height, layers, pins, spawns=[] }: {
   camera: MapCamera; scale: number; width: number; height: number; layers: MapLayers; pins: PinSet;
+  spawns?: SpawnArea[];
 }) {
+  const markers = spawns.map((area,index)=>{
+    const x=width/2+(area.x-camera.x)*scale, y=height/2+(area.y-camera.y)*scale;
+    const pinned=Object.values(pins).some(pin=>pin && Math.hypot(area.x-pin.x,area.y-pin.y)*scale<32);
+    return {area,index,x,y:y+(pinned?26:0)};
+  });
   const visible: { name: string; kind: string; x: number; y: number; width: number; top: number }[] = [];
   for (const p of landmarks) {
     if (camera.zoom < p.minZoom) continue;
@@ -78,7 +85,7 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins }: {
     const sharesPin = Object.values(pins).some((pin) => pin &&
       Math.abs(p.x-pin.x)*scale < labelWidth/2+45 && Math.abs(p.y-pin.y)*scale < 22);
     const top = sharesPin ? 7 : -22;
-    if (y+top+18>height || visible.some((q) =>
+    if (y+top+18>height || markers.some(m=>Math.abs(x-m.x)<labelWidth/2+15 && Math.abs(y+top+9-m.y)<24) || visible.some((q) =>
       Math.abs(x-q.x) < (labelWidth+q.width)/2+4 && Math.abs(y+top-q.y-q.top) < 21)) continue;
     visible.push({ name: p.name, kind: p.kind, x, y, width: labelWidth, top });
   }
@@ -86,15 +93,25 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins }: {
   const cx = Math.round(camera.x * scale / pad) * pad / scale;
   const cy = Math.round(camera.y * scale / pad) * pad / scale;
   return (<>
-    {kinds.some((kind) => layers[kind]) && (
+    {(spawns.length>0 || kinds.some((kind) => layers[kind])) && (
       <svg className="gateway-zone-plane" width={width+2*pad} height={height+2*pad} aria-hidden="true"
         style={{transform: `translate3d(${(cx-camera.x)*scale-pad}px,${(cy-camera.y)*scale-pad}px,0)`}}>
         <g transform={`translate(${width/2+pad} ${height/2+pad}) scale(${scale}) translate(${-cx} ${-cy})`}>
           <ZoneShapes layers={layers} x={cx} y={cy} halfWidth={(width/2+pad)/scale} halfHeight={(height/2+pad)/scale} />
+          {spawns.length>0 && <g className="gateway-zone spawn" data-zone-layer="spawn">
+            {spawns.map(area=><polygon key={area.name} data-spawn={area.name}
+              points={area.corners.map(p=>p.x+','+p.y).join(' ')} vectorEffect="non-scaling-stroke"/>)}
+          </g>}
         </g>
       </svg>
     )}
     <svg className="gateway-overlays" width={width} height={height} aria-hidden="true">
+      {markers.map(({area,index,x,y})=>(
+        <g key={area.name} className="gateway-spawn-marker" transform={`translate(${x} ${y})`}>
+          <circle r="11" />
+          <text y="4" textAnchor="middle">{index+1}</text>
+        </g>
+      ))}
       {visible.map((p) => (
         <g key={p.name} className={'gateway-place '+p.kind} transform={`translate(${p.x} ${p.y})`}>
           <rect x={-p.width/2} y={p.top} width={p.width} height={18} rx={4} />

@@ -5,5 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-  <ItemGroup><Compile Remove="foliage/**" /></ItemGroup>
+  <ItemGroup>
+    <Compile Remove="foliage/**" />
+    <None Update="waterfront.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
