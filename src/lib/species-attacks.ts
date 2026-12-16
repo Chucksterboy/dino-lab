@@ -28,7 +28,7 @@ const pounceStages = [
   {label:'no venom', base:25},
   {label:'stage 1', base:37.5},
   {label:'stage 2', base:50},
-  {label:'stage 3 (fully envenomated)', base:100},
+  {label:'stage 3', base:100},
 ];
 
 function venomAttacks(specimen: Species, growth: number, state: State, opponent?: Opponent): SpeciesAttack[] {
@@ -42,10 +42,10 @@ function venomAttacks(specimen: Species, growth: number, state: State, opponent?
   if (specimen.id === 'dilophosaurus') {
     if (growth < 50 || opponent?.specimen.id === 'dilophosaurus' || opponent?.specimen.kind === 'wildlife') return [];
     return [{
-      id:'hallucination-clone', name:'Hallucination clone · bite', unit:'hit', damage:85 * scale, abilities:['GA_HallucinationSpawn'],
+      id:'hallucination-clone', name:'Hallucination clone bite', unit:'hit', damage:85 * scale, abilities:['GA_HallucinationSpawn'],
       directional:false, bypassCombatMutations:true,
-      summary:'At full hallucination (stage 3), send a clone after the target. Each event counts one successful clone bite. Combat mutations on the sender and target do not modify this hit.',
-      detail:'One clone bite uses 85 × the venom-causing Dilo’s attack power × the target’s defense factor. The clone applies its own HP effect. The estimate counts successful clone bites during full hallucination.',
+      summary:'At stage 3, send a clone to bite the target. Each bite ignores both dinosaurs’ combat mutations.',
+      detail:'Each clone bite deals 85 × the Dilophosaurus’s attack power × the target’s defense factor.',
     }];
   }
   const otherTroodon = opponent?.specimen.id === 'troodon';
@@ -54,12 +54,12 @@ function venomAttacks(specimen: Species, growth: number, state: State, opponent?
     const progression = otherTroodon ? 'Another Troodon is immune to venom buildup.'
       : growth < 50 ? 'Below 50% growth, a pounce can use venom already on the target. It cannot advance the stage.'
       : stage === 3 ? 'A pounce at this stage refreshes full envenomation.'
-      : 'A qualifying pounce starts the next stage after 5 seconds. During buildup, venom can also deal 2 HP per tick for up to five ticks.';
+      : 'A well-timed pounce advances venom after 5 seconds. During buildup, venom can deal 2 HP per tick for up to five ticks.';
     return [{
-      id:'venom-pounce-'+stage, name:'Venom pounce · '+label, unit:'hit' as const,
+      id:'venom-pounce-'+stage, name:`Venom pounce (${label})`, unit:'hit' as const,
       damage:base * scale, directional:false, abilities:['GA_PounceVenom'],
-      summary:'Choose the target’s venom stage before contact. '+progression+' Event counts hold that stage fixed and count direct pounce damage.',
-      detail:`One pounce at this stage uses ${base} × Troodon’s attack power × the target’s defense factor. The pinned tick is a separate damage event.`,
+      summary:progression+' The estimate uses the same starting venom stage for each pounce and counts direct damage only.',
+      detail:`Each pounce deals ${base} × Troodon’s attack power × the target’s defense factor. Damage while pinned is separate.`,
     }];
   });
 }

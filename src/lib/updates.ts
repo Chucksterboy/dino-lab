@@ -22,21 +22,21 @@ export interface UpdateInstallProgress {
 }
 
 export function updateStatusCopy(result:UpdateCheck|null,checking=false):{heading:string;description:string}{
- if(checking)return {heading:'Checking for updates',description:'Looking for the latest Dino Lab release.'};
+ if(checking)return {heading:'Checking for updates',description:''};
  if(!result)return {heading:'Updates',description:'Check for a new version of Dino Lab.'};
  switch(result.status){
-  case 'available':return {heading:'New version available',description:`Dino Lab ${result.latestVersion??''} is available.`};
-  case 'current':return {heading:'You’re up to date',description:'No newer version of Dino Lab is available.'};
-  case 'unpublished':return {heading:'No release published yet',description:'You’ll be notified when a new version is published.'};
-  case 'offline':return {heading:'You’re offline',description:'Connect to the internet and check again. Dino Lab remains ready to use.'};
+  case 'available':return {heading:'New version available',description:canInstallUpdate(result)?'Dino Lab will close once the download is verified, then the installer will open.':'Open the release page to download the update.'};
+  case 'current':return {heading:'You’re up to date',description:''};
+  case 'unpublished':return {heading:'No releases yet',description:'Dino Lab checks for updates when it starts.'};
+  case 'offline':return {heading:'You’re offline',description:'Reconnect to check for updates.'};
   case 'rate_limited':return {heading:'Please try again later',description:'GitHub is temporarily limiting update checks.'};
-  default:return {heading:'Unable to check for updates',description:'Release information isn’t available right now. Please try again later.'};
+  default:return {heading:'Unable to check for updates',description:'Try again later.'};
  }
 }
 
 export function updateInstallCopy(progress:UpdateInstallProgress):{heading:string;description:string}{
  switch(progress.phase){
-  case 'verifying':return {heading:'Verifying installer',description:'Checking the download before opening the Windows installer.'};
+  case 'verifying':return {heading:'Verifying installer',description:''};
   case 'launching':return {heading:'Opening installer',description:'Dino Lab is closing so Windows can install the new version.'};
   default:return {heading:'Downloading update',description:'Dino Lab will close and open the installer when the download is ready.'};
  }

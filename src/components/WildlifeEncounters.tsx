@@ -12,8 +12,8 @@ export function WildlifeEncounters({specimen, growth, state, onSelect}: {
   const primary = sample?.values.bite ?? specimen.mechanics.find(attack =>
     attack.mode === 'absolute' && attack.raw['Balance row'] === 'Damage.Bite')?.value;
   return <div className="panel table-wrap">
-    <p className="footnote matchup-reference">{sample ? num(sample.growth, 2)+'% growth · '+state+' · primary damage '+num(primary, 4)+' · HP reference '+num(ownHp, 4) : 'Matchup unavailable'}</p>
-    <table><thead><tr><th>Wildlife</th><th>HP</th><th>Speed</th><th>Primary hits</th><th>Threat</th></tr></thead><tbody>
+    <p className="footnote matchup-reference">{sample ? `${specimen.name} has ${num(ownHp, 4)} HP${primary==null?'':` and deals ${num(primary, 4)} damage per hit`}.` : 'Stats unavailable'}</p>
+    <table><thead><tr><th>Wildlife</th><th>HP</th><th>Speed</th><th>Hits to defeat</th><th>Threat</th></tr></thead><tbody>
       {wildlifeSpecies.map(target => {
         const values = getSample(target, 100, state)?.values;
         const attacks = [values?.bite, ...target.mechanics.filter(attack => attack.mode === 'absolute').map(attack => attack.value)]
@@ -22,7 +22,7 @@ export function WildlifeEncounters({specimen, growth, state, onSelect}: {
         const faster = values?.speed != null && sample?.values.speed != null && values.speed > sample.values.speed;
         return <tr key={target.id}><td><button className="text-button" onClick={() => onSelect(target)}>{target.name}<ArrowUpRight size={12}/></button></td>
           <td>{num(values?.hp, 4)}</td><td>{formatMetric(values?.speed, 'speed')}</td><td>{num(hitsToKill(values?.hp, primary), 0)}</td>
-          <td>{oneHit ? <span className="danger-text">One-hit threat</span> : faster ? <span className="warm-text">Outruns selected growth</span> : '—'}</td></tr>;
+          <td>{oneHit ? <span className="danger-text">Can defeat you in one hit</span> : faster ? <span className="warm-text">Faster than you</span> : '—'}</td></tr>;
       })}
     </tbody></table>
   </div>;

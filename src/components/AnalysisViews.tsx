@@ -16,6 +16,23 @@ const TABLE_KEY = 'dino-lab-table-v1';
 const COLORS = ['#b8ee75', '#7ed6c6', '#e9ad7f', '#c8b3ef', '#78b8ea', '#e59da6'];
 const CORE_KEYS = ['weight', 'bite', 'speed', 'hp'];
 const MAX_SPRINT_DURATION: Metric = { key: 'maximumSprintDuration', label: 'Sprint time (100 stamina)', unit: 's', group: 'core', sourceColumn: 'Sprint (s)' };
+// The data exports sprint speed and standing stamina recovery under two keys each.
+// Show them once when combining stat groups, and once within the recovery table.
+const comparisonMetrics = metrics.filter(metric => metric.key !== 'sprint' && metric.key !== 'staminaStand');
+const chartMetrics = comparisonMetrics.filter(metric => metric.group === 'core' || metric.group === 'movement');
+
+function statLabel(metric: Metric) {
+  return metric.key === 'staminaDrain' ? 'Base sprint time (100 stamina)' : metric.label;
+}
+
+function statTitle(metric: Metric, value: number | null, fractured = false) {
+  if (value === null) return 'Unavailable';
+  const reading = `${value} ${metric.unit}`.trimEnd();
+  if (metric.key === 'staminaDrain') return `Time to use 100 stamina at the base sprint rate (${reading})`;
+  if (fractured && metric.key === 'bite') return `Bite force after a head fracture (${reading})`;
+  return reading;
+}
+
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `slot-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 function normalizeSelection(input: SelectionInput): Selection {
   const specimen = getSpecies(input.speciesId) ?? species[0];
@@ -57,29 +74,29 @@ function GrowthNumber({ growth, minimum, onGrowth, label }: { growth: number; mi
   return <input type="number" aria-label={label} min={minimum} max="100" step="1" inputMode="numeric" value={draft} onFocus={() => { focused.current = true; }} onChange={event => setDraft(event.target.value)} onBlur={() => { focused.current = false; const value = draft.trim() === '' ? NaN : Number(draft); if (Number.isFinite(value)) { const next = Math.round(Math.max(minimum, Math.min(100, value))); setDraft(String(next)); onGrowth(next); } else setDraft(String(growth)); }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); if (event.key === 'Escape') { setDraft(String(growth)); focused.current = false; event.currentTarget.blur(); } }} />;
 }
 
-function SelectionControls({ value, onChange, compact = false }: { value: Selection; onChange: (patch: Partial<Selection>) => void; compact?: boolean }) {
+function SelectionControls({ value, onChange }: { value: Selection; onChange: (patch: Partial<Selection>) => void }) {
   const specimen = getSpecies(value.speciesId)!;
   const fixed = specimen.kind === 'wildlife';
-  return <div className={`selection-controls ${compact ? 'compact' : ''}`}>
+  return <div className="selection-controls">
     <label className="control-field"><span>Condition</span><select aria-label={`${specimen.name} condition`} value={value.state} onChange={event => onChange({ state: event.target.value as State })}><option>Prime</option><option>Frail</option></select></label>
     <div className="growth-control">
-      <div className="data-line"><span>{fixed ? 'Fixed wildlife entry' : 'Growth'}</span><strong>{num(value.growth, 5)}%</strong></div>
-      {fixed ? <span className="muted">Fixed reference size.</span> : <>
-        <input type="range" aria-label={`${specimen.name} growth`} min={minimumSampleGrowth(specimen)} max="100" step="1" value={value.growth} onChange={event => onChange({ growth: Number(event.target.value) })} />
-        {!compact && <label className="growth-number"><GrowthNumber minimum={minimumSampleGrowth(specimen)} growth={value.growth} label={`${specimen.name} growth percentage`} onGrowth={growth => onChange({ growth })} /><span>%</span></label>}
-      </>}
+      <div className="data-line">
+        <span>{fixed ? 'Fixed growth' : 'Growth'}</span>
+        {fixed ? <strong>{num(value.growth, 5)}%</strong> : <label className="growth-number"><GrowthNumber minimum={minimumSampleGrowth(specimen)} growth={value.growth} label={`${specimen.name} growth percentage`} onGrowth={growth => onChange({ growth })} /><span>%</span></label>}
+      </div>
+      {!fixed && <input type="range" aria-label={`${specimen.name} growth`} min={minimumSampleGrowth(specimen)} max="100" step="1" value={value.growth} onChange={event => onChange({ growth: Number(event.target.value) })} />}
     </div>
   </div>;
 }
 
 function parseComparison(text: string): Slot[] {
   const input: unknown = JSON.parse(text);
-  if (!input || typeof input !== 'object' || !('slots' in input) || !Array.isArray(input.slots) || input.slots.length > 6) throw new Error('Choose a Dino Lab comparison with up to six slots.');
+  if (!input || typeof input !== 'object' || !('slots' in input) || !Array.isArray(input.slots) || input.slots.length > 6) throw new Error('Choose a comparison with up to six entries.');
   return input.slots.filter((item:unknown)=>!(item&&typeof item==='object'&&'speciesId' in item&&typeof item.speciesId==='string'&&isRemovedSpeciesId(item.speciesId))).map((item: unknown) => {
-    if (!item || typeof item !== 'object') throw new Error('A comparison slot is invalid.');
+    if (!item || typeof item !== 'object') throw new Error('This comparison includes an invalid entry.');
     const row = item as Record<string, unknown>;
     const specimen = typeof row.speciesId === 'string' ? getSpecies(row.speciesId) : undefined;
-    if (!specimen || !['Prime', 'Frail'].includes(String(row.state)) || typeof row.growth !== 'number' || !Number.isFinite(row.growth)) throw new Error('A slot contains an unknown species, condition or growth.');
+    if (!specimen || !['Prime', 'Frail'].includes(String(row.state)) || typeof row.growth !== 'number' || !Number.isFinite(row.growth)) throw new Error('Check the species, condition and growth in this comparison.');
     return { ...normalizeSelection(row as unknown as Selection), id: uid(), fractured: specimen.kind === 'playable' && row.fractured === true };
   });
 }
@@ -115,9 +132,9 @@ export function CompareView({ onSelect, notify }: ViewProps) {
     try { pending = localStorage.getItem('dinolab-compare-add'); localStorage.removeItem('dinolab-compare-add'); } catch { return; }
     const specimen = pending ? getSpecies(pending) : undefined;
     if (!specimen) return;
-    if (slots.length >= 6) { notify('The comparison has six slots. Remove a specimen, then add another.'); return; }
+    if (slots.length >= 6) { notify('Remove one selection to add another.'); return; }
     setSlots(previous => [...previous, initialSlot(specimen)].slice(0, 6));
-    notify(`${specimen.name} added to the comparison.`);
+    notify(`${specimen.name} added.`);
   }, [notify, slots.length]);
   useEffect(() => { try { localStorage.setItem(COMPARISON_KEY, serializeSlots(slots)); } catch { /* Storage may be disabled. */ } }, [slots]);
   const changeSlot = (id: string, patch: Partial<Selection & Pick<Slot, 'fractured'>>) => setSlots(previous => previous.map(slot => {
@@ -126,51 +143,109 @@ export function CompareView({ onSelect, notify }: ViewProps) {
     const fractured = slot.speciesId === selection.speciesId && (patch.fractured ?? slot.fractured);
     return { ...selection, id, fractured };
   }));
-  const comparedMetrics = metrics.filter(metric => allMetrics || metric.group === 'core' || metric.group === 'movement').flatMap(metric => metric.key === 'speed' ? [metric, MAX_SPRINT_DURATION] : [metric]);
+  const comparedMetrics = (allMetrics ? comparisonMetrics : chartMetrics).flatMap(metric => metric.key === 'speed' ? [metric, MAX_SPRINT_DURATION] : [metric]);
   return <div className="analysis-view compare-view">
-    <div className="page-header"><div><div className="eyebrow">THE COMPARISON LAB</div><h1 className="page-heading">Find your edge.</h1><p className="muted">Different species. Different growth. One clear comparison.</p></div><div className="header-actions"><button className="btn" onClick={() => { setSlots(defaultSlots()); notify('Default comparison restored.'); }}><RotateCcw size={15} /> Reset</button></div></div>
+    <div className="page-header">
+      <h1 className="page-heading">Compare species</h1>
+      <div className="header-actions">
+        <button className="btn" onClick={() => { setSlots(defaultSlots()); notify('Comparison reset.'); }}><RotateCcw size={15} /> Reset</button>
+      </div>
+    </div>
     <div className="panel comparison-builder">
-      <div className="section-heading"><div><h2>Your specimens <span className="muted">{slots.length}/6</span></h2><p className="muted">Add a species twice to compare life stages.</p></div><button className="btn" onClick={() => setSlots([])} disabled={!slots.length}>Clear all</button></div>
-      <div className="comparison-slots" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 14 }}>
+      <div className="add-specimen-row">
+        <select aria-label="Species to add" title="Add a species twice to compare life stages." value={addSpecies} onChange={event => setAddSpecies(event.target.value)}>
+          <SpeciesOptions />
+        </select>
+        <button className="btn btn-primary" disabled={slots.length >= 6} onClick={() => { const specimen = getSpecies(addSpecies); if (specimen) setSlots(previous => [...previous, initialSlot(specimen)].slice(0, 6)); }}>
+          <Plus size={16} /> Add species
+        </button>
+        <span className="comparison-count muted" aria-live="polite">{slots.length} of 6</span>
+        <button className="btn" onClick={() => setSlots([])} disabled={!slots.length}>Clear all</button>
+      </div>
+      <div className="comparison-slots">
         {slots.map(({ id, fractured, ...selection }, index) => { const specimen = getSpecies(selection.speciesId)!; return <div className="comparison-slot" key={id} style={{ borderTop: `2px solid ${COLORS[index]}`, padding: 16 }}>
-          <div className="section-heading"><span className="tag" style={{ color: COLORS[index] }}>{index === 0 ? 'REFERENCE' : `SPECIMEN ${index + 1}`}</span><button className="btn-icon" aria-label={`Remove specimen ${index + 1}`} onClick={() => setSlots(previous => previous.filter(item => item.id !== id))}><X size={15} /></button></div>
-          <select className="specimen-select" aria-label={`Species in comparison slot ${index + 1}`} value={selection.speciesId} onChange={event => changeSlot(id, { speciesId: event.target.value })}><SpeciesOptions /></select>
+          <div className="slot-picker">
+            <select className="specimen-select" aria-label={`Species in comparison slot ${index + 1}`} value={selection.speciesId} onChange={event => changeSlot(id, { speciesId: event.target.value })}>
+              <SpeciesOptions />
+            </select>
+            <button className="btn-icon" aria-label={`Remove ${specimen.name} from comparison slot ${index + 1}`} onClick={() => setSlots(previous => previous.filter(item => item.id !== id))}>
+              <X size={15} />
+            </button>
+          </div>
           <SelectionControls value={selection} onChange={patch => changeSlot(id, patch)} />
           <div className="slot-foot">
-            {specimen.kind === 'playable' && <label className="checkbox-control" style={{marginRight: 'auto'}} title="In-game testing: a head fracture halves bite force."><input type="checkbox" aria-label={`Fractured in comparison slot ${index + 1}`} checked={fractured} onChange={event => changeSlot(id, {fractured: event.target.checked})}/> Fractured</label>}
-            <button className="text-button" onClick={() => onSelect(specimen)}>Open species ↗</button>
+            {specimen.kind === 'playable' && <label className="checkbox-control" style={{marginRight: 'auto'}} title="A head fracture halves bite force."><input type="checkbox" aria-label={`Fractured in comparison slot ${index + 1}`} checked={fractured} onChange={event => changeSlot(id, {fractured: event.target.checked})}/> Fractured</label>}
+            <button className="text-button" onClick={() => onSelect(specimen)}>View profile</button>
           </div>
         </div>; })}
       </div>
-      <div className="add-specimen-row"><select aria-label="Species to add" value={addSpecies} onChange={event => setAddSpecies(event.target.value)}><SpeciesOptions /></select><button className="btn btn-primary" disabled={slots.length >= 6} onClick={() => { const specimen = getSpecies(addSpecies); if (specimen) setSlots(previous => [...previous, initialSlot(specimen)].slice(0, 6)); }}><Plus size={16} /> Add specimen</button>{slots.length >= 6 && <span className="muted">Six slots are active. Remove one to add another.</span>}</div>
     </div>
 
-
-    {!!slots.length && <>
-      <div className="comparison-results">
-        <div className="panel"><div className="section-heading"><div><div className="eyebrow">DINO LAB / COMPARISON</div><h2>Numbers that tell the story.</h2></div><label className="checkbox-control"><input type="checkbox" aria-label="Include survival & recovery" checked={allMetrics} onChange={event => setAllMetrics(event.target.checked)} /> Include survival & recovery</label></div>
-          <div className="table-wrap"><table className="comparison-table"><thead><tr><th>Metric</th>{slots.map((slot, index) => <th key={slot.id}><span style={{ color: COLORS[index] }}>{getSpecies(slot.speciesId)!.name}</span><small>{num(slot.growth, 5)}% · {slot.state}{slot.fractured && ' · Fractured'}</small>{index === 0 && <small>Reference</small>}</th>)}</tr></thead><tbody>{comparedMetrics.map((metric, metricIndex) => {
-            const groupStart = metricIndex === 0 || comparedMetrics[metricIndex - 1].group !== metric.group;
-            const reference = comparisonValueFor(slots[0], metric.key);
-            return <tr className={groupStart ? 'metric-group-start' : ''} key={metric.key}>
-              <th><span>{metric.label}{metric.uncertain ? ' *' : ''}</span>{groupStart && <small className="metric-group-label">{metric.group}</small>}</th>
-              {slots.map((slot, index) => {
-                const value = index === 0 ? reference : comparisonValueFor(slot, metric.key);
-                const difference = percentDifference(value, reference);
-                const title = `${metric.label} · ${slot.fractured && metric.key === 'bite' ? 'After head fracture' : 'Game files'} · ${value ?? 'Unavailable'} ${metric.unit}`.trimEnd();
-                return <td key={slot.id} title={title}>
-                  <strong>{metric.key === MAX_SPRINT_DURATION.key ? formatDuration(value) : formatMetric(value, metric.key)}</strong>
-                  {index > 0 && difference !== null && <small className="comparison-delta">{difference} vs reference</small>}
-                </td>;
-              })}
-            </tr>;
-          })}</tbody></table></div><p className="muted table-note">— means the game-file value is unavailable.</p>
+    {slots.length > 0 && <div className="comparison-results">
+      <div className="panel">
+        <div className="section-heading">
+          <div>
+            <h2>Stats</h2>
+            {slots.length > 1 && <p className="muted">Percentages show the difference from the first selection.</p>}
+          </div>
+          <label className="checkbox-control">
+            <input type="checkbox" aria-label="Include survival & recovery" checked={allMetrics} onChange={event => setAllMetrics(event.target.checked)} />
+            Include survival & recovery
+          </label>
         </div>
-        <div className="section-heading chart-section-heading"><div><h2>Growth, side by side.</h2><p className="muted">Click a chart to select nearby growth.</p></div><div className="header-actions"><select aria-label="Comparison chart metric" value={chartMetric} onChange={event => setChartMetric(event.target.value)}>{metrics.filter(metric => metric.group === 'core' || metric.group === 'movement').map(metric => <option key={metric.key} value={metric.key}>{metric.label}</option>)}</select><label className="checkbox-control"><input type="checkbox" checked={log} onChange={event => setLog(event.target.checked)} /> Log scale</label></div></div>
-        <div className="comparison-chart-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(310px,1fr))', gap: 16 }}>{slots.map((slot, index) => { const specimen = getSpecies(slot.speciesId)!; return <div className="panel" key={slot.id}><div className="section-heading"><h3 style={{ color: COLORS[index] }}>{specimen.name}</h3><span className="tag">{num(slot.growth, 5)}% · {slot.state}</span></div><p className="muted">{metricByKey[chartMetric]?.label}{slot.fractured && chartMetric === 'bite' && ' · Fractured'}</p><GrowthChart specimen={specimen} metric={chartMetric} growth={slot.growth} state={slot.state} fractured={slot.fractured} log={log} compact onGrowth={growth => changeSlot(slot.id, { growth })} /></div>; })}</div>
-        <p className="muted snapshot-note">Offline snapshot · {dataset.importedAt.slice(0, 10)} · Dino Lab</p>
+        <div className="table-wrap">
+          <table className="comparison-table">
+            <thead><tr>
+              <th>Metric</th>
+              {slots.map((slot, index) => <th key={slot.id}>
+                <span style={{ color: COLORS[index] }}>{getSpecies(slot.speciesId)!.name}</span>
+                <small>{num(slot.growth, 5)}% · {slot.state}{slot.fractured && ' · Fractured'}</small>
+                {index === 0 && slots.length > 1 && <small>Reference</small>}
+              </th>)}
+            </tr></thead>
+            <tbody>{comparedMetrics.map((metric, metricIndex) => {
+              const groupStart = metricIndex === 0 || comparedMetrics[metricIndex - 1].group !== metric.group;
+              const reference = comparisonValueFor(slots[0], metric.key);
+              return <tr className={groupStart ? 'metric-group-start' : ''} key={metric.key}>
+                <th><span>{statLabel(metric)}{metric.uncertain ? ' *' : ''}</span></th>
+                {slots.map((slot, index) => {
+                  const value = index === 0 ? reference : comparisonValueFor(slot, metric.key);
+                  const difference = percentDifference(value, reference);
+                  return <td key={slot.id} title={statTitle(metric, value, slot.fractured)}>
+                    <strong>{metric.key === MAX_SPRINT_DURATION.key ? formatDuration(value) : formatMetric(value, metric.key)}</strong>
+                    {index > 0 && difference !== null && <small className="comparison-delta">{difference}</small>}
+                  </td>;
+                })}
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
       </div>
-    </>}
+      <div className="section-heading chart-section-heading">
+        <div>
+          <h2>Growth charts</h2>
+          <p className="muted">Click a chart to change growth.</p>
+        </div>
+        <div className="header-actions">
+          <select aria-label="Comparison chart metric" value={chartMetric} onChange={event => setChartMetric(event.target.value)}>
+            {chartMetrics.map(metric => <option key={metric.key} value={metric.key}>{metric.label}</option>)}
+          </select>
+          <label className="checkbox-control"><input type="checkbox" checked={log} onChange={event => setLog(event.target.checked)} /> Log scale</label>
+        </div>
+      </div>
+      <div className="comparison-chart-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(310px,1fr))', gap: 16 }}>
+        {slots.map((slot, index) => {
+          const specimen = getSpecies(slot.speciesId)!;
+          return <div className="panel" key={slot.id}>
+            <div className="section-heading">
+              <h3 style={{ color: COLORS[index] }}>{specimen.name}</h3>
+              <span className="tag">{slot.state}{slot.fractured && chartMetric === 'bite' && ' · Fractured'}</span>
+            </div>
+            <GrowthChart specimen={specimen} metric={chartMetric} growth={slot.growth} state={slot.state} fractured={slot.fractured} log={log} compact onGrowth={growth => changeSlot(slot.id, { growth })} />
+          </div>;
+        })}
+      </div>
+    </div>}
   </div>;
 }
 
@@ -185,10 +260,10 @@ function loadRows(): RowConfig {
 }
 
 const TABLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
-  { id: 'core', label: 'Core statistics', keys: ['weight', 'bite', 'speed', 'hp', 'trot', 'fastSwim'] },
-  { id: 'movement', label: 'All movement speeds', keys: metrics.filter(metric => metric.group === 'movement').map(metric => metric.key) },
+  { id: 'core', label: 'Core stats', keys: ['weight', 'bite', 'speed', 'hp', 'trot', 'fastSwim'] },
+  { id: 'movement', label: 'Movement', keys: metrics.filter(metric => metric.group === 'movement').map(metric => metric.key) },
   { id: 'survival', label: 'Stamina & survival', keys: ['staminaDrain', 'fastSwimDuration', 'slowSwimDuration', 'hunger', 'thirst', 'oxygen', 'maxStamina'] },
-  { id: 'recovery', label: 'Recovery', keys: metrics.filter(metric => metric.group === 'recovery').map(metric => metric.key) },
+  { id: 'recovery', label: 'Recovery', keys: comparisonMetrics.filter(metric => metric.group === 'recovery').map(metric => metric.key) },
 ];
 
 export function TableView({ onSelect, notify }: ViewProps) {
@@ -218,12 +293,127 @@ export function TableView({ onSelect, notify }: ViewProps) {
   const changeRow = (id: string, patch: Partial<Selection>) => setRows(previous => ({ ...previous, [id]: patchedSelection(previous[id], patch) }));
   const sortBy = (key: string) => setSort(previous => ({ key, direction: previous.key === key ? previous.direction === 1 ? -1 : 1 : key === 'name' ? 1 : -1 }));
   const sortIcon = (key: string) => sort.key === key ? sort.direction === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} /> : <ArrowDownUp size={12} />;
+  const sortOrder = (key: string) => sort.key !== key ? undefined : sort.direction === 1 ? 'ascending' : 'descending';
+  const rowsLabel = `${filtered.length} ${filtered.length === 1 ? 'row' : 'rows'}`;
   return <div className="analysis-view species-table-view">
-    <div className="page-header"><div><div className="eyebrow">THE COMPLETE PICTURE</div><h1 className="page-heading">Every species. Every detail.</h1><p className="muted">Explore {dataset.counts.playable} playable species and {dataset.counts.wildlife} wildlife entries. Set growth and condition for each row.</p></div><div className="header-actions"><button className="btn" onClick={() => { setRows(defaultRows()); notify('Species table reset to 75% Prime.'); }}><RotateCcw size={15} /> Reset rows</button></div></div>
-    <div className="panel table-controls"><div className="table-filter-row"><div className="search-field"><Search size={16} /><input aria-label="Search all species" placeholder="Find a species…" value={query} onChange={event => setQuery(event.target.value)} />{query && <button className="btn-icon" aria-label="Clear species search" onClick={() => setQuery('')}><X size={14} /></button>}</div><div className="segmented" role="group" aria-label="Species kind">{(['playable', 'wildlife', 'all'] as const).map(value => <button key={value} className={kind === value ? 'active' : ''} onClick={() => setKind(value)}>{value === 'all' ? 'All species' : value === 'playable' ? 'Playable' : 'Wildlife'}</button>)}</div><select aria-label="Statistics group" value={group} onChange={event => { setGroup(event.target.value); const next = TABLE_GROUPS.find(item => item.id === event.target.value); if (next && !next.keys.includes(sort.key)) setSort({ key: next.keys[0], direction: -1 }); }}>{TABLE_GROUPS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select><button className={`btn ${bulkOpen ? 'active' : ''}`} onClick={() => setBulkOpen(open => !open)}><Settings2 size={15} /> Set visible rows</button></div>
-      {bulkOpen && <div className="bulk-controls"><label className="control-field"><span>Growth</span><input aria-label="Bulk growth percentage" type="number" min="0" max="100" value={bulkGrowth} onChange={event => setBulkGrowth(Math.max(0, Math.min(100, Number(event.target.value))))} /></label><label className="control-field"><span>Condition</span><select value={bulkState} onChange={event => setBulkState(event.target.value as State)}><option>Prime</option><option>Frail</option></select></label><button className="btn btn-primary" disabled={!filtered.length} onClick={() => { setRows(previous => { const next = { ...previous }; for (const specimen of filtered) next[specimen.id] = patchedSelection(previous[specimen.id], { growth: bulkGrowth, state: bulkState }); return next; }); notify(`Updated ${filtered.length} visible rows to their nearest available growth.`); }}><Check size={15} /> Apply to {filtered.length} rows</button><p className="muted">Each row uses its nearest recorded growth. Wildlife have fixed stats.</p></div>}
+    <div className="page-header">
+      <h1 className="page-heading">Data table</h1>
+      <div className="header-actions">
+        <button className="btn" onClick={() => { setRows(defaultRows()); notify('Rows reset.'); }}><RotateCcw size={15} /> Reset rows</button>
+      </div>
     </div>
-    <div className="panel species-table-capture"><div className="section-heading"><div><div className="eyebrow">DINO LAB / SPECIES INDEX</div><h2>{kind === 'wildlife' ? 'Wildlife' : kind === 'playable' ? 'Playable species' : 'All species'} <span className="muted">{sorted.length}</span></h2></div><span className="muted">{TABLE_GROUPS.find(item => item.id === group)?.label} · click a heading to sort</span></div><div className="table-wrap"><table className="species-data-table"><thead><tr><th><button onClick={() => sortBy('name')}>Species {sortIcon('name')}</button></th><th>Condition</th><th>Growth</th>{visibleMetrics.map(metric => <th key={metric.key}><button onClick={() => sortBy(metric.key)}>{metric.label}{metric.uncertain ? ' *' : ''} {sortIcon(metric.key)}</button><small>{metric.unit}</small></th>)}</tr></thead><tbody>{sorted.map(specimen => { const selection = rows[specimen.id]; return <tr key={specimen.id}><th><button className="species-table-name" onClick={() => onSelect(specimen)}><span className="species-dot" style={{ background: accentOf(specimen) }} />{specimen.name}<span className="muted">↗</span></button><small>{specimen.kind === 'wildlife' ? 'Wildlife' : 'Playable'}</small></th><td><div className="table-source-controls"><select aria-label={`${specimen.name} table condition`} value={selection.state} onChange={event => changeRow(specimen.id, { state: event.target.value as State })}><option>Prime</option><option>Frail</option></select></div></td><td><div className="table-growth-control"><strong>{num(selection.growth, 5)}%</strong>{specimen.kind === 'wildlife' ? <small>Fixed</small> : <><input type="range" aria-label={`${specimen.name} table growth`} min={minimumSampleGrowth(specimen)} max="100" step="1" value={selection.growth} onChange={event => changeRow(specimen.id, { growth: Number(event.target.value) })} /><GrowthNumber minimum={minimumSampleGrowth(specimen)} growth={selection.growth} label={`${specimen.name} table growth percentage`} onGrowth={growth => changeRow(specimen.id, { growth })} /></>}</div></td>{visibleMetrics.map(metric => <td key={metric.key} title={`${metric.label} · Game files · ${valueFor(selection, metric.key)??'Unavailable'} ${metric.unit}`}><strong>{formatMetric(valueFor(selection, metric.key), metric.key)}</strong></td>)}</tr>; })}</tbody></table></div>{!sorted.length && <div className="empty-text">No species match “{query}”. Clear the search or choose a different species group.</div>}</div>
-    <div className="panel scatter-panel"><div className="section-heading"><div><h2>Speed meets size.</h2><p className="muted">Explore the species in your current filter. Select a point to open its profile.</p></div><button className="btn" onClick={() => setShowScatter(open => !open)}>{showScatter ? 'Hide scatter plot' : 'Explore scatter plot'}</button></div>{showScatter && <><div className="scatter-controls header-actions"><label className="control-field"><span>Condition</span><select aria-label="Scatter condition" value={scatterState} onChange={event => setScatterState(event.target.value as State)}><option>Prime</option><option>Frail</option></select></label><label className="checkbox-control"><input type="checkbox" checked={scatterPeak} onChange={event => setScatterPeak(event.target.checked)} /> Composite peak per species</label><label className="checkbox-control"><input type="checkbox" checked={scatterLog} onChange={event => setScatterLog(event.target.checked)} /> Log weight scale</label>{!scatterPeak && <label className="control-field"><span>Growth {scatterGrowth}%</span><input aria-label="Scatter growth" type="range" min="0" max="100" value={scatterGrowth} onChange={event => setScatterGrowth(Number(event.target.value))} /></label>}</div><ScatterChart items={filtered} state={scatterState} growth={scatterGrowth} atPeak={scatterPeak} log={scatterLog} onSelect={onSelect} /></>}</div>
+    <div className="panel table-controls">
+      <div className="table-filter-row">
+        <div className="search-field">
+          <Search size={16} />
+          <input aria-label="Search all species" placeholder="Search species" value={query} onChange={event => setQuery(event.target.value)} />
+          {query && <button className="btn-icon" aria-label="Clear species search" onClick={() => setQuery('')}><X size={14} /></button>}
+        </div>
+        <div className="segmented" role="group" aria-label="Species kind">
+          {(['playable', 'wildlife', 'all'] as const).map(value =>
+            <button key={value} aria-pressed={kind === value} className={kind === value ? 'active' : ''} onClick={() => setKind(value)}>
+              {value === 'all' ? 'All species' : value === 'playable' ? 'Playable' : 'Wildlife'}
+            </button>)}
+        </div>
+        <span className="table-count muted" aria-live="polite">{sorted.length} species</span>
+        <select aria-label="Statistics group" value={group} onChange={event => {
+          setGroup(event.target.value);
+          const next = TABLE_GROUPS.find(item => item.id === event.target.value);
+          if (next && !next.keys.includes(sort.key)) setSort({ key: next.keys[0], direction: -1 });
+        }}>
+          {TABLE_GROUPS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+        </select>
+        <button className={`btn ${bulkOpen ? 'active' : ''}`} aria-expanded={bulkOpen} onClick={() => setBulkOpen(open => !open)}>
+          <Settings2 size={15} /> Set visible rows
+        </button>
+      </div>
+      {bulkOpen && <div className="bulk-controls">
+        <label className="control-field">
+          <span>Growth (%)</span>
+          <input aria-label="Bulk growth percentage" type="number" min="0" max="100" value={bulkGrowth} onChange={event => setBulkGrowth(Math.max(0, Math.min(100, Number(event.target.value))))} />
+        </label>
+        <label className="control-field">
+          <span>Condition</span>
+          <select value={bulkState} onChange={event => setBulkState(event.target.value as State)}><option>Prime</option><option>Frail</option></select>
+        </label>
+        <button className="btn btn-primary" disabled={!filtered.length} onClick={() => {
+          setRows(previous => {
+            const next = { ...previous };
+            for (const specimen of filtered) next[specimen.id] = patchedSelection(previous[specimen.id], { growth: bulkGrowth, state: bulkState });
+            return next;
+          });
+          notify(`Updated ${rowsLabel}.`);
+        }}><Check size={15} /> Apply to {rowsLabel}</button>
+        {filtered.some(item => item.kind === 'wildlife') && <p className="muted">Wildlife stay at full growth.</p>}
+      </div>}
+    </div>
+    <div className="panel species-table-capture">
+      <div className="table-wrap">
+        <table className="species-data-table">
+          <thead><tr>
+            <th aria-sort={sortOrder('name')}><button onClick={() => sortBy('name')}>Species {sortIcon('name')}</button></th>
+            <th>Condition</th>
+            <th>Growth</th>
+            {visibleMetrics.map(metric =>
+              <th key={metric.key} aria-sort={sortOrder(metric.key)}>
+                <button onClick={() => sortBy(metric.key)}>{statLabel(metric)}{metric.uncertain ? ' *' : ''} {sortIcon(metric.key)}</button>
+              </th>)}
+          </tr></thead>
+          <tbody>{sorted.map(specimen => {
+            const selection = rows[specimen.id];
+            return <tr key={specimen.id}>
+              <th>
+                <button className="species-table-name" onClick={() => onSelect(specimen)}>
+                  <span className="species-dot" style={{ background: accentOf(specimen) }} />{specimen.name}
+                </button>
+                {kind === 'all' && <small>{specimen.kind === 'wildlife' ? 'Wildlife' : 'Playable'}</small>}
+              </th>
+              <td><div className="table-source-controls">
+                <select aria-label={`${specimen.name} table condition`} value={selection.state} onChange={event => changeRow(specimen.id, { state: event.target.value as State })}>
+                  <option>Prime</option><option>Frail</option>
+                </select>
+              </div></td>
+              <td><div className="table-growth-control">
+                {specimen.kind === 'wildlife' ? <strong>{num(selection.growth, 5)}% (fixed)</strong> : <>
+                  <label className="growth-number"><GrowthNumber minimum={minimumSampleGrowth(specimen)} growth={selection.growth} label={`${specimen.name} table growth percentage`} onGrowth={growth => changeRow(specimen.id, { growth })} /><span>%</span></label>
+                  <input type="range" aria-label={`${specimen.name} table growth`} min={minimumSampleGrowth(specimen)} max="100" step="1" value={selection.growth} onChange={event => changeRow(specimen.id, { growth: Number(event.target.value) })} />
+                </>}
+              </div></td>
+              {visibleMetrics.map(metric => {
+                const value = valueFor(selection, metric.key);
+                return <td key={metric.key} title={statTitle(metric, value)}><strong>{formatMetric(value, metric.key)}</strong></td>;
+              })}
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      {!sorted.length && <div className="empty-text">No species match “{query}”.</div>}
+    </div>
+    <div className="panel scatter-panel">
+      <div className="section-heading">
+        <div>
+          <h2>Weight and sprint speed</h2>
+          {showScatter && <p className="muted">Select a point to open its profile.</p>}
+        </div>
+        <button className="btn" aria-expanded={showScatter} onClick={() => setShowScatter(open => !open)}>{showScatter ? 'Hide scatter plot' : 'Explore scatter plot'}</button>
+      </div>
+      {showScatter && <>
+        <div className="scatter-controls header-actions">
+          <label className="control-field">
+            <span>Condition</span>
+            <select aria-label="Scatter condition" value={scatterState} onChange={event => setScatterState(event.target.value as State)}><option>Prime</option><option>Frail</option></select>
+          </label>
+          <label className="checkbox-control" title="Use the growth stage with the highest combined score for weight, bite force and sprint speed.">
+            <input type="checkbox" checked={scatterPeak} onChange={event => setScatterPeak(event.target.checked)} /> Use each species’ overall peak
+          </label>
+          <label className="checkbox-control"><input type="checkbox" checked={scatterLog} onChange={event => setScatterLog(event.target.checked)} /> Log weight scale</label>
+          {!scatterPeak && <label className="control-field">
+            <span>Growth {scatterGrowth}%</span>
+            <input aria-label="Scatter growth" type="range" min="0" max="100" value={scatterGrowth} onChange={event => setScatterGrowth(Number(event.target.value))} />
+          </label>}
+        </div>
+        <ScatterChart items={filtered} state={scatterState} growth={scatterGrowth} atPeak={scatterPeak} log={scatterLog} onSelect={onSelect} />
+      </>}
+    </div>
   </div>;
 }

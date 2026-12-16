@@ -26,24 +26,31 @@ export function CombatantCard({specimen,label,prefix,growth,state,onSpecies,onGr
  const wildlife=specimen.kind==='wildlife';
  const minGrowth=minimumSampleGrowth(specimen);
  const sample=getSample(specimen,growth,state);
- const stage=wildlife?'Fixed reference':sample?.stage??'Growth reference';
+ const heading=prefix==='target'?'Your opponent':wildlife?'Your animal':'Your dinosaur';
+ const speciesId=prefix==='your'?'your-species':'target';
  const diet=dietOf(specimen);
- return <section className={`arena-combatant arena-combatant--${prefix}`} aria-label={`${label} combatant`}>
-  <div className="arena-portrait-heading"><span className="arena-corner-label">{prefix==='your'?'01 / YOUR DINOSAUR':'02 / OPPONENT'}</span><span className="arena-diet" style={{color:dietColours[diet]}}><span className="dot"/>{diet}</span></div>
-  <div className="arena-portrait"><div className="arena-portrait-grid"/><div className="arena-portrait-orbit"/>{wildlife?<div className="wildlife-art"><Footprints size={82}/><span>{specimen.name}</span></div>:<SpeciesArtwork key={specimen.id} specimen={specimen} variant="hero" eager/>}<div className="arena-portrait-floor"/></div>
+ return <section className={`arena-combatant arena-combatant--${prefix}`} aria-labelledby={prefix+'-heading'}>
+  <div className="arena-portrait-heading">
+   <h2 id={prefix+'-heading'} className="arena-corner-label">{heading}</h2>
+   <span className="arena-diet" style={{color:dietColours[diet]}}><span className="dot"/>{diet}</span>
+  </div>
+  <div className="arena-portrait"><div className="arena-portrait-grid"/><div className="arena-portrait-orbit"/>{wildlife?<div className="wildlife-art"><Footprints size={82}/></div>:<SpeciesArtwork key={specimen.id} specimen={specimen} variant="hero" eager/>}<div className="arena-portrait-floor"/></div>
   <div className="arena-combatant-controls">
-   <label className="arena-species-select" htmlFor={prefix==='your'?'your-species':'target'}>Dinosaur<select id={prefix==='your'?'your-species':'target'} aria-label={`${label} species`} value={specimen.id} onChange={e=>onSpecies(e.target.value)}>{combatSpecies.map(s=><option key={s.id} value={s.id}>{s.name}{s.kind==='wildlife'?' · Wildlife':''}</option>)}</select></label>
+   <div className="arena-species-select"><select id={speciesId} aria-label={`${label} species`} value={specimen.id} onChange={e=>onSpecies(e.target.value)}>{combatSpecies.map(s=><option key={s.id} value={s.id}>{s.name}{s.kind==='wildlife'?' (wildlife)':''}</option>)}</select></div>
    <div className="arena-growth">
-    <div className="arena-growth-heading"><label htmlFor={`${prefix}-growth`}>Growth stage <span>{stage}</span></label><label className="arena-condition"><span>Condition</span><select id={`${prefix}-state`} aria-label={`${label} condition`} value={state} onChange={e=>onState(e.target.value as State)}><option>Prime</option><option>Frail</option></select></label></div>
-    {wildlife?<div className="arena-fixed-growth">100% · Fixed reference</div>:<div className="arena-growth-inputs"><input type="range" id={`${prefix}-growth`} aria-label={`${label} growth percentage`} min={minGrowth} max="100" step="1" value={growth} onChange={e=>onGrowth(+e.target.value)}/><label className="arena-growth-number"><input key={`${specimen.id}-${growth}`} type="number" aria-label={`${label} exact growth percentage`} min={minGrowth} max="100" step="any" defaultValue={growth} onBlur={e=>{const text=e.currentTarget.value;const next=text.trim()&&Number.isFinite(+text)?boundedGrowth(+text,specimen):growth;e.currentTarget.value=String(next);onGrowth(next);}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/><span>%</span></label></div>}
+    <div className="arena-growth-heading">
+     {wildlife?<span>Growth</span>:<label htmlFor={`${prefix}-growth`}>Growth</label>}
+     <label className="arena-condition"><span>Condition</span><select id={`${prefix}-state`} aria-label={`${label} condition`} value={state} onChange={e=>onState(e.target.value as State)}><option>Prime</option><option>Frail</option></select></label>
+    </div>
+    {wildlife?<div className="arena-fixed-growth">Fixed at 100%</div>:<div className="arena-growth-inputs"><input type="range" id={`${prefix}-growth`} aria-label={`${label} growth percentage`} min={minGrowth} max="100" step="1" value={growth} onChange={e=>onGrowth(+e.target.value)}/><label className="arena-growth-number"><input key={`${specimen.id}-${growth}`} type="number" aria-label={`${label} exact growth percentage`} min={minGrowth} max="100" step="any" defaultValue={growth} onBlur={e=>{const text=e.currentTarget.value;const next=text.trim()&&Number.isFinite(+text)?boundedGrowth(+text,specimen):growth;e.currentTarget.value=String(next);onGrowth(next);}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/><span>%</span></label></div>}
    </div>
    <div className="arena-health"><label className="mutation-health" htmlFor={prefix+'-health'}><span>Starting health <strong>{health}%{maxHp!=null?' · '+num(maxHp*health/100,4)+' HP':''}</strong></span><input id={prefix+'-health'} aria-label={label+' starting health percentage'} type="range" min="1" max="100" value={health} style={{'--health-fill':health+'%'} as React.CSSProperties} onChange={e=>onHealth(+e.target.value)}/></label>
-    {!wildlife&&<label className="checkbox-control arena-fracture" title="In-game testing: a head fracture halves bite force.">
+    {!wildlife&&<label className="checkbox-control arena-fracture" title="A head fracture halves bite force.">
      <input type="checkbox" aria-label={label+' fractured'} checked={conditions.fractured} onChange={e=>onConditions({...conditions,fractured:e.target.checked})}/> Fractured
     </label>}
     <div className="health-damage-summary">
      <span><small>Bite force</small><strong aria-label={label+' bite force'}>{num(bite,4)}</strong></span>
-     {!wildlife&&<span title="Based on in-game health and fracture tests"><small>Injury reduction</small><strong>{num((1-multiplier)*100,2)}%</strong></span>}
+     {!wildlife&&<span title="Bite force lost to low health and fractures, based on in-game tests."><small>Lost to injury</small><strong>{num((1-multiplier)*100,2)}%</strong></span>}
     </div>
    </div>
    <ArenaConditionsPanel side={label} diet={diet} conditions={conditions} change={onConditions} ownWeight={sample?.values.weight} opponentWeight={opponentWeight}/>
@@ -66,12 +73,14 @@ function profile(specimen:Species,growth:number,state:State,selected:string,heal
 
 function AttackSelector({label,id,options,selected,onSelect}:{label:string;id:string;options:ReturnType<typeof profile>['options'];selected?:string;onSelect:(id:string)=>void}){
  const move=options.find(option=>option.id===selected);
- return <div><label htmlFor={id}>{label} · damage before mutations</label><select id={id} title="Damage at the selected growth and injury settings. Individual abilities may have additional in-game requirements." value={selected??''} onChange={e=>onSelect(e.target.value)}>
-  {options.length?options.map(a=><option key={a.id} value={a.id}>{a.name} · {attackAmount(a)}</option>):<option value="">No recorded attack</option>}
+ return <div><label htmlFor={id}>{label}</label><select id={id} title="Damage reflects growth and injuries, before mutations." value={selected??''} onChange={e=>onSelect(e.target.value)}>
+  {options.length?options.map(a=><option key={a.id} value={a.id}>{a.name} · {attackAmount(a)}</option>):<option value="">No attack data</option>}
  </select>{move&&<><p className="arena-move-summary">{move.summary}</p><AttackBleed move={move}/></>}</div>;
 }
 
 type CombatArenaProps={specimen?:Species;growth?:number;state?:State};
+const countLabels={hit:'Hits',tick:'Ticks',impact:'Impacts'};
+
 export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:initialGrowth=75,state:initialState='Prime'}:CombatArenaProps={}){
  const [yourId,setYourId]=useState(initialSpecimen.id),[growth,setGrowth]=useState(boundedGrowth(initialGrowth,initialSpecimen)),[state,setState]=useState<State>(initialState);
  const [targetId,setTargetId]=useState('triceratops'),[targetGrowth,setTargetGrowth]=useState(75),[targetState,setTargetState]=useState<State>('Prime');
@@ -92,12 +101,25 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
  const opponent={conditions:targetConditions,diet:dietOf(target),weight:theirs.weight};
  const outgoing=combatEstimate(yours.attack?.damage,actor,opponent,theirs.hp,targetHealth,yours.attack?.bypassCombatMutations);
  const incoming=combatEstimate(theirs.attack?.damage,opponent,actor,yours.hp,yourHealth,theirs.attack?.bypassCombatMutations);
- return <div className="full-page combat-arena"><header className="page-header arena-header"><div><h1>Combat Arena<span className="heading-dot">.</span></h1></div><span className="arena-header-mark" aria-hidden="true"><Swords size={30}/></span></header>
+ const yourUnit=yours.attack?.unit??'hit', theirUnit=theirs.attack?.unit??'hit';
+ return <div className="full-page combat-arena"><header className="page-header arena-header"><h1>Combat Arena</h1></header>
   <div className="arena-combatants"><CombatantCard specimen={specimen} label="Your" prefix="your" growth={growth} state={state} onSpecies={id=>changeSpecies(id,true)} onGrowth={n=>setGrowth(boundedGrowth(n,specimen))} onState={setState} health={yourHealth} onHealth={setYourHealth} maxHp={yours.hp} opponentWeight={theirs.weight} bite={yours.bite} multiplier={yours.multiplier} conditions={yourConditions} onConditions={setYourConditions}/>
-   <div className="arena-versus"><Swords size={20}/><strong>VS</strong></div>
+   <div className="arena-versus" aria-hidden="true"><Swords size={20}/></div>
    <CombatantCard specimen={target} label="Target" prefix="target" growth={targetGrowth} state={targetState} onSpecies={id=>changeSpecies(id,false)} onGrowth={n=>setTargetGrowth(boundedGrowth(n,target))} onState={setTargetState} health={targetHealth} onHealth={setTargetHealth} maxHp={theirs.hp} opponentWeight={yours.weight} bite={theirs.bite} multiplier={theirs.multiplier} conditions={targetConditions} onConditions={setTargetConditions}/></div>
-  <section className="panel combat-panel"><h2>Attack analysis</h2><div className="arena-attack-selectors"><AttackSelector label="Your attack" id="attack" options={yours.options} selected={yours.attack?.id} onSelect={setAttackId}/><AttackSelector label="Their attack" id="incoming-attack" options={theirs.options} selected={theirs.attack?.id} onSelect={setIncomingId}/></div>
-   <div className="combat-results"><div><Crosshair size={21}/><span>{outgoing.modeled ? 'Your first damage / event' : 'Your damage / event'}</span><strong>{num(outgoing.first,4)}</strong></div><div><Swords size={21}/><span>{outgoing.modeled ? 'Events with selected effects vs ' : 'Events to defeat '}{target.name}</span><strong>{num(outgoing.events,0)}</strong></div><div><Shield size={21}/><span>{incoming.modeled ? 'Their events with selected effects vs you' : 'Their events to defeat you'}</span><strong>{num(incoming.events,0)}</strong><small>{incoming.modeled ? 'First damage per event: ' : 'Damage per event: '}{num(incoming.first,4)}</small></div></div>
-   <p className="arena-damage-scope">Event counts use direct HP damage. Bleed chance applies on eligible hits. Blood loss over time is separate.</p>
+  <section className="panel combat-panel">
+   <h2>Attack analysis</h2>
+   {(outgoing.modeled||incoming.modeled)&&<p className="arena-mutation-note">The menus show damage before mutations. The results include their effects.</p>}
+   <div className="arena-attack-selectors">
+    <AttackSelector label="Your attack" id="attack" options={yours.options} selected={yours.attack?.id} onSelect={setAttackId}/>
+    <AttackSelector label="Their attack" id="incoming-attack" options={theirs.options} selected={theirs.attack?.id} onSelect={setIncomingId}/>
+   </div>
+   <div className="combat-results">
+    <div><Crosshair size={21}/><span>{outgoing.modeled ? 'Your first ' : 'Your damage per '}{yourUnit}</span><strong>{num(outgoing.first,4)}</strong></div>
+    <div><Swords size={21}/><span>{countLabels[yourUnit]} to defeat {target.name}</span><strong>{num(outgoing.events,0)}</strong></div>
+    <div><Shield size={21}/><span>{countLabels[theirUnit]} to defeat you</span><strong>{num(incoming.events,0)}</strong>
+     <small>{incoming.modeled ? 'Their first ' : 'Their damage per '}{theirUnit} {num(incoming.first,4)}{incoming.first!=null&&' HP'}</small>
+    </div>
+   </div>
+   <p className="arena-damage-scope">Estimates exclude blood loss over time.</p>
   </section></div>;
 }

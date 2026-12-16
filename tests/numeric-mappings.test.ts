@@ -9,11 +9,11 @@ import { Survival } from '../src/components/Survival.tsx';
 test('wildlife encounter counts use explicit HP and native primary damage', () => {
  const boar=getSpecies('Boar')!;
  const markup=renderToStaticMarkup(createElement(WildlifeEncounters,{specimen:boar,growth:100,state:'Prime',onSelect:()=>{}}));
- assert.ok(markup.includes('primary damage 40'));
+ assert.ok(markup.includes('40 damage per hit'));
  const row=markup.match(/<tr><td><button[^>]*>Boar<.*?<\/tr>/)?.[0];
  assert.ok(row?.includes('<td>350</td>'));
  assert.ok(row?.includes('<td>9</td>'));
- assert.ok(!row?.includes('One-hit threat'));
+ assert.ok(!row?.includes('Can defeat you in one hit'));
  for (const target of wildlifeSpecies) assert.ok(markup.includes(target.name));
 });
 
@@ -21,15 +21,15 @@ test('wildlife encounters never substitute body mass for an unknown HP pool', ()
  const boar=getSpecies('Boar')!, sample=getSample(boar,100,'Prime')!;
  const probe={...boar,samples:[{...sample,values:{...sample.values,hp:null,weight:1}}]};
  const markup=renderToStaticMarkup(createElement(WildlifeEncounters,{specimen:probe,growth:100,state:'Prime',onSelect:()=>{}}));
- assert.match(markup,/HP reference —/);
- assert.doesNotMatch(markup,/One-hit threat/);
+ assert.match(markup,/— HP/);
+ assert.doesNotMatch(markup,/Can defeat you in one hit/);
 });
 
 test('survival reports native baseline units and honors the sprint reference growth', () => {
  const ovi=getSpecies('Oviraptor')!;
  for (const growth of [0,75,100]) {
    const markup=renderToStaticMarkup(createElement(Survival,{specimen:ovi,growth,state:'Prime'}));
-   assert.match(markup,/100 stamina at the 75% growth sprint baseline/);
+   assert.match(markup,/Sprint time at 75% growth/);
    assert.equal(markup.includes('big-reading lime-text">—'),growth!==75);
    assert.doesNotMatch(markup,/Source [12]|juvenile scaling|Blood-sensitive/);
  }
@@ -37,5 +37,5 @@ test('survival reports native baseline units and honors the sprint reference gro
 test('Deinosuchus slow swimming shows stamina gain at the positive native spending rate', () => {
  const deino=getSpecies('Deinosuchus')!;
  const markup=renderToStaticMarkup(createElement(Survival,{specimen:deino,growth:75,state:'Prime'}));
- assert.match(markup,/Slow swim · 100 stamina<\/span><strong>5m 3s · refills/);
+ assert.match(markup,/Slow swim<\/span><strong>5m 3s · refills/);
 });

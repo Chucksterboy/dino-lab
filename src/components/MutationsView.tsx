@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { Dna, Drumstick, Globe2, Leaf, LockKeyhole, Search, X } from 'lucide-react';
 import { getSpecies } from '../data';
 import { dietOf } from '../lib/ui';
-import { mutationCatalog, mutationLevels as levels, mutationMatchesDiet, mutationPatch } from '../data/mutations';
+import { mutationCatalog, mutationLevels as levels, mutationMatchesDiet } from '../data/mutations';
 import type { Mutation, MutationGroup } from '../data/mutations';
 import { congenitalReduction, hungerDamageBonus } from '../lib/mutation-effects';
 
@@ -65,15 +65,14 @@ export function MutationCard({ mutation }: { mutation: Mutation }) {
   return <article className="mutation-card" style={{ '--mutation-accent': color } as CSSProperties} aria-labelledby={`mutation-${mutation.id}`}>
     <div className="mutation-card-top">
       <span className="mutation-family"><Icon size={14}/>{mutation.group}</span>
-      {mutation.requiresUnlock && <span className="mutation-unlockable"><LockKeyhole size={13}/>Unlock required</span>}
     </div>
-    <div className="mutation-name-row"><h3 id={`mutation-${mutation.id}`}>{mutation.name}</h3></div>
+    <h2 id={`mutation-${mutation.id}`}>{mutation.name}</h2>
     <p className="mutation-effect">{guide?.effect ?? mutation.description}</p>
     {guide?.detail && <p className="mutation-detail">{guide.detail}</p>}
-    {guide?.unlock && <p className="mutation-detail"><strong>Unlock</strong> {guide.unlock}</p>}
+    {guide?.unlock && <div className="mutation-unlock"><LockKeyhole size={14} aria-hidden="true"/><div><strong>How to unlock</strong><p>{guide.unlock}</p></div></div>}
     <DamageExamples mutation={mutation}/>
     {mutation.values.length > 0 && <div className="mutation-progression">
-      <div className="mutation-section-label">{guide?.valueLabel ?? 'Game effect values'}</div>
+      <div className="mutation-section-label">{guide?.valueLabel ?? 'Effect by tier'}</div>
       <ol>{mutation.values.map((value, index) => <li key={levels[index]}><span className="mutation-step">{levels[index]}</span>{tierValue(mutation,value)}</li>)}</ol>
     </div>}
   </article>;
@@ -83,28 +82,25 @@ export function MutationsView() {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<'All' | MutationGroup>('All');
   const visible = filterMutations(mutationCatalog, query, group);
-  const queriedSpecies = query.trim() ? getSpecies(query.trim()) : undefined;
   const reset = () => { setQuery(''); setGroup('All'); };
-  return <div className="mutations-view">
-    <header className="mutations-header">
-      <div className="mutations-heading"><div className="mutations-heading-icon" aria-hidden="true"><Dna size={31} strokeWidth={1.5}/><span/></div><div><div className="eyebrow">EVRIMA · {mutationPatch}</div><h1>Mutations<span>.</span></h1><p>See when each mutation activates and how its effect changes with entombment.</p></div></div>
+  return <div className="mutations-view full-page">
+    <header className="page-header"><h1>Mutations</h1>
+      {visible.length>0 && (query || group !== 'All') && <button className="text-button" onClick={reset}>Clear filters<X size={12}/></button>}
     </header>
     <section className="mutations-toolbar" aria-label="Mutation filters">
-      <div className="mutations-search-row"><label className="mutations-search"><Search size={18}/><input aria-label="Search mutations" placeholder="Search by mutation, effect or species…" value={query} onChange={event => setQuery(event.target.value)}/>
-        {query && <button aria-label="Clear mutation search" onClick={() => setQuery('')}><X size={16}/></button>}
-      </label></div>
-      <div className="mutations-category-row"><div className="mutation-categories" role="group" aria-label="Mutation category">
+      <div className="mutation-categories" role="group" aria-label="Mutation category">
         {(['All', ...groups] as const).map(category => {
           const Icon = category === 'All' ? Dna : styles[category].icon;
           return <button key={category} aria-pressed={category === group} className={category === group ? 'is-selected' : ''} data-category={category.toLowerCase()} style={category === 'All' ? undefined : { '--mutation-accent': styles[category].color } as CSSProperties} onClick={() => setGroup(category)}><Icon size={15}/>{category === 'All' ? 'All mutations' : category}<small>{filterMutations(mutationCatalog, query, category).length}</small></button>;
         })}
-      </div></div>
+      </div>
+      <label className="mutations-search"><Search size={16}/><input aria-label="Search mutations" placeholder="Search by mutation, effect or species…" value={query} onChange={event => setQuery(event.target.value)}/>
+        {query && <button aria-label="Clear mutation search" onClick={() => setQuery('')}><X size={16}/></button>}
+      </label>
     </section>
-    <div className="mutations-result-line" role="status"><p><strong>{visible.length}</strong> of {mutationCatalog.length} mutation records{queriedSpecies?.kind === 'playable' && <> · {queriedSpecies.name} diet</>}</p>
-      {(query || group !== 'All') && <button className="text-button" onClick={reset}>Reset filters<X size={12}/></button>}
-    </div>
+    <span className="mutation-results" role="status">{visible.length} {visible.length===1?'mutation':'mutations'}</span>
     {visible.length > 0
       ? <div className="mutation-grid">{visible.map(mutation => <MutationCard key={mutation.id} mutation={mutation}/>)}</div>
-      : <div className="mutations-empty"><h2>No matching mutations</h2><button className="btn" onClick={reset}>Reset filters</button></div>}
+      : <div className="mutations-empty"><h2>No matching mutations</h2><button className="btn" onClick={reset}>Clear filters</button></div>}
   </div>;
 }

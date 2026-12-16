@@ -34,7 +34,7 @@ test('the card displays levels for a native magnitude and leaves a switch withou
   const card = (name: string) => renderToStaticMarkup(createElement(MutationCard, {mutation: mutationCatalog.find(item => item.name === name)!}));
   assert.match(card('Hemomania'), /Default.*5%.*Entombed 1.*7%.*Entombed 2.*10%/s);
   assert.doesNotMatch(card('Reniculate Kidneys'), /Entombed/);
-  assert.match(card('Reniculate Kidneys'), /Unlock required/);
+  assert.match(card('Reniculate Kidneys'), /How to unlock/);
 });
 
 test('every native mutation has a guide and every unlockable has its own unlock instructions', () => {

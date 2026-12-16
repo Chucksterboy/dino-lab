@@ -118,7 +118,7 @@ try {
     await layout(page, `${label} library`);
     await font(page, label, '.titlebar-brand>span:first-of-type', 14);
     await font(page, label, '.card-bottom h2', 15);
-    await font(page, label, '.library-header p', 14);
+    await font(page, label, '.library-header h1', 30);
     await check(`${label}: larger brand symbol`, async () => {
       const size = await page.locator('.app-logo>svg').evaluate(element => ({ width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height }));
       expect(size.width).toBeGreaterThanOrEqual(33);

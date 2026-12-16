@@ -89,7 +89,7 @@ function PinForm({
             </button>
             <button
               type="button"
-              aria-label={'Remove ' + owner + ' pin'}
+              aria-label={owner === 'you' ? 'Remove your pin' : 'Remove your friend’s pin'}
               title="Remove pin"
               onClick={() => {
                 remove();
@@ -123,7 +123,7 @@ function PinForm({
             submit(pasted);
           }}
         />
-        <button type="submit" title="Place pin" aria-label={'Place ' + owner + ' pin'}>
+        <button type="submit" title="Place pin" aria-label={owner === 'you' ? 'Place your pin' : 'Place your friend’s pin'}>
           <ArrowDownToLine size={16} />
         </button>
       </div>
@@ -234,15 +234,8 @@ export function MapView() {
   return (
     <section className="map-page">
       <header className="map-title">
-        <div>
-          <span className="eyebrow">Map</span>
-          <h1>
-            Gateway<span className="heading-dot">.</span>
-          </h1>
-        </div>
-        <p>
-          Copy <strong>Asset Location</strong> in the game, then paste it below to place a pin.
-        </p>
+        <h1>Gateway map</h1>
+        <p>Paste your in-game <strong>Asset Location</strong> below to place a pin.</p>
       </header>
       <div className="map-frame">
         <div
@@ -250,7 +243,7 @@ export function MapView() {
           ref={viewport}
           tabIndex={0}
           role="region"
-          aria-label="Gateway terrain map. Drag to pan. Use arrow keys to pan and plus or minus to zoom."
+          aria-label="Gateway map. Drag or use the arrow keys to pan. Use plus or minus to zoom."
           onDoubleClick={(e) => {
             const box = e.currentTarget.getBoundingClientRect();
             zoomAt(2, { x: e.clientX - box.left, y: e.clientY - box.top });
@@ -364,8 +357,8 @@ export function MapView() {
             <Expand size={17} />
           </button>
           <button
-            aria-label="Fit placed pins"
-            title="Fit placed pins"
+            aria-label="Show all pins"
+            title="Show all pins"
             disabled={!pins.you && !pins.friend}
             onClick={() => fit(pins)}
           >
@@ -380,7 +373,7 @@ export function MapView() {
               setRetry((n) => n + 1);
             }}
           >
-            Map layer unavailable · Retry
+            Retry loading map
           </button>
         )}
         <div className="map-scale">
@@ -389,7 +382,7 @@ export function MapView() {
         </div>
         {ds !== null && (
           <span className="map-distance" title="Straight-line distance on the map" aria-live="polite">
-            Pin distance{' '}
+            Distance{' '}
             <strong>
               {ds >= 1000
                 ? format.format(Math.round(ds / 10) / 100) + ' km'

@@ -5,7 +5,7 @@ import type { SpeciesAttack } from '../lib/species-attacks';
 import { attackInputs, combatAbilities } from '../lib/species-capabilities';
 
 export function attackAmount(move: SpeciesAttack): string {
-  return `${num(move.damage, 4)} HP / ${move.unit}`;
+  return `${num(move.damage, 4)} HP per ${move.unit}`;
 }
 
 export function AttackBleed({move}: {move: SpeciesAttack}) {
@@ -14,7 +14,7 @@ export function AttackBleed({move}: {move: SpeciesAttack}) {
   return <div className="attack-bleed">
     {chance != null && <span>Base bleed chance <b>{num(chance * 100, 2)}%</b></span>}
     {chance !== 0 && multiplier != null && <span>Wound strength <b>{num(multiplier, 2)}×</b></span>}
-    {chance != null && chance > 0 && move.directional && <span>Final roll depends on attack direction.</span>}
+    {chance != null && chance > 0 && move.directional && <span>Attack direction affects bleed chance.</span>}
   </div>;
 }
 
@@ -29,7 +29,6 @@ export function SpeciesAttacks({specimen, growth, state, bite}: {specimen: Speci
   const attacks = speciesAttacks(specimen, growth, bite, state);
   const abilities = combatAbilities(specimen, growth, state);
   return <section className="panel species-attacks" aria-label={specimen.name + ' capabilities'}>
-    <div className="panel-heading"><h2>Capabilities</h2><span className="attack-context">{growth}% growth · {state}</span></div>
     {attacks.length || abilities.length ? <div className="species-attack-grid">
       {abilities.map(move => <article key={move.name} className="species-attack-card">
         <div className="species-attack-title"><h3>{move.name}</h3></div>
@@ -46,10 +45,11 @@ export function SpeciesAttacks({specimen, growth, state, bite}: {specimen: Speci
         <AttackBleed move={move}/>
         <MoveFacts facts={facts}/>
         <details><summary>Damage details</summary>
-          <p>{move.detail ? move.detail+' This guide uses a target with defense power 1.' : move.biteRatio == null ? 'This species has a fixed damage value.'
-            : `One ${move.unit} uses ${num(move.biteRatio, 4)} × the bite force at this growth and condition. Values here assume full health.`}</p>
+          <p>{move.detail ? move.detail+' Assumes a target defense power of 1.' : move.biteRatio == null ? 'Damage is fixed.'
+            : move.biteRatio===1 ? 'Damage equals bite force at full health.'
+            : `Each ${move.unit} deals ${num(move.biteRatio, 4)}× your bite force at full health.`}</p>
         </details>
       </article>;
-    })}</div> : <p>No recorded capabilities for this species.</p>}
+    })}</div> : <p>No known attacks or abilities for {specimen.name}.</p>}
   </section>;
 }

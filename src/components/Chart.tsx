@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { getPeakSample, getSample, getSeries, metricByKey } from '../data';
 import type { Species, State } from '../data';
+import { moves, speciesMoves } from '../data/attack-guide';
 import { FRACTURE_BITE_MULTIPLIER, isActiveMechanic, mechanicDamage } from '../lib/calculations';
 import { num } from '../lib/ui';
 
@@ -36,10 +37,14 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
  const otherSeries=showOther?readSeries(otherState):[];
  const valid=(value:number|null|undefined):value is number => value!=null&&Number.isFinite(value)&&(!log||value>0);
  const points=series.filter((point):point is CurvePoint&{value:number}=>valid(point.value));
- if(!points.length) return <div className="chart-empty">{log?'No positive':'No'} {metricByKey[metric]?.label.toLowerCase()??metric} curve in the game files{log?' for a logarithmic scale':''}.</div>;
+ if(!points.length) return <div className="chart-empty">{log?'No positive':'No'} {metricByKey[metric]?.label.toLowerCase()??metric} curve available{log?' on a log scale':''}.</div>;
  const W=760,H=compact?140:210,L=53,R=18,T=25,B=30;
  const minG=Math.min(...series.map(point=>point.growth)),maxG=Math.max(...series.map(point=>point.growth));
- const matchingMechanics=specimen.mechanics.filter(mechanic=>isActiveMechanic(mechanic)&&mechanic.chart===metric&&mechanic.value!=null&&Number.isFinite(mechanic.value)&&mechanic.minGrowth<=maxG);
+ const matchingMechanics=specimen.mechanics.filter(mechanic=>isActiveMechanic(mechanic)&&mechanic.chart===metric&&mechanic.value!=null&&Number.isFinite(mechanic.value)&&mechanic.minGrowth<=maxG).map(mechanic=>{
+  const key=mechanic.raw['Balance row'];
+  const attack=speciesMoves[specimen.id]?.[key]??moves[key];
+  return attack ? {...mechanic,name:attack.name,description:attack.summary} : mechanic;
+ });
  const ownSample=getSample(specimen,growth,state);
  const ownStat=adjusted(ownSample?.values[metric]??null);
  const mechanicCurves=showMechanics?matchingMechanics.filter(mechanic=>!hiddenMechanics.includes(mechanic.id)&&growth>=mechanic.minGrowth).map(mechanic=>({
@@ -93,14 +98,14 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
  const selectedGrowth=hover??ownSample?.growth??growth;
  const selectedValue=hover===null?ownStat:valueOnCurve(hover);
  const peak=showPeak&&specimen.kind==='playable'?getPeakSample(specimen):undefined;
- const peakExplanation='Prime growth with the highest combined normalized weight, bite force and sprint speed.';
+ const peakExplanation='Growth where the combined score for Prime weight, bite force and sprint speed is highest.';
  const axisLabel=(value:number)=>value!==0&&Math.abs(value)<.01?value.toExponential(1):num(value,Math.abs(value)<1?3:Math.abs(value)<10?1:0);
  return <div className="growth-chart">
-  <div className="chart-live"><span className="dot lime"/>{hover==null?`Selected growth · ${num(selectedGrowth,5)}%`:`${num(Math.round(hover*100)/100,2)}% growth`}<strong title={`${showFracture?'After head fracture':hover===null?'Game-file value':'Plotted value'}: ${num(selectedValue,12)} ${metricByKey[metric]?.unit??''}`}>{num(selectedValue,metric==='weight'&&hover===null?0:2)} <small>{metricByKey[metric]?.unit}</small></strong></div>
+  <div className="chart-live"><span className="dot lime"/>{num(hover===null?selectedGrowth:Math.round(hover*100)/100,hover===null?5:2)}% growth<strong title={`${num(selectedValue,12)} ${metricByKey[metric]?.unit??''}${showFracture?' after head fracture':''}`.trimEnd()}>{num(selectedValue,metric==='weight'&&hover===null?0:2)} <small>{metricByKey[metric]?.unit}</small></strong></div>
   <div className="chart-legend">
    <span className="chart-legend-item"><i style={{backgroundColor:'#b8ee75'}}/>{state}</span>
    {showOther&&otherSeries.some(point=>valid(point.value))&&<span className="chart-legend-item"><i style={{backgroundColor:'#79ded0'}}/>{otherState}</span>}
-   {peak&&<span className="chart-legend-item" title={peakExplanation}><i style={{backgroundColor:'#edc77b'}}/>Composite peak {num(peak.growth)}%</span>}
+   {peak&&<span className="chart-legend-item" title={peakExplanation}><i style={{backgroundColor:'#edc77b'}}/>Overall peak {num(peak.growth)}%</span>}
    {sanctuary.map(marker=>{
     const {label,color}=sanctuaryStyles[marker.kind];
     return <span className="chart-legend-item" key={marker.kind}><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path fill={color} d={marker.kind==='sting'?'M5 0 10 5 5 10 0 5Z':'M1 1H9V9H1Z'}/></svg>{label} {num(marker.growth,2)}% · {num(marker.weightKg)} kg</span>;
@@ -138,7 +143,7 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
    {(hover!=null||valid(selectedValue))&&<g className="chart-crosshair" pointerEvents="none"><line x1={x(selectedGrowth)} x2={x(selectedGrowth)} y1={T} y2={H-B} stroke="#a8b6ad" strokeDasharray="3 5" opacity=".65"/>{valid(selectedValue)&&<circle cx={x(selectedGrowth)} cy={y(selectedValue)} r="5" fill="#b8ee75" stroke="#17201b" strokeWidth="3"/>}</g>}
   </svg>
   {showMechanics&&matchingMechanics.length>0&&!compact&&<div className="chart-mechanic-toggles" aria-label="Visible mechanic curves">{matchingMechanics.map(mechanic=><button type="button" key={mechanic.id} className={`chart-mechanic-toggle ${hiddenMechanics.includes(mechanic.id)||growth<mechanic.minGrowth?'is-muted':''}`} aria-pressed={!hiddenMechanics.includes(mechanic.id)&&growth>=mechanic.minGrowth} disabled={growth<mechanic.minGrowth} title={mechanic.description} onClick={()=>setHiddenMechanics(previous=>previous.includes(mechanic.id)?previous.filter(value=>value!==mechanic.id):[...previous,mechanic.id])}><i style={{backgroundColor:mechanic.color}}/>{mechanic.name}{growth<mechanic.minGrowth?` · from ${num(mechanic.minGrowth)}%`:''}</button>)}</div>}
-  {log&&<div className="chart-scale-note">Logarithmic scale · zero and negative values are omitted.</div>}
+  {log&&series.some(point=>point.value!=null&&point.value<=0)&&<div className="chart-scale-note">Log scale only shows positive values.</div>}
  </div>;
 }
 
@@ -151,16 +156,18 @@ export function ScatterChart({items,state='Prime',growth=75,onSelect,atPeak=fals
   if(weight==null||speed==null||!Number.isFinite(weight)||!Number.isFinite(speed)||(log&&weight<=0))return [];
   return [{s,p:{growth:sample.growth,weight,speed}}];
  });
- if(!data.length)return <div className="chart-empty">No species in this filter have both weight and speed in the game files.</div>;
+ if(!data.length)return <div className="chart-empty">No matching species have both weight and speed data.</div>;
  const transform=(n:number)=>log?Math.log10(n):n;
  const low=log?Math.floor(Math.min(...data.map(({p})=>transform(p.weight)))):0;
  const high=Math.max(low+1,...data.map(({p})=>transform(p.weight)));
  const maxS=Math.max(1,...data.map(({p})=>p.speed))*1.1;
  const x=(weight:number)=>65+(transform(weight)-low)/(high-low)*855;
  const y=(speed:number)=>290-speed/maxS*270;
- return <div className="scatter"><div className="data-line"><span className="muted">{data.length} species plotted · Game files · {atPeak?'individual composite peak':`nearest to ${growth}%`} · {state}</span><span className="muted">{log?'Logarithmic weight':'Linear weight'}</span></div><svg viewBox="0 0 950 340" role="img" aria-label={`Species speed versus weight scatter plot, Game files, ${atPeak?'individual composite peak':`${growth}% growth`}`} onMouseLeave={()=>setHover(null)}>
+ return <div className="scatter">
+  {data.length<items.length&&<p className="muted">{data.length} of {items.length} species have both weight and speed data.</p>}
+  <svg viewBox="0 0 950 340" role="img" aria-label={`Speed versus weight scatter plot, ${state}, ${atPeak?'at each species’ peak':`${growth}% growth`}${log?', logarithmic weight scale':''}`} onMouseLeave={()=>setHover(null)}>
   {[0,.25,.5,.75,1].map(k=><g key={k}><line x1="65" x2="920" y1={20+k*270} y2={20+k*270} className="chart-gridline"/><text x="52" y={24+k*270} textAnchor="end">{num(maxS*(1-k),0)}</text><text x={65+k*855} y="310" textAnchor="middle">{num(log?10**(low+k*(high-low)):low+k*(high-low),log?2:0)}</text></g>)}
   {data.map(({s,p})=><g key={s.id} tabIndex={0} role="button" aria-label={`Open ${s.name}, ${num(p.growth,5)}% growth, ${num(p.weight)} kg, ${num(p.speed)} km/h`} onClick={()=>onSelect?.(s)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect?.(s);}}} onFocus={()=>setHover(s.id)} onBlur={()=>setHover(null)} onMouseEnter={()=>setHover(s.id)}><circle cx={x(p.weight)} cy={y(p.speed)} r={hover===s.id?9:6} fill={hover===s.id?'#b8ee75':'#7ed6c6'} opacity=".85"/><title>{`${s.name}: ${num(p.weight)} kg · ${num(p.speed)} km/h · ${num(p.growth,5)}% · ${state}`}</title>{hover===s.id&&<text x={Math.max(180,Math.min(910,x(p.weight)))} y={Math.max(15,y(p.speed)-15)} textAnchor="end" fill="#f4f8f1">{s.name} · {num(p.growth,5)}%</text>}</g>)}
-  <text x="480" y="338" textAnchor="middle">Weight (kg){log?' · log scale':''}</text><text transform="translate(14 170) rotate(-90)" textAnchor="middle">Speed (km/h)</text>
+  <text x="480" y="338" textAnchor="middle">Weight (kg{log?', log scale':''})</text><text transform="translate(14 170) rotate(-90)" textAnchor="middle">Speed (km/h)</text>
  </svg></div>;
 }

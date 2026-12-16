@@ -37,7 +37,7 @@ try {
     await plot.dispatchEvent('click', { clientX: clickX, clientY: y });
     await expect(page.getByLabel('Oviraptor growth', {exact: true})).toHaveValue('32');
     await page.mouse.move(top.x - 5, y);
-    await expect(chart.locator('.chart-live')).toContainText('Selected growth · 32%');
+    await expect(chart.locator('.chart-live')).toContainText('32% growth');
   }
   for (const name of ['Movement', 'Survival', 'Overview']) {
     await page.getByRole('tab', { name, exact: true }).click();
@@ -101,7 +101,7 @@ try {
   await page.getByLabel('Your hunger').press('ArrowRight');
   await expect(page.getByText('+14.85% attack damage', {exact: true})).toBeVisible();
   await page.getByLabel('Target Congenital Hypoalgesia').selectOption('2');
-  await expect(page.locator('.arena-weight-reduction')).toHaveText('Congenital reduces incoming damage by 0% at these weights.');
+  await expect(page.locator('.arena-weight-reduction')).toHaveText('Congenital reduces damage by 0% at these weights.');
   await page.getByRole('button', { name: 'Mutations', exact: true }).click();
   const mutationSearch = page.getByRole('textbox', { name: /search mutations/i });
   await mutationSearch.fill('Hemomania');

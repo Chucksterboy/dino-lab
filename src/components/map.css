@@ -14,9 +14,6 @@
   gap: 16px;
   margin-bottom: 15px;
 }
-.map-title .eyebrow {
-  color: #a8c199;
-}
 .map-title h1 {
   font:
     600 clamp(28px, 3.1vw, 46px) / 1.08 'Manrope Variable',
@@ -34,7 +31,7 @@
   font-weight: 600;
 }
 .map-frame {
-  height: clamp(350px, calc(100dvh - 252px), 1100px);
+  height: clamp(350px, calc(100dvh - 232px), 1100px);
   position: relative;
   isolation: isolate;
   border: 1px solid #507368;

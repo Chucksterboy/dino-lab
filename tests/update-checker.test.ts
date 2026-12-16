@@ -49,11 +49,12 @@ test('only a confirmed current report displays an up-to-date result', () => {
   assert.equal(updateStatusCopy(null).heading, 'Updates');
 });
 
-test('available release is named and an in-progress check takes precedence over stale results', () => {
+test('available updates explain how to install and an in-progress check takes precedence over stale results', () => {
   const available = report('available', { latestVersion: '0.2.0', releaseUrl });
   const copy = updateStatusCopy(available);
   assert.equal(copy.heading, 'New version available');
-  assert.ok(copy.description.includes('0.2.0'));
+  assert.match(copy.description,/release page/);
+  assert.match(updateStatusCopy({...available,installerAvailable:true}).description,/close.*installer/);
   assert.equal(updateStatusCopy(report('current'), true).heading, 'Checking for updates');
   assert.equal(updateStatusCopy(available, true).heading, 'Checking for updates');
 });

@@ -1,13 +1,11 @@
 .combat-arena{max-width:1500px;padding-bottom:38px}
 .arena-header{margin-top:8px;margin-bottom:25px}
 .arena-header h1{font-size:clamp(31px,3.2vw,43px);letter-spacing:-1.5px}
-.arena-header p{color:#a9bbad}
-.arena-header-mark{display:grid;place-items:center;width:62px;height:62px;border:1px solid #83d2ab40;border-radius:18px;background:linear-gradient(135deg,#223c2bd9,#142b22e6);color:#9ee7c8;box-shadow:inset 0 0 22px #72e6b00b}
 .arena-combatants{display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);align-items:stretch;margin-bottom:27px}
 .arena-combatant{--arena-accent:#86e6c3;min-width:0;overflow:hidden;border:1px solid #639c844d;border-radius:15px;background:linear-gradient(155deg,#1e3028f5,#13231df5);box-shadow:0 10px 28px #00000020}
 .arena-combatant--target{--arena-accent:#ffa88f;border-color:#b47e604d;background:linear-gradient(205deg,#302b24f5,#1e241bf5)}
 .arena-portrait-heading{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 21px 0}
-.arena-corner-label{font-size:11px;letter-spacing:1.6px;font-weight:600;color:var(--arena-accent)}
+.arena-corner-label{font-size:16px;letter-spacing:-.2px;font-weight:650;color:var(--arena-accent)}
 .arena-diet{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .arena-portrait{position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(165px,16vw,230px);padding:7px 25px 0;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--arena-accent) 9%,transparent),transparent 68%)}
 /* Explicit bounds keep intrinsic image dimensions out of the grid track.
@@ -20,13 +18,11 @@
 .arena-portrait-floor{position:absolute;left:25%;right:25%;bottom:10px;height:7px;border-radius:50%;box-shadow:0 0 22px 8px #0004;z-index:1}
 .arena-portrait .wildlife-art{position:relative;z-index:2;color:#abc3b0;font-size:16px}
 .arena-combatant-controls{padding:3px 21px 18px}
-.arena-species-select{display:block;color:#a4bbaa;font-size:12px;letter-spacing:.2px}
 .arena-species-select select{display:block;width:100%;margin-top:7px;font-family:'Manrope Variable',sans-serif;font-size:18px;font-weight:600;color:#e5f0e3;padding:10px 13px;background:#111c17;border-color:color-mix(in srgb,var(--arena-accent) 30%,#304133)}
 .arena-species-select select:focus-visible{outline-color:var(--arena-accent)}
 .arena-growth{margin-top:18px;padding-bottom:15px;border-bottom:1px solid #a8c89924}
 .arena-growth-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}
-.arena-growth-heading>label:first-child{font-size:14px;font-weight:500;color:#d7e7d5}
-.arena-growth-heading>label:first-child>span{display:block;font-size:12px;font-weight:400;color:#9eb498;margin-top:3px}
+.arena-growth-heading>:first-child{font-size:14px;font-weight:500;color:#d7e7d5}
 .arena-condition{display:flex;align-items:center;gap:8px;font-size:12px;color:#a6bba7}
 .arena-condition select{font-size:13px;padding:6px 9px;min-width:92px;background:#142019}
 .arena-growth-inputs{display:flex;align-items:center;gap:16px}
@@ -48,13 +44,9 @@
 .arena-fracture input{width:15px;height:15px;accent-color:var(--arena-accent)}
 .arena-health .health-damage-summary{margin-bottom:0;background:#0d19145c;border-color:#8abb7730;padding:10px 12px}
 .arena-health .health-damage-summary strong{font-size:18px}
-.arena-versus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;padding:30px 0;color:#d0e5c2}
-.arena-versus>span{width:1px;flex:1;max-height:100px;background:linear-gradient(transparent,#9eb78550,transparent)}
-.arena-versus>div{display:flex;flex-direction:column;align-items:center;gap:7px;width:48px;padding:14px 0;background:#14231bcc;border:1px solid #c4dfaa30;border-radius:28px;box-shadow:0 0 25px #b8ee7509}
-.arena-versus strong{font-size:13px;letter-spacing:2px;font-weight:600;padding-left:2px}
-.arena-analysis-heading{margin:0 0 16px}
-.arena-analysis-heading h2{font-size:22px}
-.arena-attack-selectors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.arena-versus{display:grid;place-items:center;color:#d0e5c2}
+.arena-mutation-note{margin-top:5px;font-size:13px;color:var(--muted)}
+.arena-attack-selectors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}
 .arena-attack-selectors>div{min-width:0}
 .arena-attack-selectors label{display:block;margin-bottom:8px;font-size:13px;color:#afc7a4}
 .arena-attack-selectors select{width:100%;font-size:14px}
@@ -69,9 +61,8 @@
  .arena-combatants{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
  .arena-combatant-controls{padding:3px 16px 16px}
  .arena-portrait-heading{padding:16px 16px 0;gap:6px}
- .arena-corner-label{font-size:10px;letter-spacing:1px}
+ .arena-corner-label{font-size:15px}
  .arena-diet{font-size:12px}
- .arena-versus>div{width:40px}
  .arena-condition>span{display:none}
  .arena-species-select select{font-size:16px}
  .arena-portrait{padding-left:12px;padding-right:12px}
@@ -83,7 +74,6 @@
  .arena-portrait{height:190px}
  .arena-combatant-controls{padding-left:18px;padding-right:18px}
  .arena-portrait-heading{padding-left:18px;padding-right:18px}
- .arena-corner-label{font-size:11px}
  .arena-diet{font-size:13px}
  .arena-condition>span{display:inline}
  .arena-attack-selectors,.combat-arena .mutation-model-grid{grid-template-columns:minmax(0,1fr)}

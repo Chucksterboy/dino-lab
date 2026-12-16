@@ -4,7 +4,7 @@ import zones from '../data/gateway-zones.json';
 import type { MapCamera, PinSet } from '../lib/gateway-map';
 import type { SpawnArea } from '../lib/gateway-spawns';
 
-const titles = { migration: 'Migration Zones', patrol: 'Patrol Zones', sanctuary: 'Sanctuaries' };
+const titles = { migration: 'Migration zones', patrol: 'Patrol zones', sanctuary: 'Sanctuaries' };
 type Layer = keyof typeof titles;
 export type MapLayers = Record<Layer, boolean>;
 const kinds = Object.keys(titles) as Layer[];

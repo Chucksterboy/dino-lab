@@ -32,11 +32,23 @@ test('species profiles omit the removed growth captions, footer strips, survival
   const html=renderToStaticMarkup(createElement(SpeciesPage,{specimen,onBack:()=>{},onSelect:()=>{},favorite:false,onFavorite:()=>{},onCompare:()=>{}}));
   for(const removed of ['growth-source-note','Source 1 growth','Source 2 keyframes','Survival uses Source 1','Toggle logarithmic scale'])assert.ok(!html.includes(removed),`${id}: ${removed}`);
   assert.ok(!/patch (?:unspecified|unlabeled|0\.)/i.test(html));
+  assert.equal((html.match(/<h1\b/g)??[]).length,1);
+  assert.ok(html.includes('<h1>'+specimen.name+'</h1>'));
+  assert.doesNotMatch(html,/Specimen \d+|Species research profile/i);
   assert.ok(html.includes('Growth stage'));
   assert.ok(!html.includes('Data source'));
   assert.match(html,/<button\b[^>]*role="tab"[^>]*>Capabilities<\/button>/);
   assert.doesNotMatch(html,/Your starting health percentage|Their attack · damage before mutations/);
-  assert.ok(html.includes('8 wildlife entries'));
+  assert.ok(html.includes('Wildlife encounters'));
+ }
+});
+
+test('comparison and data pages have one title and no extra numbered or branded headings',()=>{
+ for(const [view,title] of [[CompareView,'Compare species'],[TableView,'Data table']] as const){
+  const html=renderToStaticMarkup(createElement(view,{onSelect:()=>{},notify:()=>{}}));
+  assert.deepEqual([...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/g)].map(match=>match[1]),[title]);
+  assert.doesNotMatch(html,/Dino Lab\s*\/|>\s*Specimen \d+\s*</i);
+  assert.doesNotMatch(html,/<strong>75%<\/strong>/,'the editable growth field shows the percentage once');
  }
 });
 
@@ -56,7 +68,7 @@ test('comparison drops saved baby slots, preserves adults, and omits all removed
   assert.ok(!/Patch (?:unlabeled|unspecified|0\.)/.test(html));
   const headers=html.match(/<thead>.*?<\/thead>/)?.[0]??'';
   assert.ok(!/Source [12]/.test(headers),'redundant source line is absent from comparison headings');
-  assert.ok(html.includes('Your specimens <span class="muted">2/6</span>'),'valid saved slots survive removal');
+  assert.ok(html.includes('class="comparison-count muted" aria-live="polite">2 of 6</span>'),'valid saved slots survive removal');
  }finally{if(previous===undefined)delete runtime.localStorage;else runtime.localStorage=previous;}
 });
 

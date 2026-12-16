@@ -11,7 +11,7 @@ test('every playable species opens in Combat Arena and Survival against the nati
     for (const growth of [0, 75, 100]) {
       const props = { specimen, growth, state: 'Prime' as const };
       const survival = renderToStaticMarkup(createElement(Survival, props));
-      assert.match(survival, /Survival systems/);
+      assert.match(survival, /Recovery/);
       assert.match(survival, /Hunger level/);
       assert.match(survival, /Thirst level/);
       const combat = renderToStaticMarkup(createElement(CombatArena, props));

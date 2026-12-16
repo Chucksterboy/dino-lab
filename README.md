@@ -4,16 +4,16 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.40](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.40)** for Windows.
+Download **[Dino Lab 0.1.41](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.41)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.40/Dino-Lab-0.1.40-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.40/Dino-Lab-0.1.40-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.41/Dino-Lab-0.1.41-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.41/Dino-Lab-0.1.41-Windows-Portable.exe)**
 
 ## Features
 
 - Browse 23 playable species and eight wildlife entries. Follow weight, HP, bite force and movement from 0–100% growth for each playable species in Prime or Frail condition.
 - Choose both combatants, attacks, growth and starting health in **Combat Arena**. Damage and body-hit estimates use the installed build’s attack values, growth curves and supported mutation effects.
-- Compare up to six specimens, including several growth stages of the same species. Complete Picture displays sortable stats and lets you set growth and condition per row or in bulk.
+- Use **Compare species** to see up to six dinosaurs side by side, including the same species at different growth stages. In **Data table**, sort stats and set growth and condition for one row or several at once.
 - Search all 41 mutations by name, effect or species. See unlock conditions, tier values and worked examples for weight-based defense and hunger-based damage. Survival profiles show reserve and recovery times where the game provides the necessary rates.
 - See a unique idle animation for each playable species in the library, profiles and Combat Arena. Reduced Motion keeps portraits still. Save favorites and comparison setups locally.
 - Explore Gateway offline in **Map**. The whole-island view shows the surveyed forests, rocks, buildings and waterways as soon as the map opens. Paste Asset Location coordinates for yourself and a friend to place two saved pins, measure their distance and zoom in to inspect the scenery.

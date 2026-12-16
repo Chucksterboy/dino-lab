@@ -35,9 +35,15 @@ async function openContext({ responses, viewport = { width: 1440, height: 960 },
     const mock = { calls: [], pending: [], checks: 0 };
     mock.resolveNext = () => { const next = mock.pending.shift(); if (!next) throw new Error('No pending update request'); next.resolve(next.result); };
     globalThis.__updateMock = mock;
+    globalThis.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
     globalThis.__TAURI_INTERNALS__ = {
+      transformCallback: () => 1,
       metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main' } },
       invoke: (command, arguments_ = {}) => {
+        // The animated shell checks visibility and subscribes to window events independently.
+        if (command === 'plugin:window|is_minimized') return Promise.resolve(false);
+        if (command === 'plugin:window|is_visible' || command === 'get_close_to_tray') return Promise.resolve(true);
+        if (command === 'plugin:event|listen' || command === 'plugin:event|unlisten') return Promise.resolve(1);
         mock.calls.push({ command, arguments_ });
         if (command === 'check_for_updates') {
           const entry = responses[Math.min(mock.checks++, responses.length - 1)];
@@ -63,13 +69,13 @@ async function resolvePending(page) { await page.evaluate(() => globalThis.__upd
 
 async function openDialog(page) {
   await page.getByRole('button', { name: 'Updates', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'App updates', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Updates', exact: true });
   await expect(dialog).toBeVisible();
   return dialog;
 }
 
 const headings = {
-  available: 'New version available', current: 'You’re up to date', unpublished: 'No release published yet',
+  available: 'New version available', current: 'You’re up to date', unpublished: 'No releases yet',
   unavailable: 'Unable to check for updates', offline: 'You’re offline', rate_limited: 'Please try again later',
 };
 
@@ -79,7 +85,7 @@ try {
     const { page, context } = await openContext({ responses: [{ result: value }] });
     await check(`${status}: one automatic check despite development StrictMode`, async () => {
       expect(await callCount(page)).toBe(1);
-      await expect(page.getByRole('dialog', { name: 'App updates', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('dialog', { name: 'Updates', exact: true })).toHaveCount(0);
       expect((await nativeCalls(page)).map(call => call.command)).toEqual(['check_for_updates']);
     });
     await check(`${status}: correct rail indicator and quiet failure behavior`, async () => {
@@ -93,7 +99,7 @@ try {
     const dialog = await openDialog(page);
     await check(`${status}: truthful status and version fields`, async () => {
       await expect(dialog.locator('.update-status-reading h3')).toHaveText(headings[status]);
-      await expect(dialog.locator('.update-versions strong')).toHaveText([currentVersion, value.latestVersion ?? '—']);
+      await expect(dialog.locator('.update-versions strong')).toHaveText(value.latestVersion && value.latestVersion !== currentVersion ? [currentVersion, value.latestVersion] : [currentVersion]);
       await expect(dialog.getByRole('button', { name: 'View release', exact: true })).toHaveCount(status === 'available' ? 1 : 0);
       if (status !== 'current') await expect(dialog).not.toContainText('You’re up to date');
       if (status === 'available') await expect(dialog).toContainText('9.0.0');
@@ -123,13 +129,13 @@ try {
       await expect(search).toBeFocused();
       await expect(search).toHaveValue('Allo');
       expect(await page.locator('.main-content').evaluate(element => element.scrollTop)).toBe(beforeScroll);
-      await expect(page.getByRole('dialog', { name: 'App updates', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('dialog', { name: 'Updates', exact: true })).toHaveCount(0);
     });
     await check(`${size}: keyboard opens details, Tab is contained and dialog fits viewport`, async () => {
       const trigger = page.getByRole('button', { name: 'Updates', exact: true });
       await trigger.focus();
       await trigger.press('Enter');
-      const dialog = page.getByRole('dialog', { name: 'App updates', exact: true });
+      const dialog = page.getByRole('dialog', { name: 'Updates', exact: true });
       await expect(dialog).toBeVisible();
       const close = page.getByRole('button', { name: 'Close updates', exact: true });
       const last = dialog.getByRole('button').last();
@@ -146,10 +152,10 @@ try {
     });
     await check(`${size}: closing details does not clear the research search`, async () => {
       await page.getByRole('button', { name: 'Close updates', exact: true }).press('Control+k');
-      await expect(page.getByRole('dialog', { name: 'App updates', exact: true })).toBeVisible();
+      await expect(page.getByRole('dialog', { name: 'Updates', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Close updates', exact: true })).toBeFocused();
       await page.keyboard.press('Escape');
-      await expect(page.getByRole('dialog', { name: 'App updates', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('dialog', { name: 'Updates', exact: true })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Search species', exact: true })).toHaveValue('Allo');
       await expect(page.getByRole('button', { name: 'Updates', exact: true })).toBeFocused();
     });
@@ -170,6 +176,7 @@ try {
       await recheck.click();
       await expect(page.getByRole('button', { name: 'Checking…', exact: true })).toHaveAttribute('aria-disabled', 'true');
       await expect(dialog.locator('.update-status-reading h3')).toHaveText('Checking for updates');
+      await expect(dialog.getByRole('button', { name: 'Checking…' })).toBeFocused();
       expect(await callCount(page)).toBe(2);
       await page.keyboard.press('Enter');
       expect(await callCount(page)).toBe(2);

@@ -12,15 +12,16 @@
 .rail-button{width:50px;height:50px}
 .rail-button.active .nav-indicator{left:-20px}
 .full-page{min-height:calc(100dvh - 44px)}
+.desktop-shell .page-header{margin:0 0 22px;align-items:center}
+.desktop-shell .page-header h1,.desktop-shell .map-title h1{font-size:clamp(32px,3vw,40px);line-height:1.2;letter-spacing:-1.4px;margin:0}
+.preferences .preference-row>.btn{white-space:nowrap}
 .modal-backdrop{inset:44px 0 0}
 .species-sidebar{width:240px}
 .sidebar-species{min-height:38px;font-size:14px;gap:10px}
-.sidebar-heading{font-size:11px}
 .sidebar-search input{font-size:12px}
-.sidebar-footer{font-size:11px}
 .card-art{height:104px}
 .card-bottom h2{font-size:16px}
-.card-topline{font-size:11px}
+.card-topline{font-size:11px;text-transform:none;letter-spacing:0}
 .card-favorite{bottom:15px}
 .specimen-hero{height:290px}
 .hero-copy h1{font-size:clamp(34px,3.6vw,61px)}
@@ -32,7 +33,7 @@
 .btn-icon{width:35px;height:35px}
 .segmented button{font-size:12px;padding:6px 10px}
 .growth-actions{flex-wrap:wrap;justify-content:flex-end}
-.growth-heading{align-items:flex-start}
+.growth-heading{align-items:center}
 .growth-title{flex-shrink:0;padding-top:3px}
 .growth-title h3{font-size:15px}
 .growth-title>div>span{font-size:12px}
@@ -69,13 +70,27 @@
 .library-footer{font-size:11px}
 .analysis-view>.page-header{flex-wrap:wrap;align-items:flex-start}
 .analysis-view .page-header>.header-actions .btn{font-size:12px}
-.comparison-builder .section-heading p{max-width:760px}
+.comparison-builder .add-specimen-row{margin:0;padding:0;border:0;flex-wrap:wrap}
+.comparison-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(288px,100%),1fr));gap:14px}
+@media(max-width:1200px){.species-data-table th,.species-data-table td{padding-inline:6px}}
+.add-specimen-row+.comparison-slots:not(:empty){margin-top:18px}
+.add-specimen-row .comparison-count{margin-left:auto}
+.comparison-count,.table-count{font-size:13px;font-variant-numeric:tabular-nums}
+.slot-picker{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.slot-picker .specimen-select{min-width:0;flex:1;margin:0}
+.slot-picker .btn-icon{flex-shrink:0}
+.comparison-results{margin-top:18px}
+.comparison-results>.panel>.section-heading{margin-bottom:14px}
 .comparison-slot .selection-controls{grid-template-columns:1fr}
 .comparison-slot select{font-size:12px}
+.slot-picker select.specimen-select{font-size:15px}
 .comparison-table small{font-size:11px}
 .table-filter-row{flex-wrap:wrap}
 .table-source-controls select{font-size:11px;max-width:125px}
 .table-growth-control{min-width:130px}
+.table-growth-control .growth-number{align-self:center;padding:4px 8px;font-size:13px}
+.table-growth-control .growth-number input,.selection-controls .growth-number input{width:44px;font-size:14px}
+.selection-controls>.growth-control>input{margin:4px 0 6px}
 .source-grid td,.source-grid th,.source-grid code,.formula-table td{font-size:12px}
 .source-grid td{max-width:240px}
 .formula-bar code{font-size:12px}
@@ -83,6 +98,7 @@
 .chart-options>span{margin-left:auto}
 .growth-chart svg text,.scatter svg text{font-size:11px}
 .chart-legend,.chart-legend-item{font-size:11px}
+.chart-legend-item>i,.chart-mechanic-toggle>i{display:inline-block;width:7px;height:7px;flex-shrink:0;border-radius:50%}
 .chart-mechanic-toggle,.comparison-chart-grid .chart-mechanic-toggle{font-size:11px;padding:4px 7px}
 .chart-scale-note{font-size:11px}
 .range-label{font-size:13px}
@@ -110,8 +126,6 @@
  .hero-art{width:56%}
  .hero-tags{gap:6px}
  .hero-tags .tag{font-size:11px}
- .growth-heading{flex-direction:column;gap:15px}
- .growth-actions{width:100%;justify-content:flex-start}
  .growth-title>div>span{font-size:12px}
  .segmented button{font-size:12px;padding:6px 9px}
  .workspace-tabs{gap:20px}

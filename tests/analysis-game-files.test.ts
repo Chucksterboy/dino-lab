@@ -42,7 +42,7 @@ const maximumSprintCells=(html:string)=>comparisonCells(html,'Sprint time (100 s
 const comparisonReadings=(html:string,label:string)=>comparisonCells(html,label).cells.map(cell=>cell.match(/<strong>([^<]+)<\/strong>/)?.[1]);
 const sprintReadings=(html:string)=>comparisonReadings(html,'Sprint time (100 stamina)');
 
-test('Complete Picture restores old saved rows against the full native growth curves',()=>{
+test('Data table restores old saved rows against the full native growth curves',()=>{
   const saved=oldSheetRows();saved.hypsilophodon.growth=0;
   withSaved({'dino-lab-table-v1':saved},()=>{
     const html=renderDriven(TableView);
@@ -51,18 +51,18 @@ test('Complete Picture restores old saved rows against the full native growth cu
     assert.equal((html.match(/table condition"/g)??[]).length,23,'every playable row keeps a condition control');
     for(const id of ['allosaurus','carnotaurus','oviraptor','triceratops']){
       const specimen=getSpecies(id)!;const row=rows.find(row=>row.includes(specimen.name))!;const sample=getSample(specimen,87.5,'Frail')!;
-      assert.ok(row.includes(`<strong>${sample.growth}%</strong>`),'legacy growth maps to the nearest native percent');
+      assert.ok(row.match(/table growth percentage"[^>]*value="([\d.]+)"/)?.[1]===String(sample.growth),'legacy growth maps to the nearest native percent');
       assert.ok(row.includes(`<strong>${formatMetric(sample.values.weight,'weight')}</strong>`),`${id} shows the native weight`);
       assert.ok(row.includes('<option selected="">Frail</option>'),'condition survives migration');
     }
     const native=rows.find(row=>row.includes('Hypsilophodon'))!;
     assert.equal(getSpecies('hypsilophodon')!.samples.length,202);
-    assert.ok(native.includes('Game files') && native.includes('0.002'), 'hatchling bite uses the current native curve');
-    assert.ok(native.includes('<strong>0%</strong>'), 'native hatchling growth is selectable');
+    assert.ok(native.includes('0.002') && !native.includes('Game files'), 'hatchling bite uses the current native curve');
+    assert.ok(/table growth percentage"[^>]*value="0"/.test(native), 'native hatchling growth is selectable');
   });
 });
 
-test('Complete Picture bulk controls, scatter and reset use native species records',()=>{
+test('Data table bulk controls, scatter and reset use native species records',()=>{
   withSaved({'dino-lab-table-v1':oldSheetRows()},()=>{
     const html=renderDriven(TableView,[
       tree=>button(tree,'Set visible rows').props.onClick(),
@@ -79,7 +79,7 @@ test('Complete Picture bulk controls, scatter and reset use native species recor
     const reset=renderDriven(TableView,[tree=>button(tree,'Reset rows').props.onClick()]);
     assert.doesNotMatch(reset,/Source 2|table source/);
     const resetAllo=rowsOf(reset).find(row=>row.includes('Allosaurus'))!;
-    assert.ok(resetAllo.includes('<strong>75%</strong>'));
+    assert.match(resetAllo,/table growth percentage"[^>]*value="75"/);
     assert.ok(resetAllo.includes(`<strong>${formatMetric(getSample('allosaurus',75,'Prime')!.values.weight,'weight')}</strong>`));
   });
 });
@@ -101,7 +101,7 @@ test('comparison migrates legacy Source 2 slots, drops keyframe indices and pres
     assert.ok(html.includes('aria-label="Hypsilophodon growth" min="0"'));
     assert.ok(html.includes(`<strong>${formatMetric(getSample('allosaurus',12,'Frail')!.values.weight,'weight')}</strong>`));
     const header=html.match(/<thead>[\s\S]*?<\/thead>/)?.[0]??'';assert.ok(header.includes('Hypsilophodon'));
-    assert.ok(html.includes('Your specimens <span class="muted">2/6</span>'),'legacy valid slots survive instead of resetting');
+    assert.ok(html.includes('class="comparison-count muted" aria-live="polite">2 of 6</span>'),'legacy valid slots survive instead of resetting');
   });
 });
 
@@ -110,7 +110,7 @@ test('comparison additions, growth edits and reset use only the native selection
     let selections:any[]=[];
     const html=renderDriven(CompareView,[
       tree=>labelled(tree,'Species to add').props.onChange({target:{value:'hypsilophodon'}}),
-      tree=>button(tree,'Add specimen').props.onClick(),
+      tree=>button(tree,'Add species').props.onClick(),
       tree=>{const controls=findAll(tree,node=>typeof node.type==='function'&&node.type.name==='SelectionControls');controls.at(-1)!.props.onChange({state:'Frail',growth:4});},
     ],tree=>{selections=compareSelections(tree);});
     assert.equal(selections.length,4);assert.ok(selections.every(row=>!('source' in row)&&!('column' in row)&&!('fractured' in row)));
@@ -128,8 +128,8 @@ test('comparison shows native adult sprint time per 100 stamina and uses unround
     assert.deepEqual(sprintReadings(html),['1m 45s','2m 34s','2m 23s']);
     const {row,cells}=maximumSprintCells(html);
     assert.ok(html.indexOf('<span>Sprint speed</span>')<html.indexOf(row),'duration follows the core sprint-speed statistic');
-    assert.ok(cells[1].includes('46.2% vs reference'),'native 100-unit times are compared before rounding');
-    assert.ok(cells[2].includes('35.7% vs reference'));
+    assert.ok(cells[1].includes('class="comparison-delta">+46.2%<'),'native 100-unit times are compared before rounding');
+    assert.ok(cells[2].includes('class="comparison-delta">+35.7%<'));
     const expanded=renderDriven(CompareView,[tree=>{
       labelled(tree,'Include survival & recovery').props.onChange({target:{checked:true}});
     }]);
@@ -149,7 +149,7 @@ test('comparison restores boolean fractures per slot and scales the native bite 
       tree=>labelled(tree,'Comparison chart metric').props.onChange({target:{value:'bite'}}),
     ],tree=>{savedSelections=compareSelections(tree);});
     assert.deepEqual(comparisonReadings(html,'Bite force'),['60','120','1']);
-    assert.match(html,/After head fracture: 60/);
+    assert.match(html,/Bite force after a head fracture \(60/);
     const reversed=renderDriven(CompareView,[tree=>labelled(tree,'Fractured in comparison slot 1').props.onChange({target:{checked:false}})]);
     assert.deepEqual(comparisonReadings(reversed,'Bite force'),['120','120','1']);
     for(const selection of savedSelections) assert.deepEqual(Object.keys(selection).sort(),['growth','speciesId','state']);
@@ -208,7 +208,7 @@ test('hatchling and wildlife records display unavailable when sprint endurance i
   ]}},()=>{
     const html=renderDriven(CompareView);
     assert.deepEqual(sprintReadings(html),['—','—','—','—']);
-    assert.doesNotMatch(maximumSprintCells(html).row,/vs reference/,'an unknown reference cannot produce a percentage');
+    assert.doesNotMatch(maximumSprintCells(html).row,/comparison-delta/,'an unknown reference cannot produce a percentage');
     assert.doesNotMatch(html,/Source 2/);
     assert.ok(html.includes('100% · Frail'),'wildlife uses its fixed native record');
   });

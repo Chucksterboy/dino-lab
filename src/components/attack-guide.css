@@ -1,5 +1,3 @@
-.species-attacks .panel-heading { flex-wrap: wrap; gap: 8px; }
-.attack-context { color: var(--muted); font-size: 13px; }
 .species-attack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr)); gap: 12px; }
 .species-attack-card { min-width: 0; padding: 16px; background: #17201b; border: 1px solid var(--line, #354538); border-radius: 9px; }
 .species-attack-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }

@@ -13,12 +13,12 @@ export function StartupScreen({closing=false,error=false}:{closing?:boolean;erro
  const [suspended,setSuspended]=useState(()=>typeof document!=='undefined'&&document.hidden);
  useEffect(()=>watchWindowMotion(setSuspended),[]);
 
- return <div className={`startup startup-emerald ${closing?'startup-closing':''} ${reducedMotion?'reduce-motion':''} ${suspended?'motion-suspended':''}`} role="status" aria-label="Dino Lab is preparing the species database">
+ return <div className={`startup startup-emerald ${closing?'startup-closing':''} ${reducedMotion?'reduce-motion':''} ${suspended?'motion-suspended':''}`} role="status">
   <EmeraldBackground reducedMotion={reducedMotion||suspended}/>
   <div className="startup-foreground">
    <div className="startup-orbit"><span/><span/><div className="startup-symbol"><FlaskConical size={46} strokeWidth={1.3}/></div></div>
-   <h1>DINO<span>LAB</span></h1><p>THE ISLE · SPECIES RESEARCH</p>
-   <div className="startup-loading"><span/>{error?'The database could not open. Please restart Dino Lab.':'Preparing your field database'}</div>
+   <h1 aria-label="Dino Lab">DINO<span>LAB</span></h1>
+   <div className="startup-loading">{!error&&<span/>}{error?'Couldn’t load species data. Restart Dino Lab to try again.':'Loading…'}</div>
   </div>
  </div>;
 }

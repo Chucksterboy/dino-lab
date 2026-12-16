@@ -15,18 +15,18 @@ export function SpawnControls({ selected, areas, choose, focus }: Props) {
     <details className="gateway-spawns">
       <summary>
         <Egg size={16}/>
-        <span>Spawn locations{species && <small>{species.name} · {areas.length}</small>}</span>
+        <span>Spawn locations{species && <small>{species.name}</small>}</span>
         <ChevronDown size={15}/>
       </summary>
       <div className="gateway-spawn-options">
         <select value={selected} aria-label="Spawn species" onChange={event=>choose(event.target.value)}>
-          <option value="">Choose dinosaur</option>
+          <option value="">Choose a dinosaur</option>
           {playableSpecies.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         {species && <>
           <div className="spawn-actions">
-            <button onClick={()=>focus(areas)} title="Fit all spawn areas"><Crosshair size={13}/>
-              {areas.length} possible {areas.length===1?'area':'areas'}
+            <button onClick={()=>focus(areas)} title="Show all possible spawn areas"><Crosshair size={13}/>
+              {areas.length===1?'Show area':`Show all ${areas.length} areas`}
             </button>
             <button aria-label="Clear spawn locations" onClick={()=>choose('')}><X size={15}/></button>
           </div>
