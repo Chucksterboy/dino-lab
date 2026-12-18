@@ -4,10 +4,10 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.41](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.41)** for Windows.
+Download **[Dino Lab 0.1.42](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.42)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.41/Dino-Lab-0.1.41-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.41/Dino-Lab-0.1.41-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.42/Dino-Lab-0.1.42-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.42/Dino-Lab-0.1.42-Windows-Portable.exe)**
 
 ## Features
 
@@ -21,6 +21,16 @@ Download **[Dino Lab 0.1.41](https://github.com/Chucksterboy/dino-lab/releases/t
 - Open **Spawn locations** below the zone switches and choose a dinosaur. Click a numbered area to zoom in or collapse the panel to keep the outlines visible.
 
 **Ctrl K** opens species search. By default, closing the window minimizes Dino Lab to the tray. Click the tray icon to restore the app or choose **Exit Dino Lab** to quit.
+
+## Night mode (Windows preview)
+
+**Apply manual preset** uses the gamma, brightness, contrast and warmth shown on the sliders. To get a starting point, select **Auto** and choose the darkest square you can distinguish from black. Applying the preset fixes those values and uses no screen capture.
+
+**Start adaptive mode** adjusts the display as the lighting changes. While active, Dino Lab samples The Isle’s window about once a second with Windows Graphics Capture. It filters brief flashes, gradually adjusts gamma, brightness and contrast, and returns to the original colours in daylight. Frames stay in memory and are never saved or transmitted. Live readings leave your preset intact.
+
+Each button turns on its own shortcut for this session. You can also tick a shortcut to enable it without starting the mode. The defaults are **Ctrl + Shift + F8** for manual and **Ctrl + Shift + F9** for adaptive. Choose a different function key for each if you prefer. With The Isle in front, press the shortcut to toggle that mode. Switching modes restores the original colours before applying the other adjustment. Use the stop button or clear the checkbox to disable a mode and its shortcut.
+
+The change affects the whole game monitor. Switching away releases capture and pauses the change. Returning to the same game window resumes it. Exit Dino Lab from the tray to stop both modes. HDR, advanced colour and mirrored displays are unsupported. Some drivers and full-screen modes override Windows colour adjustments. Check your server’s rules before use.
 
 ## Game data and artwork
 

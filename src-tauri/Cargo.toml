@@ -1,6 +1,6 @@
 [package]
 name = "dino-lab"
-version = "0.1.41"
+version = "0.1.42"
 description = "Dino Lab — The Isle species research workbench"
 authors = ["Dino Lab"]
 edition = "2021"
@@ -26,7 +26,17 @@ tokio = { version = "1", features = ["time"] }
 httpdate = "1"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62.2", features = [
+  "Foundation", "Graphics_Capture", "Graphics_DirectX_Direct3D11",
+  "Win32_Foundation", "Win32_System_WinRT_Graphics_Capture", "Win32_System_WinRT_Direct3D11",
+  "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi_Common"
+] }
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_System_Threading", "Win32_Storage_FileSystem",
+  "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_Diagnostics_ToolHelp", "Win32_Devices_Display",
+  "Win32_Graphics_Gdi", "Win32_UI_ColorSystem"
+] }
 
 [profile.release]
 codegen-units = 1

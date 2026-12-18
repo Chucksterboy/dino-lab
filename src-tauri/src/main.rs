@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod night;
 mod update_installer;
 mod updates;
 mod window_lifecycle;
@@ -7,6 +9,11 @@ mod window_lifecycle;
 use sha2::{Digest, Sha256};
 
 fn main() {
+    #[cfg(windows)]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--night-mode-worker")) {
+        night::worker();
+        return;
+    }
     if let Some(code) = update_installer::run_handoff_if_requested() {
         std::process::exit(code);
     }
@@ -60,17 +67,31 @@ fn main() {
             window_lifecycle::restore_main(app);
         }))
         .setup(|app| {
+            #[cfg(windows)]
+            night::initialize(app);
             window_lifecycle::initialize(app);
             Ok(())
         })
         .on_window_event(window_lifecycle::on_window_event)
         .invoke_handler(tauri::generate_handler![
+            #[cfg(windows)]
+            night::night_preview,
+            #[cfg(windows)]
+            night::night_status,
+            #[cfg(windows)]
+            night::set_night_mode,
             updates::check_for_updates,
             updates::open_update_release,
             update_installer::install_update,
             window_lifecycle::get_close_to_tray,
             window_lifecycle::set_close_to_tray
         ])
-        .run(context)
-        .expect("Dino Lab could not start its desktop window");
+        .build(context)
+        .expect("Dino Lab could not start its desktop window")
+        .run(|_app, _event| {
+            #[cfg(windows)]
+            if matches!(_event, tauri::RunEvent::Exit) {
+                night::shutdown(_app);
+            }
+        });
 }

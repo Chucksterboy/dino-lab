@@ -7,6 +7,15 @@ function NavIconFrame({ size = 26, children, className }: NavIconProps & { child
   return <svg className={'nav-glyph ' + className} width={size} height={size} viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>;
 }
 
+export function NightModeIcon({size}:NavIconProps) {
+  return <NavIconFrame size={size} className="nav-night">
+    <path d="M13 3A10 10 0 1 0 23 16 9 9 0 0 1 13 3Z" fill="#3d4774" stroke="#b1c5ff"/>
+    <path d="M6.5 14.8a7 7 0 0 0 6.5 5" stroke="#83eada" strokeWidth="1.2"/>
+    <path className="nav-night-star" d="M19 2 20.2 5.8 24 7 20.2 8.2 19 12 17.8 8.2 14 7 17.8 5.8Z" fill="#ffdc85" stroke="#ffedb1" strokeWidth=".9"/>
+    <path d="M13.5 10.6v3.6m-1.8-1.8h3.6" stroke="#affdea" strokeWidth="1.2"/>
+  </NavIconFrame>;
+}
+
 export function GatewayMapIcon({ size }: NavIconProps) {
   const route = 'M5.3 17.8 9.6 12.7 14.4 15.1 20.4 10.8';
   return <NavIconFrame size={size} className="nav-map">
