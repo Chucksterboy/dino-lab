@@ -1,4 +1,7 @@
+import { getSample } from '../data';
+import type { Species, State } from '../data';
 import { mutationCatalog, mutationMatchesDiet } from '../data/mutations';
+import { agedSample } from './aging';
 import { hitsToKill } from './calculations';
 import { congenitalReduction, hungerDamageBonus, preyDriveHealthPercent } from './mutation-effects';
 
@@ -15,6 +18,15 @@ export type ArenaConditions = {
 };
 
 const native = new Map(mutationCatalog.map(row => [row.name, row]));
+
+/** The regular growth channel (labelled Frail for adults) is shared until
+ * adulthood. The Prime extension has unused juvenile keys, including negative
+ * attack power on young Dilophosaurus and negative hatchling Omniraptor HP. */
+export function arenaSample(specimen: Species, growth: number, state: State, ageMinutes = 0) {
+  const channel = specimen.kind === 'playable' && growth < 75 ? 'Frail' : state;
+  const sample = getSample(specimen, growth, channel);
+  return sample && agedSample(specimen, sample, ageMinutes);
+}
 
 export function initialConditions(): ArenaConditions {
   return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false, fractured:false, sharpenedClaws:false, bloodLostPercent:0};

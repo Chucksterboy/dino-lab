@@ -192,6 +192,42 @@ test('blood loss applies once to either fighter and affects injury, hit counts a
  assert.doesNotMatch(fresh,/health after bleeding/);
 });
 
+test('both arena sides use juvenile stats before Prime, including newborn Omni HP and young Dilo attacks',()=>{
+ for(const side of ['Your','Target']){
+  const damage=side==='Your'?yourDamage:theirDamage;
+  const young=[{aria:side+' species',value:'dilophosaurus'}];
+  for(const growth of [2,10,21,74,75,100]){
+   const markup=renderArena([...young,{aria:side+' growth percentage',value:String(growth)}]);
+   const sample=getSample('dilophosaurus',growth,growth<75?'Frail':'Prime')!;
+   assert.ok(Math.abs(damage(markup)-sample.values.bite!)<0.0001);
+   assert.equal(reading(markup,side+' bite force'),damage(markup));
+   assert.doesNotMatch(markup,/No attack data/);
+  }
+  const omni=renderArena([{aria:side+' species',value:'omniraptor'},
+    {aria:side+' growth percentage',value:'0'},{aria:side+' additional blood loss percentage',value:'100'}]);
+  assert.match(omni,/Bleeding costs 0.1749 HP/);
+  assert.match(omni,/0.3551 HP left/);
+  assert.ok(damage(omni)>0);
+ }
+});
+
+test('locked health is part of the loss and wound strength follows the recipient without inflating direct HP damage',()=>{
+ const setup=[{aria:'Your species',value:'omniraptor'},{id:'attack',value:'omniraptor-damage-bite-latch-secondary'},
+  {aria:'Target starting health percentage',value:'63'},{aria:'Target additional blood loss percentage',value:'100'}];
+ const markup=renderArena(setup);
+ assert.match(markup,/Bleeding costs 3,135 HP \(1,567.5 locked\)/);
+ assert.match(markup,/2,850 HP left/);
+ assert.match(markup,/Wound strength <b>5×<\/b>.*At 30% health <b>6.25×/);
+ assert.equal(yourDamage(markup),10);
+ assert.match(markup,/Hits to defeat Triceratops<\/span><strong>285<\/strong>/);
+ const noBleed=renderArena([...setup,{id:'attack',value:'omniraptor-damage-bite-latch-primary'}]);
+ assert.doesNotMatch(noBleed,/At 30% health/);
+ const reverse=renderArena([{aria:'Target species',value:'omniraptor'},
+  {id:'incoming-attack',value:'omniraptor-damage-bite-latch-secondary'},{aria:'Your starting health percentage',value:'5'}]);
+ assert.match(reverse,/At 5% health <b>7.5×/);
+ assert.equal(theirDamage(reverse),10);
+});
+
 test('Herrerasaurus drop uses the equipped bite and its own falling wound strength',()=>{
  const herrera=getSpecies('herrerasaurus')!;
  const options=speciesAttacks(herrera,75,getSample(herrera,75,'Prime')!.values.bite!);

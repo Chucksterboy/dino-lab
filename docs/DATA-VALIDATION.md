@@ -22,6 +22,10 @@ In Patch notes, **Before patch** stays at the highest value of each stat on the 
 
 ## Combat and survival
 
+Combat Arena uses the standard growth channel for both fighters below 75% growth. It applies the selected adult condition from 75% onward. This keeps the unused juvenile portion of the Prime curves from producing negative attack power for Dilophosaurus at 2–21% growth and invalid starting HP for Omniraptor at 0%. The raw curves remain available for inspection.
+
+Each fighter's additional blood loss applies once before the first hit. The locked amount is half the HP lost to bleeding and is already included in that loss. For attacks with known wound strength, the Arena uses the recipient's remaining health to show the low-health multiplier. A 5× wound at 30% health becomes 6.25× before resistance and clotting. The multiplier does not increase direct hit damage.
+
 The Species Library attack guide and both Combat Arena selectors use the same per-species attack list. Direct damage is measured per successful contact, passive tick or stomp impact. The captured native ability defaults supply the front and rear strikes for Dryosaurus, four quadrupedal attack directions for Maiasaura, and separate stagger or knockdown outcomes for charges and horn attacks. Both views include only attacks with verified direct damage at the selected growth and condition.
 
 In build 27525491, Omniraptor equips `GA_PounceLatchAttack1` on PrimaryAttack and `GA_PounceLatchAttack2` on SecondaryAttack. At a base bite of 65, the primary latch bite deals 15 HP with zero bleed chance. The secondary deals 10 HP and inherits a base bleed chance of 1. It explicitly sets `BleedingMultiplier` to 5. The separate latch and pin rows deal 5 and 35 HP per tick. Carnotaurus's stagger and knockdown outcomes now deal 175 and 125 HP respectively at a base bite of 150. Pteranodon's evasive strike deals 30 HP at a base bite of 20.

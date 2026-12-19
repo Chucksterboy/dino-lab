@@ -1,5 +1,7 @@
 // Evrima 0.22.198, build 27525491.
 export const BLEED_HP_FRACTION = 0.33;
+/** Part of the HP already lost to bleeding, never a second HP deduction. */
+export const LOCKED_BLEED_FRACTION = 0.5;
 export const MAX_WOUNDED_BLEED_BONUS = 0.5;
 export const MAX_BLOOD_LOSS_STAMINA_MULTIPLIER = 2;
 
@@ -13,6 +15,12 @@ export function bloodLossStaminaMultiplier(bloodRemainingPercent: number): numbe
 export function woundBleedMultiplier(healthPercent: number): number {
   if (!Number.isFinite(healthPercent)) return 1;
   return 1 + Math.max(0, Math.min(1, (50 - healthPercent) / 40)) * MAX_WOUNDED_BLEED_BONUS;
+}
+
+/** Relative wound contribution at the recipient's current HP, before
+ * resistance and clotting. This is neither an HP value nor a probability. */
+export function woundStrengthAtHealth(strength: number, healthPercent: number): number {
+  return strength * woundBleedMultiplier(healthPercent);
 }
 
 /** The game converts a fraction of the blood pool to a fraction of current max HP.

@@ -7,7 +7,7 @@ import { num } from '../lib/ui';
 import { speciesAttacks } from '../lib/species-attacks';
 import type { SpeciesAttack } from '../lib/species-attacks';
 import { attackInputs, combatAbilities } from '../lib/species-capabilities';
-import { BLEED_HP_FRACTION, MAX_BLOOD_LOSS_STAMINA_MULTIPLIER, MAX_WOUNDED_BLEED_BONUS } from '../lib/bleeding';
+import { BLEED_HP_FRACTION, MAX_BLOOD_LOSS_STAMINA_MULTIPLIER, MAX_WOUNDED_BLEED_BONUS, woundStrengthAtHealth } from '../lib/bleeding';
 
 export function attackAmount(move: SpeciesAttack): string {
   return `${num(move.damage, 4)} HP per ${move.unit}`;
@@ -28,12 +28,14 @@ export function ClawToggle({attacks, checked, onChange, label='Sharpened claws'}
   </label>;
 }
 
-export function AttackBleed({move}: {move: SpeciesAttack}) {
+export function AttackBleed({move, targetHealth = 100}: {move: SpeciesAttack; targetHealth?: number}) {
   const {chance, multiplier} = move.bleed ?? {};
   if (chance == null && multiplier == null) return null;
   return <div className="attack-bleed">
     {chance != null && <span>Base bleed chance <b>{num(chance * 100, 2)}%</b></span>}
     {chance !== 0 && multiplier != null && <span>Wound strength <b>{num(multiplier, 2)}×</b></span>}
+    {chance !== 0 && multiplier != null && multiplier > 0 && targetHealth > 0 && targetHealth < 50 &&
+      <span title="Relative wound strength before resistance and clotting.">At {num(targetHealth,2)}% health <b>{num(woundStrengthAtHealth(multiplier, targetHealth),4)}×</b></span>}
     {chance != null && chance > 0 && move.directional && <span>Attack direction affects bleed chance.</span>}
   </div>;
 }
