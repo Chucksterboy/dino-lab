@@ -98,3 +98,31 @@
 .arena-condition-check{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px}
 .arena-condition-check input{flex:none;margin:0}
 .arena-health .health-damage-summary>span:only-child{text-align:left}
+.arena-forecast-plan,.arena-forecast-head,.arena-forecast-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.arena-forecast-plan{border-top:1px solid #73876b44;padding-top:16px;margin:18px 0 12px}
+.arena-forecast-plan h3,.arena-forecast-head h3{margin:0;font-size:16px;letter-spacing:-.02em}
+.arena-forecast-plan h3{margin-right:auto;font-size:18px}
+.arena-forecast-plan label,.arena-forecast-head label{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+.arena-forecast-plan select,.arena-forecast-head select{width:auto;min-width:70px;padding-block:6px;height:33px;font-size:13px}
+.arena-forecast-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.arena-forecast{min-width:0;border-radius:9px;background:#141f1a;border:1px solid #667f6955;padding:14px 16px;font-variant-numeric:tabular-nums}
+.arena-forecast-stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:16px 0 10px;color:var(--muted);font-size:13px}
+.arena-forecast-stats strong{display:block;color:#8ae5cc;font-size:clamp(16px,1.36vw,21px);letter-spacing:-.03em;margin-top:3px}
+.arena-forecast-stats>div:nth-child(2) strong{color:#ff9c89}
+.arena-forecast-stats>div:last-child strong{color:#b9ef78}
+.arena-forecast-bar{display:flex;height:6px;background:#314236;overflow:hidden;border-radius:5px}
+.arena-forecast-bar span:first-child{background:#82d9bd}
+.arena-forecast-bar span:last-child{background:#ff907f}
+.arena-forecast-foot{font-size:12px;color:var(--muted);margin-top:10px}
+.arena-forecast-foot b{color:#d9ebd4;font-size:13px}
+.arena-forecast-timeline{margin-top:12px;font-size:12px;overflow-x:auto}
+.arena-forecast-timeline summary{color:var(--mint);font-weight:600;cursor:pointer;width:fit-content}
+.arena-forecast-timeline table{width:100%;min-width:0;margin-top:8px;border-collapse:collapse}
+.arena-forecast-timeline :is(td,th){position:static;padding:6px 4px;background:transparent;text-align:right;font-size:12px;border-bottom:1px solid #73876b33}
+.arena-forecast-timeline :is(td,th):first-child{text-align:left}
+.arena-forecast-timeline th{color:var(--muted);font-weight:500}
+.arena-forecast-timeline td:nth-child(4){color:#ff9c89}
+@media(max-width:740px){
+ .arena-forecast-grid{grid-template-columns:1fr;gap:12px}
+ .arena-forecast-plan h3{width:100%}
+}

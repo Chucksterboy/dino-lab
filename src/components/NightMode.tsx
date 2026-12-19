@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { isTauri, invoke } from '@tauri-apps/api/core';
-import { Contrast, Power, RotateCcw, SlidersHorizontal, Sun, SunDim, SunMoon, Thermometer } from 'lucide-react';
-import { configure, defaults, keys, presetKey, savedPreset, shades, standardPreview } from '../lib/night-mode';
-import type { Controls, Mode, Preset } from '../lib/night-mode';
+import { Check, Contrast, Power, RotateCcw, Save, SlidersHorizontal, Sun, SunDim, SunMoon, Thermometer } from 'lucide-react';
+import { configure, defaults, keys, levels, presetKey, presetsKey, readPreferences, saveSlot, selectedPreset, shades, slots, standardPreview } from '../lib/night-mode';
+import type { Controls, Levels, Mode, NightPreferences, Preset, Slot } from '../lib/night-mode';
 import './night-mode.css';
 
 const phases = {
@@ -13,7 +13,7 @@ const phases = {
 };
 const modes = [
   {id:'adaptive', name:'Adaptive', key:'adaptiveKey', enabled:'adaptiveShortcut', begin:'Start adaptive mode', stop:'Stop adaptive mode', icon:SunMoon},
-  {id:'preset', name:'Manual', key:'key', enabled:'presetShortcut', begin:'Apply manual preset', stop:'Stop manual preset', icon:SlidersHorizontal},
+  {id:'preset', name:'Manual', key:'key', enabled:'presetShortcut', begin:'Apply selected preset', stop:'Stop preset', icon:SlidersHorizontal},
 ] as const;
 type Reading = Pick<Preset,'brightness'|'contrast'|'gamma'|'warmth'> & {scene:number};
 type Status = { phase: keyof typeof phases; mode: Mode | 'off'; settings: Controls | null; reading?:Reading|null; message: string | null };
@@ -36,7 +36,8 @@ const sliders = [
 ] as const;
 
 function load() {
-  try {return savedPreset(localStorage.getItem(presetKey));} catch {return defaults;}
+  try {return readPreferences(localStorage.getItem(presetsKey),localStorage.getItem(presetKey));}
+  catch {return readPreferences(null,null);}
 }
 
 function formatLevel(id: typeof sliders[number]['id'], n: number) {
@@ -47,7 +48,12 @@ function formatLevel(id: typeof sliders[number]['id'], n: number) {
 
 export function NightMode() {
   const desktop = isTauri();
-  const [choice,setChoice] = useState(load);
+  const [preferences,setPreferences] = useState(load);
+  const [draft,setDraft] = useState<(Levels & {auto:boolean}) | null>(null);
+  const [notice,setNotice] = useState('');
+  const [storageError,setStorageError] = useState(false);
+  const fixed = useMemo(()=>selectedPreset(preferences),[preferences]);
+  const choice = useMemo(()=>draft ? {...fixed,...draft} : fixed,[draft,fixed]);
   const [status,setStatus] = useState<Status>(off);
   const [busy,setBusy] = useState(desktop);
   const [error,setError] = useState('');
@@ -71,7 +77,6 @@ export function NightMode() {
         const next = await command();
         if (live && v===version.current) {
           setStatus(next);
-          if(first && next.settings) setChoice(next.settings.preset);
         }
       } catch { if(live) setError('Couldn’t check night mode. Reopen Dino Lab to try again.'); }
       finally {
@@ -117,32 +122,63 @@ export function NightMode() {
     }).finally(()=>{if(toggle) setBusy(false);});
   },[]);
 
-  // Keep the shortcut's fixed values in sync without starting either mode.
+  // A shortcut uses the saved slot even while the user edits a different draft.
+  // Never send a start command or feed a live reading back into the sliders.
   useEffect(()=>{
     const current=status.settings;
     if (!current || busy || error) return;
-    if ((Object.keys(defaults) as (keyof Preset)[]).some(key=>picture[key]!==current.preset[key])) {
-      update({...current,preset:picture});
+    const {preset} = current;
+    if (preset.key!==fixed.key || preset.adaptiveKey!==fixed.adaptiveKey || preset.threshold!==fixed.threshold ||
+        current.adaptiveWarmth!==preferences.adaptiveWarmth ||
+        (current.presetShortcut && sliders.some(({id})=>fixed[id]!==preset[id]))) {
+      update({...current,preset:fixed,adaptiveWarmth:preferences.adaptiveWarmth});
     }
-  },[status.settings,picture,busy,error,update]);
+  },[status.settings,fixed,preferences.adaptiveWarmth,busy,error,update]);
 
-  function change(next: Preset) {
-    setChoice(next);
-    try {localStorage.setItem(presetKey,JSON.stringify(next));} catch { /* Keep session settings. */ }
+  function persist(next: NightPreferences) {
+    setPreferences(next);
+    try {
+      localStorage.setItem(presetsKey,JSON.stringify(next));
+      setStorageError(false);
+    } catch {setStorageError(true);}
+  }
+
+  function edit(next:Preset, updateWarmth=false) {
+    setNotice('');
+    setDraft({...levels(next),auto:next.auto});
+    const adaptiveWarmth=updateWarmth ? next.warmth : preferences.adaptiveWarmth;
+    if (next.threshold!==preferences.threshold || adaptiveWarmth!==preferences.adaptiveWarmth) {
+      persist({...preferences,threshold:next.threshold,adaptiveWarmth});
+    }
+  }
+
+  function select(slot:Slot) {
+    if (!preferences.presets[slot]) return;
+    persist({...preferences,selected:slot});
+    setDraft(null);
+    setNotice('');
+  }
+
+  function save(slot:Slot) {
+    persist(saveSlot(preferences,slot,picture));
+    setDraft(null);
+    setNotice('Preset '+(slot+1)+' saved');
   }
 
   function toggleMode(mode: Mode, enable: boolean, start=false) {
-    const preset = mode==='preset' && enable ? {...picture,auto:false} : picture;
-    if (preset !== picture) change(preset);
-    update(configure(preset,status.settings,mode,enable),true,start && enable ? mode : null);
+    const settings=configure(fixed,status.settings,mode,enable);
+    update(settings && {...settings,adaptiveWarmth:preferences.adaptiveWarmth},true,start && enable ? mode : null);
   }
+
+  const edited=sliders.some(({id})=>picture[id]!==fixed[id]);
+  const selectedName='Preset '+(preferences.selected+1);
 
   return <div className="full-page night-page">
     <header className="page-header">
       <h1>Night mode</h1>
       <div className="night-actions">
         {desktop && <span role="status" data-armed={status.settings!==null}>{status.phase==='on'?
-          status.mode==='adaptive'?'Adapting to light':'Manual preset on':phases[status.phase]}</span>}
+          status.mode==='adaptive'?'Adapting to light':selectedName+' on':phases[status.phase]}</span>}
         <div className="night-buttons">
           {modes.map(({id,begin,stop,icon:Icon})=>{
             const active=status.mode===id;
@@ -164,7 +200,7 @@ export function NightMode() {
           <div className="night-keys">
             <kbd>Ctrl</kbd> + <kbd>Shift</kbd> +
             <select aria-label={name+' shortcut function key'} value={choice[key]} disabled={busy}
-              onChange={e=>change({...choice,[key]:Number(e.target.value)})}>
+              onChange={e=>persist({...preferences,[key]:Number(e.target.value)})}>
               {keys.map(n=><option key={n} value={n} disabled={n===(id==='preset'?choice.adaptiveKey:choice.key)}>F{n}</option>)}
             </select>
           </div>
@@ -182,12 +218,12 @@ export function NightMode() {
     <div className="night-settings">
       <section>
         <div className="night-heading">
-          <h2>Preset</h2>
+          <h2>Adjustments</h2>
           <div className="night-options">
-            <button type="button" aria-pressed={choice.auto} disabled={busy} onClick={()=>change({...picture,auto:true})}>Auto</button>
-            <button type="button" aria-pressed={!choice.auto} disabled={busy} onClick={()=>change({...picture,auto:false})}>Manual</button>
+            <button type="button" aria-pressed={choice.auto} disabled={busy} onClick={()=>edit({...picture,auto:true})}>Auto</button>
+            <button type="button" aria-pressed={!choice.auto} disabled={busy} onClick={()=>edit({...picture,auto:false})}>Manual</button>
           </div>
-          <button type="button" className="night-reset" disabled={busy} onClick={()=>change({...defaults,key:choice.key,adaptiveKey:choice.adaptiveKey})}>
+          <button type="button" className="night-reset" disabled={busy} onClick={()=>edit(defaults,true)}>
             <RotateCcw size={14}/>Reset
           </button>
         </div>
@@ -198,7 +234,7 @@ export function NightMode() {
             <Icon size={17}/>{label}
             <input aria-label={label} type="range" min={min} max={max} step="1" value={n} disabled={busy}
               aria-valuetext={value} style={{'--progress':(n-min)/(max-min)*100+'%'} as CSSProperties}
-              onChange={e=>change({...picture,auto:id==='warmth'&&choice.auto,[id]:e.target.valueAsNumber})}/>
+              onChange={e=>edit({...picture,auto:id==='warmth'&&choice.auto,[id]:e.target.valueAsNumber},id==='warmth')}/>
             <output>{value}</output>
           </label>;
         })}
@@ -208,12 +244,40 @@ export function NightMode() {
         <p>Choose the darkest square you can see against black. This helps Dino Lab lift shadows on your monitor.</p>
         <div className="night-steps" role="group" aria-label="Darkest visible shade">
           {shades.map(n=><button key={n} aria-pressed={(status.mode==='adaptive'||choice.auto) && choice.threshold===n} disabled={busy}
-            aria-label={'Shade '+n} onClick={()=>change({...choice,threshold:n,auto:status.mode==='adaptive'?choice.auto:true})}>
+            aria-label={'Shade '+n} onClick={()=>edit({...choice,threshold:n,auto:status.mode==='adaptive'?choice.auto:true})}>
             <span style={{backgroundColor:'rgb('+n+' '+n+' '+n+')'}}/><b>{n}</b>
           </button>)}
         </div>
       </section>
     </div>
+    <section className="night-presets" aria-labelledby="night-presets-heading">
+      <div className="night-presets-heading">
+        <h2 id="night-presets-heading">Saved presets</h2>
+        {storageError ? <span role="alert">Couldn’t save to this device. Changes are temporary.</span> :
+          <span role="status">{edited ? 'Unsaved changes. Apply uses '+selectedName+'.' : notice}</span>}
+      </div>
+      <div className="night-slots">
+        {slots.map(slot=>{
+          const saved=preferences.presets[slot], selected=slot===preferences.selected;
+          const name='Preset '+(slot+1);
+          return <div className="night-slot" key={slot} data-selected={selected}>
+            {saved ? <button type="button" className="night-pick" aria-pressed={selected}
+              aria-label={name} aria-describedby={'preset-values-'+slot} disabled={busy} onClick={()=>select(slot)}>
+              <span className="night-slot-name">{name}{selected && <span><Check size={14}/>Selected</span>}</span>
+              <span className="night-values" id={'preset-values-'+slot}>
+                {sliders.map(({id,label})=><span key={id}>{label}<b>{formatLevel(id,saved[id])}</b></span>)}
+              </span>
+            </button> : <div className="night-empty">
+              <span className="night-slot-name">{name}</span>
+              <span>No settings saved</span>
+            </div>}
+            <button type="button" className="night-save" disabled={busy} onClick={()=>save(slot)}>
+              <Save size={14}/>{saved?'Update ':'Save to '}{name}
+            </button>
+          </div>;
+        })}
+      </div>
+    </section>
     <p className="night-note">{desktop?
       'Affects the whole SDR monitor while The Isle is in front. Pauses when you switch away.':
       'Both modes and their shortcuts are available in Dino Lab for Windows.'}</p>

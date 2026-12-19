@@ -4,10 +4,10 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.45](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.45)** for Windows.
+Download **[Dino Lab 0.1.46](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.46)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.45/Dino-Lab-0.1.45-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.45/Dino-Lab-0.1.45-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.46/Dino-Lab-0.1.46-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.46/Dino-Lab-0.1.46-Windows-Portable.exe)**
 
 ## Features
 
@@ -15,7 +15,7 @@ Download **[Dino Lab 0.1.45](https://github.com/Chucksterboy/dino-lab/releases/t
 - Open **Patch notes** above Updates to compare weight, sprint speed and bite force against each dinosaur’s previous Prime peaks. Growth and condition change the current values. The tab also covers gameplay and Gateway changes.
 - In Baryonyx’s **Capabilities** or **Combat Arena**, switch on **Sharpened claws** to see how the underwater strike changes. Each fighter has a separate switch.
 - At 100% growth, adjust time to explore [aging for each species](docs/AGING.md). The data table lists hold and decay times for both conditions.
-- Choose both combatants, attacks, growth, age, starting health and additional blood loss in **Combat Arena**. Damage and body-hit estimates use the installed build’s attack values, growth curves and supported mutation effects.
+- In **Combat Arena**, choose attacks, hit spacing and each target’s movement. Compare direct damage, estimated bleeding and remaining HP. Expand **Damage over time** to see each hit and the loss that follows it. **Mutations and bleeding** controls pre-existing blood loss, resistance, food, water and stamina.
 - Use **Compare species** to see up to six dinosaurs side by side, including the same species at different growth stages. In **Data table**, sort stats and set growth and condition for one row or several at once.
 - Search all 41 mutations by name, effect or species. See unlock conditions, tier values and worked examples for weight-based defense and hunger-based damage. Survival profiles show reserve and recovery times where the game provides the necessary rates.
 - See a unique idle animation for each playable species in the library, profiles and Combat Arena. Reduced Motion keeps portraits still. Save favorites and comparison setups locally.
@@ -27,7 +27,9 @@ Download **[Dino Lab 0.1.45](https://github.com/Chucksterboy/dino-lab/releases/t
 
 ## Night mode (Windows preview)
 
-**Apply manual preset** uses the gamma, brightness, contrast and warmth shown on the sliders. To get a starting point, select **Auto** and choose the darkest square you can distinguish from black. Applying the preset fixes those values and uses no screen capture.
+**Apply selected preset** uses the four saved values in the selected slot without screen capture. Your previous settings start in **Preset 1**. Adjust gamma, brightness, contrast and warmth, then use **Save to** or **Update** on any slot to save and select it. Select a saved card to load its settings again. All three slots and the selection survive restarts. Unsaved edits stay out of the manual shortcut.
+
+Select **Auto** and choose the darkest square you can distinguish from black for a suggested starting point. Save those levels to a slot to keep them. Changing slots leaves the shadow test and adaptive calibration alone.
 
 **Start adaptive mode** adjusts the display as the lighting changes. While active, Dino Lab samples The Isle’s window about once a second with Windows Graphics Capture. It filters brief flashes, gradually adjusts gamma, brightness and contrast, and returns to the original colours in daylight. Frames stay in memory and are never saved or transmitted. Live readings leave your preset intact.
 

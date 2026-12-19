@@ -1,6 +1,51 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { configure, defaults, previewTable, savedPreset, shades, standardPreview } from '../src/lib/night-mode.ts';
+import { configure, defaults, levels, previewTable, readPreferences, savedPreset, saveSlot, selectedPreset, shades, slots, standardPreview } from '../src/lib/night-mode.ts';
+
+test('The previous manual setup becomes Preset 1 and keeps both shortcut keys and shadow calibration',()=>{
+  const old={...defaults,key:6,adaptiveKey:7,auto:false,threshold:12,gamma:188,brightness:23,contrast:-15,warmth:11};
+  const prefs=readPreferences(null,JSON.stringify({...old,armed:true,presetShortcut:true}));
+  assert.equal(prefs.selected,0);
+  assert.deepEqual(prefs.presets,[levels(old),null,null]);
+  assert.deepEqual(selectedPreset(prefs),old);
+  assert.equal(prefs.adaptiveWarmth,11);
+  assert.deepEqual(readPreferences('{',JSON.stringify(old)),prefs);
+  assert.deepEqual(selectedPreset(readPreferences(null,null)),{...defaults,auto:false});
+});
+
+test('All three slots save, update and restore exact manual levels without persisting activation',()=>{
+  let prefs=readPreferences(null,null);
+  for (const slot of slots) {
+    prefs=saveSlot(prefs,slot,{gamma:100+slot*60,brightness:slot*15,contrast:-20+25*slot,warmth:slot*20-20});
+    assert.equal(prefs.selected,slot);
+  }
+  const original=prefs;
+  for (const slot of slots) {
+    const updated={...defaults,auto:true,gamma:175+slot,brightness:11+slot,contrast:-7,warmth:12,key:10,adaptiveKey:11,threshold:32};
+    const saved=saveSlot(original,slot,updated);
+    const restored=readPreferences(JSON.stringify({...saved,presetShortcut:true,adaptiveShortcut:true,mode:'adaptive'}),null);
+    assert.deepEqual(restored,saved);
+    const applied=configure(selectedPreset(restored),null,'preset',true)!;
+    assert.deepEqual(applied.preset,{...defaults,auto:false,...levels(updated)});
+    assert.equal(applied.adaptiveShortcut,false);
+    for (const other of slots) if(other!==slot) assert.deepEqual(restored.presets[other],original.presets[other]);
+    assert.notDeepEqual(original.presets[slot],restored.presets[slot]);
+  }
+});
+
+test('Corrupt or empty selections fall back without losing the other saved presets',()=>{
+  const valid={gamma:176,brightness:19,contrast:-12,warmth:15};
+  for(const bad of [{gamma:221},{brightness:-1},{contrast:31},{warmth:21},{contrast:undefined},{gamma:'100'},{warmth:.5}]) {
+    const invalid={...valid,...bad};
+    const prefs=readPreferences(JSON.stringify({selected:1,presets:[null,invalid,{...valid,armed:true}],adaptiveWarmth:222}),null);
+    assert.deepEqual(prefs.presets,[levels(defaults),null,valid]);
+    assert.equal(prefs.selected,0);
+    assert.equal(prefs.adaptiveWarmth,0);
+  }
+  for(const selected of [-1,3,1.2,'1',null,1]) {
+    assert.equal(readPreferences(JSON.stringify({selected,presets:[valid,null,null]}),null).selected,0);
+  }
+});
 
 test('Night mode never restores activation from disk and rejects bad settings',()=>{
   const custom={...defaults,auto:false,warmth:8,brightness:23,gamma:212,key:9,adaptiveKey:7};

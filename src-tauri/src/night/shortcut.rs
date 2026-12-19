@@ -273,9 +273,13 @@ fn run(
             if enabled == game && active.is_none() && focused() {
                 let display = active.insert(Adjustment::open(handle)?);
                 if mode == Mode::Adaptive {
-                    adaptive = Some(AdaptiveSession::open(current, display, settings.preset)?);
+                    adaptive = Some(AdaptiveSession::open(
+                        current,
+                        display,
+                        settings.adaptive_settings(),
+                    )?);
                 } else {
-                    // The preset uses exactly the four values shown in Dino Lab.
+                    // Apply the saved slot, without recalibrating it.
                     display.apply(settings.preset, focused)?;
                 }
                 checked = Instant::now();
@@ -327,10 +331,14 @@ fn run(
                 {
                     bound = None;
                 }
-                // Editing fixed levels does not restart capture. Both modes use warmth.
+                // Switching manual slots must not restart capture.
                 let changed = match mode {
                     Mode::Off => false,
-                    Mode::Adaptive => old.threshold != new.threshold || old.warmth != new.warmth,
+                    Mode::Adaptive => {
+                        old.threshold != new.threshold
+                            || settings.adaptive_settings().warmth
+                                != next.adaptive_settings().warmth
+                    }
                     Mode::Preset => {
                         (old.gamma, old.brightness, old.contrast, old.warmth)
                             != (new.gamma, new.brightness, new.contrast, new.warmth)

@@ -6,7 +6,14 @@ import sharpening from '../data/raw/native-claw-sharpening.json';
 import { mechanicDamage } from './calculations';
 import { incomingDamageMultiplier } from './nativeCombat';
 
-type BleedEffect = { chance?: number; multiplier?: number };
+export type BleedEffect = {
+  chance?: number;
+  multiplier?: number;
+  /** Inherited settings when a species-specific override could not be verified. */
+  nativeDefault?: boolean;
+  /** Pin and latch effects create a wound directly, outside the normal hit roll. */
+  directWound?: boolean;
+};
 const bleedByAbility: Record<string, BleedEffect | undefined> = effectsCapture.effects;
 const biteAbilities: Record<string, string | undefined> = effectsCapture.baseBiteAbilities;
 
@@ -70,6 +77,15 @@ function venomAttacks(specimen: Species, growth: number, sample: Sample | undefi
 // A shared HP row can belong to several attacks. Only display a bleed setting
 // here when all the linked abilities agree. Variants use their own ability.
 function sharedBleed(abilities: string[], row: string): BleedEffect | undefined {
+  // The pin/loop phases have their own wound calls. Never inherit the parent
+  // attack's chance for the dismount, ticks or separate venom hits.
+  const ambush = abilities[0] === 'GA_Ambush';
+  if (row === 'Damage.Pounce.PinLoop') return {directWound:true, multiplier:ambush ? 4 : 3};
+  if (row === 'Damage.Pounce.LatchLoop' || row === 'Damage.Pounce.GrappleLoop') {
+    return {directWound:true, multiplier:ambush ? 3 : 1};
+  }
+  if (row.startsWith('Damage.Pounce.')) return;
+  if (row === 'Damage.Crush.Pin') return {directWound:true, multiplier:0.25};
   // Herrerasaurus now uses the same bite ability for its grounded and falling attacks.
   if (abilities[0] === 'GA_Bite_Herrerasaurus' && row.startsWith('Damage.Drop')) {
     const effect = effectsCapture.effects.GA_Bite_Herrerasaurus;
@@ -81,6 +97,7 @@ function sharedBleed(abilities: string[], row: string): BleedEffect | undefined 
   return {
     chance: settings.every(s => s?.chance === first.chance) ? first.chance : undefined,
     multiplier: settings.every(s => s?.multiplier === first.multiplier) ? first.multiplier : undefined,
+    ...(settings.some(s => s?.nativeDefault) && {nativeDefault:true}),
   };
 }
 
@@ -97,7 +114,7 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
     const entry: SpeciesAttack = {
       id, name: move?.name ?? name, summary: move?.summary ?? 'One contact with the selected attack.',
       damage: damage * defense, unit: move?.unit ?? 'hit', directional: abilities.some(ability => ability.startsWith('GA_Directional')), biteRatio, abilities,
-      bleed: row.startsWith('Damage.Pounce.') || row === 'Damage.Crush.Pin' ? undefined : sharedBleed(abilities, row),
+      bleed: sharedBleed(abilities, row),
     };
     options.push(entry);
     byRow.set(row, entry);

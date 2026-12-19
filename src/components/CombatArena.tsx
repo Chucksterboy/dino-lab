@@ -11,6 +11,9 @@ import { AgeControl } from './AgeControl';
 import { arenaSample, combatEstimate, initialConditions } from '../lib/nativeCombat';
 import type { ArenaConditions } from '../lib/nativeCombat';
 import { ArenaConditionsPanel } from './ArenaConditionsPanel';
+import { DamageForecast } from './DamageForecast';
+import { defaultPlan, maxPlanEvents, woundForecast } from '../lib/wound-forecast';
+import type { Movement } from '../lib/wound-forecast';
 import { SpeciesArtwork } from './SpeciesArtwork';
 
 const combatSpecies=species.filter(s=>s.samples.length);
@@ -99,6 +102,14 @@ function AttackSelector({label,id,options,selected,onSelect,attacker,target,targ
 type CombatArenaProps={specimen?:Species;growth?:number;state?:State};
 const countLabels={hit:'Hits',tick:'Ticks',impact:'Impacts'};
 
+function defeatCount(direct:number|null, result:ReturnType<typeof woundForecast>){
+ const combined=result?.hitsWithBleed;
+ return <><strong>{num(combined ?? direct,0)}</strong>
+  {direct!=null && direct>0 && <small className="combat-baseline">{combined==null || (combined===direct && !result?.bleed)?'Direct damage only':
+   combined===direct?'Same count with direct damage alone':'With bleeding · '+num(direct,0)+' with direct damage alone'}</small>}
+ </>;
+}
+
 export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:initialGrowth=75,state:initialState='Prime'}:CombatArenaProps={}){
  const [yourId,setYourId]=useState(initialSpecimen.id),[growth,setGrowth]=useState(boundedGrowth(initialGrowth,initialSpecimen)),[state,setState]=useState<State>(initialState);
  const [targetId,setTargetId]=useState('triceratops'),[targetGrowth,setTargetGrowth]=useState(75),[targetState,setTargetState]=useState<State>('Prime');
@@ -106,6 +117,8 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
  const [yourHealth,setYourHealth]=useState(100),[targetHealth,setTargetHealth]=useState(100);
  const [yourAge,setYourAge]=useState(0),[targetAge,setTargetAge]=useState(0);
  const [yourConditions,setYourConditions]=useState(initialConditions),[targetConditions,setTargetConditions]=useState(initialConditions);
+ const [plan,setPlan]=useState(defaultPlan);
+ const [yourMovement,setYourMovement]=useState<Movement>('Trotting'),[targetMovement,setTargetMovement]=useState<Movement>('Trotting');
  const specimen=combatSpecies.find(s=>s.id===yourId)??initialSpecimen,target=combatSpecies.find(s=>s.id===targetId)??combatSpecies[0];
  const yourSample=arenaSample(specimen,growth,state,yourAge),targetSample=arenaSample(target,targetGrowth,targetState,targetAge);
  const yours=profile(specimen,growth,state,attackId,yourHealth,yourConditions,yourSample,{specimen:target,sample:targetSample});
@@ -113,6 +126,7 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
  const changeSpecies=(id:string,yours:boolean)=>{
   const next=combatSpecies.find(s=>s.id===id);if(!next)return;
   const g=next.kind==='wildlife'?100:boundedGrowth(yours?growth:targetGrowth,next);
+  if(yours)setYourMovement('Trotting');else setTargetMovement('Trotting');
   if(yours){setYourId(id);setGrowth(g);setYourAge(0);setAttackId('bite');setYourHealth(100);setYourConditions(initialConditions());}
   else {setTargetId(id);setTargetGrowth(g);setTargetAge(0);setIncomingId('bite');setTargetHealth(100);setTargetConditions(initialConditions());}
  };
@@ -120,6 +134,10 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
  const opponent={conditions:targetConditions,diet:dietOf(target),weight:theirs.weight};
  const outgoing=combatEstimate(yours.attack?.damage,actor,opponent,theirs.hp,theirs.remaining.percent,yours.attack?.bypassCombatMutations);
  const incoming=combatEstimate(theirs.attack?.damage,opponent,actor,yours.hp,yours.remaining.percent,theirs.attack?.bypassCombatMutations);
+ const toTarget=woundForecast({move:yours.attack,attacker:actor,target:opponent,maxHp:theirs.hp,
+  healthPercent:theirs.remaining.percent,movement:targetMovement,plan});
+ const toYou=woundForecast({move:theirs.attack,attacker:opponent,target:actor,maxHp:yours.hp,
+  healthPercent:yours.remaining.percent,movement:yourMovement,plan});
  const yourUnit=yours.attack?.unit??'hit', theirUnit=theirs.attack?.unit??'hit';
  return <div className="full-page combat-arena"><header className="page-header arena-header"><h1>Combat Arena</h1></header>
   <div className="arena-combatants"><CombatantCard specimen={specimen} label="Your" prefix="your" growth={growth} state={state} onSpecies={id=>changeSpecies(id,true)}
@@ -146,13 +164,29 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
         onChange={sharpenedClaws=>setTargetConditions({...targetConditions,sharpenedClaws})}/>
     </AttackSelector>
    </div>
+   <div className="arena-forecast-plan">
+    <h3>Estimated damage</h3>
+    <label>Attacks <select aria-label="Attack count" value={plan.count} onChange={e=>setPlan({...plan,count:+e.target.value})}>
+     {Array.from({length:maxPlanEvents},(_,i)=><option key={i+1}>{i+1}</option>)}
+    </select></label>
+    <label>Time between attacks <select aria-label="Seconds between attacks" value={plan.interval} onChange={e=>setPlan({...plan,interval:+e.target.value})}>
+     {[1,2,3,4,5,6,7,8,9,10,15,20,25,30].map(n=><option key={n} value={n}>{n}s</option>)}
+    </select></label>
+   </div>
+   <div className="arena-forecast-grid">
+    <DamageForecast side="Target" name={yourId===targetId?'your opponent':target.name} count={plan.count} unit={yourUnit} result={toTarget}
+      movement={targetMovement} onMovement={setTargetMovement}/>
+    <DamageForecast side="Your" name={yourId===targetId?'you':specimen.name} count={plan.count} unit={theirUnit} result={toYou}
+      movement={yourMovement} onMovement={setYourMovement}/>
+   </div>
+   <p className="arena-damage-scope">Each side attacks separately. Estimates assume successful body hits and bleed rolls, steady movement and no healing. Each tick or impact counts as one attack.</p>
    <div className="combat-results">
     <div><Crosshair size={21}/><span>{outgoing.modeled ? 'Your first ' : 'Your damage per '}{yourUnit}</span><strong>{num(outgoing.first,4)}</strong></div>
-    <div><Swords size={21}/><span>{countLabels[yourUnit]} to defeat {target.name}</span><strong>{num(outgoing.events,0)}</strong></div>
-    <div><Shield size={21}/><span>{countLabels[theirUnit]} to defeat you</span><strong>{num(incoming.events,0)}</strong>
+    <div><Swords size={21}/><span>{countLabels[yourUnit]} to defeat {target.name}</span>{defeatCount(outgoing.events,toTarget)}</div>
+    <div><Shield size={21}/><span>{countLabels[theirUnit]} to defeat you</span>{defeatCount(incoming.events,toYou)}
      <small>{incoming.modeled ? 'Their first ' : 'Their damage per '}{theirUnit} {num(incoming.first,4)}{incoming.first!=null&&' HP'}</small>
     </div>
    </div>
-   <p className="arena-damage-scope">Set blood loss under Mutations and bleeding. It applies once before the fight. Hits count direct damage only.</p>
+   <p className="arena-damage-scope">Counts with bleeding include the time it takes for the last wounds to stop bleeding. Adjust food, water and stamina under Mutations and bleeding.</p>
   </section></div>;
 }

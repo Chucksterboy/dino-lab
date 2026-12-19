@@ -48,6 +48,28 @@
 .night-steps button[aria-pressed=true] b{color:var(--lime);font-weight:750;text-decoration:underline;text-underline-offset:4px}
 .night-steps button:hover b{color:#fff}
 .night-page .night-note{font-size:13px;color:#a6b9aa;margin-top:15px}
+.night-presets{margin-top:23px}
+.night-presets-heading,.night-slot-name,.night-slot-name>span,.night-save{display:flex;align-items:center}
+.night-presets-heading,.night-slot-name{justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.night-presets-heading{margin-bottom:12px}
+.night-presets-heading h2{font-size:19px;font-weight:650;letter-spacing:-.55px}
+.night-presets-heading span{color:var(--mint);font-size:13px}
+.night-presets-heading [role=alert]{color:#ffce9d}
+.night-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.night-slot{display:flex;flex-direction:column;min-width:0;border-radius:12px;background:var(--panel);border:1px solid var(--border)}
+.night-slot[data-selected=true]{border-color:#8dbb58;background:#1c2c20}
+.night-pick,.night-empty{display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:12px;padding:15px 18px;text-align:left;border-radius:11px 11px 0 0}
+.night-pick:hover{background:#88cc7010}
+.night-slot-name{font-size:16px;line-height:22px;font-weight:650;color:var(--text)}
+.night-slot[data-selected=true] .night-slot-name{color:var(--lime)}
+.night-slot-name>span{font-size:12px;gap:4px;font-weight:600}
+.night-values{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 8px;color:var(--muted);font-size:12px}
+.night-values b{display:block;color:#dfebe4;font-size:14px;margin-top:3px;font-weight:600;font-variant-numeric:tabular-nums}
+.night-empty{color:var(--muted);font-size:13px;min-height:99px;justify-content:flex-start}
+.night-empty .night-slot-name{color:#b9cabc}
+.night-save{gap:7px;justify-content:center;padding:10px;border-top:1px solid #a2ceb52b;border-radius:0 0 11px 11px;font-size:13px;font-weight:600;color:var(--mint)}
+.night-save:hover{background:#75ebc613}
+.night-slot button:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
 @media(max-height:850px),(max-width:1200px){
   .desktop-shell .night-page{padding:20px 28px}
   .desktop-shell .night-page .page-header,.night-dock{margin-bottom:14px}
@@ -57,9 +79,13 @@
   .night-slider{min-height:35px}
   .night-steps{margin-top:10px}
   .night-page .night-note{margin-top:11px}
+  .night-presets{margin-top:15px}
+  .night-slots{gap:14px}
+  .night-pick,.night-empty{padding:11px 14px;gap:8px;min-height:90px}
+  .night-save{padding:8px}
 }
 @media(max-width:950px){
-  .night-dock,.night-settings{grid-template-columns:1fr}
+  .night-dock,.night-settings,.night-slots{grid-template-columns:1fr}
   .night-actions{width:100%;justify-content:space-between}
   .night-actions button{min-width:0}
 }

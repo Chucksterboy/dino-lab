@@ -27,16 +27,26 @@ pub enum Mode {
     Adaptive,
 }
 
-// Only the preset is persisted. Each shortcut must be armed for this session.
+// Only the selected levels reach the worker. Shortcut activation is session-only.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Controls {
     preset: Settings,
+    #[serde(default)]
+    adaptive_warmth: Option<i8>,
     preset_shortcut: bool,
     adaptive_shortcut: bool,
 }
 
 impl Controls {
+    // Keep the user's adaptive calibration independent of manual slot changes.
+    fn adaptive_settings(self) -> Settings {
+        Settings {
+            warmth: self.adaptive_warmth.unwrap_or(self.preset.warmth),
+            ..self.preset
+        }
+    }
+
     fn armed(self, mode: Mode) -> bool {
         match mode {
             Mode::Preset => self.preset_shortcut,
@@ -55,6 +65,7 @@ struct Request {
 impl Request {
     fn valid(self) -> bool {
         self.settings.preset.valid()
+            && self.settings.adaptive_settings().valid()
             && (self.settings.preset_shortcut || self.settings.adaptive_shortcut)
             && self.start.is_none_or(|mode| self.settings.armed(mode))
     }
@@ -330,6 +341,27 @@ mod tests {
             r#"{"preset":{"auto":false,"gamma":160,"brightness":12,"threshold":6,"warmth":0,"key":8,"adaptiveKey":9},"presetShortcut":true,"adaptiveShortcut":false}"#,
         ).unwrap()
     }
+    #[test]
+    fn switching_manual_presets_keeps_adaptive_calibration() {
+        let mut s = controls();
+        assert_eq!(s.adaptive_settings(), s.preset);
+        s.adaptive_warmth = Some(7);
+        s.preset.warmth = -15;
+        s.preset.gamma = 205;
+        let fixed = s.preset;
+        let automatic = s.adaptive_settings();
+        assert_eq!(automatic.warmth, 7);
+        assert_eq!(automatic.threshold, fixed.threshold);
+        assert_eq!(s.preset.warmth, -15);
+        assert_eq!(s.preset.gamma, 205);
+        s.adaptive_warmth = Some(21);
+        assert!(!Request {
+            settings: s,
+            start: None
+        }
+        .valid());
+    }
+
     #[test]
     fn button_start_and_hotkey_activation_are_separate() {
         let mut request = Request {

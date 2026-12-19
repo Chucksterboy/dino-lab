@@ -5,6 +5,7 @@ import type { ChangeEvent, ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CombatArena, CombatantCard } from '../src/components/CombatArena.tsx';
 import { ArenaConditionsPanel } from '../src/components/ArenaConditionsPanel.tsx';
+import { DamageForecast } from '../src/components/DamageForecast.tsx';
 import { AgeControl } from '../src/components/AgeControl.tsx';
 import { ageTimeline, agedSample } from '../src/lib/aging.ts';
 import { getSample, getSpecies, playableSpecies } from '../src/data/index.ts';
@@ -31,6 +32,7 @@ function renderArena(actions:Action[]=[],props:ArenaProps={}){
   if(element.type===CombatantCard)nested=CombatantCard(element.props as Parameters<typeof CombatantCard>[0]);
   if(element.type===ClawToggle)nested=ClawToggle(element.props as Parameters<typeof ClawToggle>[0])??undefined;
   if(element.type===ArenaConditionsPanel)nested=ArenaConditionsPanel(element.props as Parameters<typeof ArenaConditionsPanel>[0]);
+  if(element.type===DamageForecast)nested=DamageForecast(element.props as Parameters<typeof DamageForecast>[0]);
   if(element.type===AgeControl)nested=AgeControl(element.props as Parameters<typeof AgeControl>[0])??undefined;
   if(nested){const found=find(nested,action);if(found)return found;}
   for(const child of Children.toArray(elementProps.children as ReactNode))if(isValidElement(child)){
@@ -143,7 +145,7 @@ test('arena sharpening is independent per fighter and resets on species change',
  assert.equal(yourDamage(solo),250);
  assert.equal(theirDamage(solo),200);
  assert.equal(reading(solo,'Your bite force'),150);
- assert.match(solo,/Hits to defeat Baryonyx<\/span><strong>7<\/strong>/);
+ assert.match(solo,/Hits to defeat Baryonyx<\/span><strong>5<\/strong>.*?7 with direct damage alone/);
  const opposite=renderArena([...both,on,{aria:'Target sharpened claws',checked:true},{...on,checked:false}]);
  assert.equal(yourDamage(opposite),200);
  assert.equal(theirDamage(opposite),250);
@@ -276,7 +278,10 @@ test('Omniraptor held latch bites use different direct damage and bleed settings
  assert.equal(theirDamage(normal),10);
  assert.match(normal,/Base bleed chance <b>0%/);
  assert.match(normal,/Base bleed chance <b>100%/);
- assert.equal(number(normal.match(/Hits to defeat you<\/span><strong[^>]*>([^<]+)/)?.[1]),Math.ceil(getSample(omni,75)!.values.hp!/10));
+ assert.match(normal,/Hits to defeat you<\/span><strong>27<\/strong>/);
+ assert.ok(normal.includes(Math.ceil(getSample(omni,75)!.values.hp!/10)+' with direct damage alone'));
+ assert.match(normal,/Hits to defeat Omniraptor<\/span><strong>27<\/strong>/);
+ assert.match(normal,/This attack doesn’t cause bleeding/);
  const reversed=renderArena([...actions,{id:'attack',value:secondary.id},{id:'incoming-attack',value:primary.id},{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'40'}]);
  assert.equal(yourDamage(reversed),4.375);
  assert.equal(theirDamage(reversed),15);
@@ -480,7 +485,8 @@ test('species, growth, condition, health and shared artwork update independently
  assert.ok(Math.abs(reading(markup,'Your bite force')-outgoing)<=.00501);
  assert.ok(Math.abs(reading(markup,'Target bite force')-incoming)<=.00501);
  assert.equal(number(markup.match(/Hits to defeat Ceratosaurus<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]),Math.ceil(targetSample.values.hp!*.2/outgoing));
- assert.equal(number(markup.match(/Hits to defeat you<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]),Math.ceil(yourSample.values.hp!*.49/incoming));
+ assert.match(markup,/Hits to defeat you<\/span><strong>7<\/strong>/);
+ assert.ok(markup.includes(Math.ceil(yourSample.values.hp!*.49/incoming)+' with direct damage alone'));
 });
 
 test('both growth inputs respect their own native growth limits while wildlife retains a fixed reference',()=>{
@@ -549,7 +555,30 @@ test('adult Allosaurus claw retains exact native damage and hit count', () => {
  const claw=getSpecies('Allosaurus')!.mechanics.find(m=>m.raw['Balance row']==='Damage.ClawSwipe')!;
  const matchup=renderArena([{id:'attack',value:claw.id}]);
  assert.equal(yourDamage(matchup),250);
- assert.match(matchup,/Hits to defeat Triceratops<\/span><strong>38<\/strong>/);
+ assert.match(matchup,/Hits to defeat Triceratops<\/span><strong>26<\/strong>.*?38 with direct damage alone/);
+});
+
+test('Combat Arena projects standing power swings in both directions, separately from the direct baseline',()=>{
+ const setup=[{aria:'Your species',value:'tyrannosaurus'},{aria:'Target species',value:'stegosaurus'},
+  {id:'your-growth',value:'100'},{id:'target-growth',value:'100'},
+  {id:'incoming-attack',value:'stegosaurus-damage-powerswing'},{aria:'Attack count',value:'3'}];
+ const normal=renderArena(setup);
+ assert.match(normal,/Damage to Tyrannosaurus.*?3,277\.5 HP.*?858\.05 HP.*?4,135\.55 HP.*?8,138\.45 HP left/);
+ assert.match(normal,/Hits to defeat you<\/span><strong>9<\/strong>.*?12 with direct damage alone/);
+ assert.match(normal,/Estimated from base ability/);
+ assert.match(normal,/Damage over time.*?88s<\/td><td>3<\/td>/);
+ const sprint=renderArena([...setup,{aria:'Your movement',value:'Sprinting'}]);
+ assert.match(sprint,/Damage to Tyrannosaurus.*?1,287\.07 HP/);
+ assert.match(sprint,/Damage to Stegosaurus.*?602\.22 HP/);
+ const reverse=renderArena([{aria:'Target species',value:'tyrannosaurus'},{aria:'Your species',value:'stegosaurus'},
+  setup[2],setup[3],{id:'attack',value:setup[4].value},setup[5],{aria:'Target movement',value:'Sprinting'}]);
+ assert.match(reverse,/Damage to Tyrannosaurus.*?1,287\.07 HP/);
+ const slow=renderArena([...setup,{aria:'Seconds between attacks',value:'30'}]);
+ assert.match(slow,/861\.65 HP/);
+ const resistant=renderArena([...setup,{aria:'Your Epidermal Fibrosis',value:'3'}]);
+ assert.match(resistant,/643\.54 HP/);
+ const tired=renderArena([...setup,{aria:'Your stamina',value:'0'},{aria:'Your water',value:'0'}]);
+ assert.match(tired,/163s from the first hit/);
 });
 
 test('Hypsi spit follows native growth and condition, including hatchlings', () => {

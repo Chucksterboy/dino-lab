@@ -34,6 +34,7 @@ export function AttackBleed({move, targetHealth = 100}: {move: SpeciesAttack; ta
   return <div className="attack-bleed">
     {chance != null && <span>Base bleed chance <b>{num(chance * 100, 2)}%</b></span>}
     {chance !== 0 && multiplier != null && <span>Wound strength <b>{num(multiplier, 2)}×</b></span>}
+    {move.bleed?.nativeDefault && <span title="A species-specific override could not be verified.">Estimated from base ability</span>}
     {chance !== 0 && multiplier != null && multiplier > 0 && targetHealth > 0 && targetHealth < 50 &&
       <span title="Relative wound strength before resistance and clotting.">At {num(targetHealth,2)}% health <b>{num(woundStrengthAtHealth(multiplier, targetHealth),4)}×</b></span>}
     {chance != null && chance > 0 && move.directional && <span>Attack direction affects bleed chance.</span>}
@@ -46,7 +47,8 @@ export function BleedingGuide() {
     <p>Every 10% of blood lost takes 3.3% of max health. Half of that damage becomes locked health. It only counts once.</p>
     <p>Below 50% health, wounds bleed more. At 10% health or less, bleeding increases by {MAX_WOUNDED_BLEED_BONUS * 100}%. Reaching zero blood alone is no longer fatal.</p>
     <p>At half blood, attacks and movement cost 1.5× stamina. At zero blood they cost {MAX_BLOOD_LOSS_STAMINA_MULTIPLIER}×. This includes flying and swimming.</p>
-    <p>Attack values show direct damage. Bleed chance and wound strength alone don’t tell you how much blood a target will lose.</p>
+    <p>Combat Arena estimates each wound separately. Most hits need to deal at least 1% of the target’s max HP to cause bleeding. Some pounce and pin attacks apply wounds directly.</p>
+    <p>Wounds bleed faster while sprinting and slower while resting. Health, stamina, food and water affect how long they last. The estimate holds movement and reserves steady while HP falls.</p>
   </details>;
 }
 

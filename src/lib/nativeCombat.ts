@@ -5,7 +5,7 @@ import { agedSample } from './aging';
 import { hitsToKill } from './calculations';
 import { congenitalReduction, hungerDamageBonus, preyDriveHealthPercent } from './mutation-effects';
 
-export const combatMutationNames = ['Hemomania', 'Accelerated Prey Drive', 'Hypermetabolic Inanition', 'Congenital Hypoalgesia'] as const;
+export const combatMutationNames = ['Hemomania', 'Accelerated Prey Drive', 'Hypermetabolic Inanition', 'Congenital Hypoalgesia', 'Epidermal Fibrosis'] as const;
 type Name = typeof combatMutationNames[number];
 type Tier = 0 | 1 | 2 | 3;
 export type ArenaConditions = {
@@ -13,6 +13,8 @@ export type ArenaConditions = {
   fractured: boolean;
   sharpenedClaws: boolean;
   hunger: number;
+  stamina: number;
+  water: number;
   bleeding: boolean;
   bloodLostPercent: number;
 };
@@ -29,7 +31,10 @@ export function arenaSample(specimen: Species, growth: number, state: State, age
 }
 
 export function initialConditions(): ArenaConditions {
-  return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false, fractured:false, sharpenedClaws:false, bloodLostPercent:0};
+  return {
+    tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0, 'Epidermal Fibrosis':0},
+    hunger:100, stamina:100, water:100, bleeding:false, fractured:false, sharpenedClaws:false, bloodLostPercent:0,
+  };
 }
 
 export function canEquip(name: Name, diet: string): boolean {

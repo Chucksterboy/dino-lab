@@ -60,6 +60,11 @@
       "chance": 1,
       "multiplier": 0.75
     },
+    "GA_BiteCerato": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_BiteClaw": {
       "chance": 1,
       "multiplier": 1
@@ -86,6 +91,11 @@
     "GA_Bite_AlloSpasm": {
       "chance": 1,
       "multiplier": 2
+    },
+    "GA_Bite_Allosaurus": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
     },
     "GA_Bite_Baryonyx": {
       "chance": 1,
@@ -116,6 +126,11 @@
       "chance": 0,
       "multiplier": 1
     },
+    "GA_Bite_Kentrosaurus": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_Bite_NoBleed": {
       "chance": 0,
       "multiplier": 1
@@ -135,6 +150,11 @@
       "chance": 1,
       "multiplier": 1.100000023841858
     },
+    "GA_CeratopsianSprintingFlip": {
+      "chance": 1,
+      "multiplier": 1.100000023841858,
+      "nativeDefault": true
+    },
     "GA_Charge": {
       "chance": 0,
       "multiplier": 1
@@ -146,6 +166,11 @@
     "GA_Crush": {
       "chance": 1,
       "multiplier": 1
+    },
+    "GA_DefensiveStanceAttack": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
     },
     "GA_DirectionalAllosaurusBite": {
       "chance": 1,
@@ -207,7 +232,13 @@
       "chance": 1,
       "multiplier": 0.25
     },
+    "GA_DirectionalDiabloceratopsAttack": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_DirectionalDilophosaurusBite": {
+      "chance": 1,
       "multiplier": 1.25
     },
     "GA_DirectionalDryosaurusBite": {
@@ -218,18 +249,35 @@
       "multiplier": 1.5
     },
     "GA_DirectionalHerrerasaurusBite": {
+      "chance": 1,
       "multiplier": 1.25
     },
     "GA_DirectionalHypsilophodonSpit": {
       "chance": 0,
       "multiplier": 1
     },
+    "GA_DirectionalKentrosaurusTail": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_DirectionalMaiasauraAttack": {
       "chance": 0,
       "multiplier": 1.25
     },
     "GA_DirectionalMaiasauraBipedAttack": {
+      "chance": 0,
       "multiplier": 1.25
+    },
+    "GA_DirectionalOmniraptorBite": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
+    "GA_DirectionalOviraptorBite": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
     },
     "GA_DirectionalPachycephalosaurusHeadbutt": {
       "chance": 0,
@@ -246,10 +294,22 @@
       "chance": 1,
       "multiplier": 1.75
     },
+    "GA_DirectionalTriceratopsAttack": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
+    "GA_DirectionalTroodonBite": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_DirectionalTyrannosaurusBite": {
+      "chance": 1,
       "multiplier": 1.25
     },
     "GA_DirectionalTyrannosaurusBiteSwimming": {
+      "chance": 1,
       "multiplier": 1.25
     },
     "GA_DirectionalTyrannosaurusMuzzleSwing": {
@@ -257,10 +317,17 @@
       "multiplier": 0
     },
     "GA_GallimimusKickLeft": {
+      "chance": 0,
       "multiplier": 1.5
     },
     "GA_GallimimusKickRight": {
+      "chance": 0,
       "multiplier": 1.5
+    },
+    "GA_KentrosaurusShoulderCheck": {
+      "chance": 0,
+      "multiplier": 1,
+      "nativeDefault": true
     },
     "GA_Lunge": {
       "chance": 1,
@@ -270,11 +337,17 @@
       "chance": 1,
       "multiplier": 2.5
     },
+    "GA_MaiasauraBox": {
+      "chance": 0,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_MaiasauraShove": {
       "chance": 0,
       "multiplier": 1
     },
     "GA_MaiasauraStamp": {
+      "chance": 0,
       "multiplier": 1
     },
     "GA_MaiasauraStomp": {
@@ -297,9 +370,24 @@
       "chance": 1,
       "multiplier": 5
     },
+    "GA_PowerSwingKentrosaurus": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
+    "GA_PowerSwingStegosaurus": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_PteranodonEvadeAttack": {
       "chance": 1,
       "multiplier": 1
+    },
+    "GA_SparEngage": {
+      "chance": 0,
+      "multiplier": 0,
+      "nativeDefault": true
     },
     "GA_SparringFlipDiabloceratops": {
       "chance": 1,
@@ -325,6 +413,11 @@
       "chance": 1,
       "multiplier": 1
     },
+    "GA_ThrashTriceratops": {
+      "chance": 1,
+      "multiplier": 1,
+      "nativeDefault": true
+    },
     "GA_TyrannosaurusFlip": {
       "chance": 0,
       "multiplier": 1
@@ -334,6 +427,7 @@
       "multiplier": 1
     },
     "GA_TyrannosaurusMuzzleSwingTap": {
+      "chance": 0,
       "multiplier": 1
     }
   }
