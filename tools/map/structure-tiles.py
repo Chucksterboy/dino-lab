@@ -11,6 +11,9 @@ from PIL import Image
 
 
 def palette(name):
+    # Keep the dome frame, but let the survey show the paths and water under the glass.
+    if name in ('SM_Dome_Wall_Sloped_Glass', 'SM_Dome_Ceilling_Glass'):
+        return None
     key=name.lower()
     for pattern, rgb in [
         ('glass|skylight',(101,175,182)),('road_line_yellow',(224,183,85)),('road_line',(216,213,188)),

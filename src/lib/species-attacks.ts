@@ -3,6 +3,7 @@ import type { Sample, Species, State } from '../data/types';
 import { moves, speciesMoves, variants } from '../data/attack-guide';
 import effectsCapture from '../data/raw/native-attack-effects.json';
 import { mechanicDamage } from './calculations';
+import { incomingDamageMultiplier } from './nativeCombat';
 
 type BleedEffect = { chance?: number; multiplier?: number };
 const bleedByAbility: Record<string, BleedEffect | undefined> = effectsCapture.effects;
@@ -31,9 +32,9 @@ const pounceStages = [
   {label:'stage 3', base:100},
 ];
 
-function venomAttacks(specimen: Species, growth: number, state: State, opponent?: Opponent): SpeciesAttack[] {
+function venomAttacks(specimen: Species, growth: number, sample: Sample | undefined, opponent?: Opponent): SpeciesAttack[] {
   if (specimen.id !== 'troodon' && specimen.id !== 'dilophosaurus') return [];
-  const power = getSample(specimen, growth, state)?.attackPower;
+  const power = sample?.attackPower;
   // The library shows a reference opponent with defense power 1. The arena resolves the selected target.
   const defense = opponent ? opponent.sample?.defensePower : 1;
   if (power == null || defense == null) return [];
@@ -66,7 +67,12 @@ function venomAttacks(specimen: Species, growth: number, state: State, opponent?
 
 // A shared HP row can belong to several attacks. Only display a bleed setting
 // here when all the linked abilities agree. Variants use their own ability.
-function sharedBleed(abilities: string[]): BleedEffect | undefined {
+function sharedBleed(abilities: string[], row: string): BleedEffect | undefined {
+  // Herrerasaurus now uses the same bite ability for its grounded and falling attacks.
+  if (abilities[0] === 'GA_Bite_Herrerasaurus' && row.startsWith('Damage.Drop')) {
+    const effect = effectsCapture.effects.GA_Bite_Herrerasaurus;
+    return {chance:effect.chance, multiplier:effect.dropMultiplier};
+  }
   const settings = abilities.map(ability => bleedByAbility[ability]);
   const first = settings[0];
   if (!first) return;
@@ -76,17 +82,18 @@ function sharedBleed(abilities: string[]): BleedEffect | undefined {
   };
 }
 
-export function speciesAttacks(specimen: Species, growth: number, bite: number | null, state: State = 'Prime', opponent?: Opponent): SpeciesAttack[] {
+export function speciesAttacks(specimen: Species, growth: number, bite: number | null, state: State = 'Prime', opponent?: Opponent, sample = getSample(specimen, growth, state)): SpeciesAttack[] {
   const options: SpeciesAttack[] = [];
   const byRow = new Map<string, SpeciesAttack>();
+  const defense = incomingDamageMultiplier(opponent?.sample?.defensePower);
 
   function addRow(id: string, row: string, name: string, damage: number | null, abilities: string[], biteRatio?: number) {
     if (damage == null || !Number.isFinite(damage) || damage < 0) return;
     const move = speciesMoves[specimen.id]?.[row] ?? moves[row];
     const entry: SpeciesAttack = {
       id, name: move?.name ?? name, summary: move?.summary ?? 'One contact with the selected attack.',
-      damage, unit: move?.unit ?? 'hit', directional: abilities.some(ability => ability.startsWith('GA_Directional')), biteRatio, abilities,
-      bleed: row.startsWith('Damage.Pounce.') || row === 'Damage.Crush.Pin' ? undefined : sharedBleed(abilities),
+      damage: damage * defense, unit: move?.unit ?? 'hit', directional: abilities.some(ability => ability.startsWith('GA_Directional')), biteRatio, abilities,
+      bleed: row.startsWith('Damage.Pounce.') || row === 'Damage.Crush.Pin' ? undefined : sharedBleed(abilities, row),
     };
     options.push(entry);
     byRow.set(row, entry);
@@ -111,5 +118,6 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
       bleed: bleedByAbility[variant.ability],
     });
   }
-  return [...options, ...venomAttacks(specimen, growth, state, opponent)];
+  // Clones and venom use AttackPower and their own defense calculation exactly once.
+  return [...options, ...venomAttacks(specimen, growth, sample, opponent)];
 }

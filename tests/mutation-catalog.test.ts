@@ -4,9 +4,10 @@ import capture from '../src/data/raw/native-mutations.json';
 import diets from '../src/data/raw/native-diets.json';
 import { mutationCatalog, mutationMatchesDiet } from '../src/data/mutations.ts';
 
-test('every named mutation with a gameplay description has one game-file type and three native effect fields', () => {
+test('every named mutation has a game-file type and only published tier values', () => {
   assert.equal(capture.buildId, diets.buildId);
   assert.equal(capture.sha256, diets.sha256);
+  assert.equal(capture.patch, diets.patch);
   assert.deepEqual(capture.effectFields, ['EffectValue', 'EffectValueLife2', 'EffectValueLife3']);
   assert.equal(capture.records.length, 41);
   assert.equal(new Set(capture.records.map(record => record.name)).size, 41);
@@ -14,10 +15,13 @@ test('every named mutation with a gameplay description has one game-file type an
     assert.ok(record.effect);
     assert.match(record.type, /^(Carnivore|Herbivore|Generic)(Exceptional)?$/);
     assert.equal(typeof record.hasRequirement, 'boolean');
-    assert.equal(record.effectValues.length, 3);
+    const hasTiers = !['Tactile Endurance', 'Gastronomic Regeneration'].includes(record.name);
+    assert.equal(record.effectValues.length, hasTiers ? 3 : 0);
     assert.ok(record.effectValues.every(Number.isFinite));
     assert.ok(record.effectOffset > record.nameOffset);
-    assert.ok(record.typeInitializerOffset > 0 && record.effectInitializerOffset > 0);
+    assert.ok(record.typeInitializerOffset > 0);
+    if (hasTiers) assert.ok(record.effectInitializerOffset && record.effectInitializerOffset > 0);
+    else assert.equal(record.effectInitializerOffset, null);
     const item = mutationCatalog.find(mutation => mutation.name === record.name)!;
     assert.equal(item.requiresUnlock, record.hasRequirement);
     assert.deepEqual(item.values, record.effect.endsWith(', no value') ? [] : record.effectValues);

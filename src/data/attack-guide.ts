@@ -1,4 +1,4 @@
-/** Player-facing descriptions for the balance rows and equipped abilities in build 26990233. */
+/** Player-facing descriptions for the balance rows and equipped abilities in build 27525491. */
 type Move = { name: string; summary: string; unit?: 'tick' | 'impact' };
 
 export const moves: Record<string, Move> = {
@@ -38,7 +38,7 @@ export const moves: Record<string, Move> = {
   'Spit.Damage': {name:'Blinding spit', summary:'Spit at the target’s face to impair its vision.'},
   'Damage.StompFirst': {name:'First stomp impact', summary:'Damage when the stomp first connects.', unit:'impact'},
   'Damage.StompSecond': {name:'Second stomp impact', summary:'Extra damage if the follow-up impact connects.', unit:'impact'},
-  'Damage.Box': {name:'Box', summary:'Strike with the forelimbs while upright.'},
+  'Damage.Box': {name:'Box', summary:'Strike with the forelimbs while upright, even with no stamina left.'},
   'Damage.Shove': {name:'Shove', summary:'Push into a nearby opponent with the body.'},
   'Damage.ForwardSprintShove': {name:'Sprinting shove', summary:'Drive forward into an opponent while sprinting.'},
   'Damage.StampStationary': {name:'Standing stamp', summary:'Stamp down on a target underfoot while stationary.'},
@@ -62,6 +62,13 @@ const hornStrike: Move = {name:'Directional horn strike', summary:'Strike with y
 export const speciesMoves: Record<string, Record<string, Move>> = {
   allosaurus: {'Damage.ClawSwipe': {name:'Claw swipe',summary:'Hold primary attack while running to step into a swipe with the foreclaws and open a bleeding wound.'}},
   austroraptor: {'Damage.AltBite': {name:'Directional strike', summary:'Aim a close-range strike on land.'}},
+  baryonyx: {
+    'Damage.DirectionalSwimming': {name:'Swimming bite', summary:'Aim a bite at the surface or underwater.'},
+    'Damage.DefensivePrimary': {name:'Defensive strike', summary:'Press LMB in defensive stance to strike where you aim.'},
+    'Damage.DefensiveCounter': {name:'Defensive counter', summary:'Counter an incoming attack from defensive stance.'},
+    'Damage.DefensiveLunge': {name:'Defensive lunge', summary:'Press RMB in defensive stance to lunge forward on land.'},
+    'Damage.Lunge': {name:'Water lunge', summary:'Press RMB in water to surge forward and hit prey without pinning it.'},
+  },
   diabloceratops: {'Damage.AltBite': hornStrike},
   dilophosaurus: {
     'Damage.Bite': {name:'Bite', summary:'From 50% growth, bites can cause hallucinations. At stage 3, you can send a clone to attack.'},
@@ -72,12 +79,13 @@ export const speciesMoves: Record<string, Record<string, Move>> = {
   },
   kentrosaurus: {'Damage.Tail':{name:'Directional tail strike', summary:'Aim the spiked tail toward an opponent for a single strike.'}},
   pachycephalosaurus: {'Damage.AltBite':{name:'Directional headbutt', summary:'Swing your domed head at a nearby target.'}},
+  pteranodon: {'Damage.EvadeAttack':{name:'Evasive strike', summary:'Use LMB during an evasive maneuver to strike your target.'}},
   tenontosaurus: {'Damage.Tail':{name:'Tail slam',summary:'Bring the tail down on a target behind you.'}, 'Damage.Claw':{name:'Directional claw strike',summary:'Aim a foreclaw strike at a nearby target.'}},
   triceratops: {'Damage.AltBite': hornStrike},
   troodon: {'Damage.Pounce.PinLoop':{name:'Pinned venom pounce', summary:'Deal repeated damage while holding prey down. Venom buildup is separate.',unit:'tick'}},
   tyrannosaurus: {
     'Damage.Flip':{name:'Jaw flip', summary:'Flip an opponent with your jaws.'},
-    'Damage.Crush':{name:'Crush',summary:'Hold primary attack to lunge and clamp down. A crush can fracture its target, pin smaller or wounded prey, or stagger a similarly sized opponent.'},
+    'Damage.Crush':{name:'Crush',summary:'Hold primary attack to lunge and clamp down within 55° of the camera center. A crush can fracture its target, pin smaller or wounded prey, or stagger a similarly sized opponent.'},
   },
 };
 

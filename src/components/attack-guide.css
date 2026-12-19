@@ -13,3 +13,7 @@
 .capability-facts dt { color: var(--muted); font-size: 12px; }
 .capability-facts dd { margin: 2px 0 0; color: var(--lime); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .arena-damage-scope { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+.bleeding-guide { margin: 12px 0; font-size: 13px; line-height: 1.55; }
+.species-attacks > .bleeding-guide { margin-top: 0; }
+.bleeding-guide summary { color: #ffb7a8; cursor: pointer; width: fit-content; }
+.bleeding-guide p { margin: 6px 0; color: var(--muted); }

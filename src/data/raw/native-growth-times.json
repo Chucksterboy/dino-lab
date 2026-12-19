@@ -1,0 +1,462 @@
+{
+  "buildId": 27525491,
+  "patch": "0.22.198",
+  "source": "TheIsle/Binaries/Win64/TheIsleClient-Win64-Shipping.exe",
+  "sha256": "8919f83838ab3808de1fdcadbab90f6d5d02339f15f64298af31a6ce04562f88",
+  "fields": [
+    "HatchlingGrowthTimeMinutes",
+    "JuvenileGrowthTimeMinutes",
+    "SubadultGrowthTimeMinutes",
+    "AdultGrowthTimeMinutes"
+  ],
+  "aging": {
+    "prime": {
+      "plateauFraction": 0.3,
+      "declineFraction": 0.35
+    },
+    "standard": {
+      "plateauFraction": 0.2,
+      "declineFraction": 0.25
+    }
+  },
+  "evidence": {
+    "ageFunction": "GetAgingAlpha",
+    "ageFunctionOffset": 96734592,
+    "updateIntervalSeconds": 60,
+    "timeUnit": "minutes",
+    "plateauAndDecline": "Fractions of the sum of all four stage times. Positive balance rows take priority over these client defaults.",
+    "fields": "Offsets identify the class defaults in the client. Blueprint overrides replace individual stage durations in minutes."
+  },
+  "records": [
+    {
+      "name": "Allosaurus",
+      "minutes": [
+        60,
+        120,
+        200,
+        220
+      ],
+      "totalMinutes": 600,
+      "offsets": [
+        96243165,
+        96243221,
+        96243232,
+        96243250
+      ]
+    },
+    {
+      "name": "Austroraptor",
+      "minutes": [
+        22,
+        45,
+        90,
+        110
+      ],
+      "totalMinutes": 267,
+      "offsets": [
+        96246972,
+        96246998,
+        96247009,
+        96247020
+      ]
+    },
+    {
+      "name": "Baryonyx",
+      "minutes": [
+        35,
+        60,
+        140,
+        160
+      ],
+      "totalMinutes": 395,
+      "offsets": [
+        96254128,
+        96254216,
+        96254227,
+        96254238
+      ]
+    },
+    {
+      "name": "Beipiaosaurus",
+      "minutes": [
+        20,
+        40,
+        70,
+        90
+      ],
+      "totalMinutes": 220,
+      "offsets": [
+        96454153,
+        96454239,
+        96454250,
+        96454261
+      ]
+    },
+    {
+      "name": "Carnotaurus",
+      "minutes": [
+        40,
+        90,
+        120,
+        210
+      ],
+      "totalMinutes": 460,
+      "offsets": [
+        96461117,
+        96461175,
+        96461193,
+        96461207
+      ]
+    },
+    {
+      "name": "Ceratosaurus",
+      "minutes": [
+        30,
+        60,
+        120,
+        150
+      ],
+      "totalMinutes": 360,
+      "offsets": [
+        96465024,
+        96465098,
+        96465108,
+        96465118
+      ]
+    },
+    {
+      "name": "Deinosuchus",
+      "minutes": [
+        33,
+        200,
+        500,
+        650
+      ],
+      "totalMinutes": 1383,
+      "offsets": [
+        96468261,
+        96468343,
+        96468353,
+        96468363
+      ]
+    },
+    {
+      "name": "Diabloceratops",
+      "minutes": [
+        45,
+        90,
+        140,
+        190
+      ],
+      "totalMinutes": 465,
+      "offsets": [
+        96471431,
+        96471510,
+        96471520,
+        96471530
+      ]
+    },
+    {
+      "name": "Dilophosaurus",
+      "minutes": [
+        20,
+        60,
+        120,
+        160
+      ],
+      "totalMinutes": 360,
+      "offsets": [
+        96475966,
+        96476040,
+        96476050,
+        96476060
+      ]
+    },
+    {
+      "name": "Dryosaurus",
+      "minutes": [
+        20,
+        45,
+        90,
+        110
+      ],
+      "totalMinutes": 265,
+      "offsets": [
+        96478273,
+        96478329,
+        96478339,
+        96478349
+      ]
+    },
+    {
+      "name": "Gallimimus",
+      "minutes": [
+        15,
+        80,
+        110,
+        120
+      ],
+      "totalMinutes": 325,
+      "offsets": [
+        96481089,
+        96481157,
+        96481167,
+        96481177
+      ]
+    },
+    {
+      "name": "Herrerasaurus",
+      "minutes": [
+        25,
+        50,
+        110,
+        140
+      ],
+      "totalMinutes": 325,
+      "offsets": [
+        96484507,
+        96484566,
+        96484576,
+        96484586
+      ]
+    },
+    {
+      "name": "Hypsilophodon",
+      "minutes": [
+        20,
+        20,
+        30,
+        40
+      ],
+      "totalMinutes": 110,
+      "offsets": [
+        96487149,
+        96487220,
+        96487234,
+        96487245
+      ]
+    },
+    {
+      "name": "Kentrosaurus",
+      "minutes": [
+        33,
+        100,
+        120,
+        140
+      ],
+      "totalMinutes": 393,
+      "offsets": [
+        96490967,
+        96491029,
+        96491039,
+        96652452
+      ],
+      "overrides": [
+        {
+          "field": "JuvenileGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Kentrosaurus/BP_Kentrosaurus.uasset",
+          "offset": 12757
+        },
+        {
+          "field": "SubadultGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Kentrosaurus/BP_Kentrosaurus.uasset",
+          "offset": 12761
+        },
+        {
+          "field": "AdultGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Kentrosaurus/BP_Kentrosaurus.uasset",
+          "offset": 12765
+        }
+      ]
+    },
+    {
+      "name": "Maiasaura",
+      "minutes": [
+        30,
+        100,
+        140,
+        150
+      ],
+      "totalMinutes": 420,
+      "offsets": [
+        96496985,
+        96497041,
+        96497051,
+        96497061
+      ]
+    },
+    {
+      "name": "Omniraptor",
+      "minutes": [
+        25,
+        60,
+        120,
+        150
+      ],
+      "totalMinutes": 355,
+      "offsets": [
+        96500280,
+        96500354,
+        96500364,
+        96500374
+      ]
+    },
+    {
+      "name": "Oviraptor",
+      "minutes": [
+        25,
+        50,
+        110,
+        120
+      ],
+      "totalMinutes": 305,
+      "offsets": [
+        96503470,
+        96503531,
+        96503541,
+        96503551
+      ]
+    },
+    {
+      "name": "Pachycephalosaurus",
+      "minutes": [
+        25,
+        50,
+        140,
+        160
+      ],
+      "totalMinutes": 375,
+      "offsets": [
+        96505830,
+        96505876,
+        96505917,
+        96505942
+      ]
+    },
+    {
+      "name": "Pteranodon",
+      "minutes": [
+        20,
+        40,
+        90,
+        120
+      ],
+      "totalMinutes": 270,
+      "offsets": [
+        96513490,
+        96513530,
+        96513576,
+        96513586
+      ]
+    },
+    {
+      "name": "Stegosaurus",
+      "minutes": [
+        45,
+        180,
+        405,
+        445
+      ],
+      "totalMinutes": 1075,
+      "offsets": [
+        96517619,
+        96517661,
+        96517712,
+        96517722
+      ],
+      "overrides": [
+        {
+          "field": "JuvenileGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Stegosaurus/BP_Stegosaurus.uasset",
+          "offset": 12833
+        },
+        {
+          "field": "SubadultGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Stegosaurus/BP_Stegosaurus.uasset",
+          "offset": 12837
+        },
+        {
+          "field": "AdultGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Stegosaurus/BP_Stegosaurus.uasset",
+          "offset": 12841
+        }
+      ]
+    },
+    {
+      "name": "Tenontosaurus",
+      "minutes": [
+        20,
+        90,
+        110,
+        120
+      ],
+      "totalMinutes": 340,
+      "offsets": [
+        96521869,
+        96521912,
+        96521959,
+        96521969
+      ],
+      "overrides": [
+        {
+          "field": "SubadultGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Tenontosaurus/BP_Tenontosaurus.uasset",
+          "offset": 12841
+        },
+        {
+          "field": "AdultGrowthTimeMinutes",
+          "asset": "TheIsle/Content/TheIsle/Core/Characters/Dinosaurs/Tenontosaurus/BP_Tenontosaurus.uasset",
+          "offset": 12845
+        }
+      ]
+    },
+    {
+      "name": "Triceratops",
+      "minutes": [
+        60,
+        200,
+        640,
+        850
+      ],
+      "totalMinutes": 1750,
+      "offsets": [
+        96524506,
+        96524561,
+        96524604,
+        96524651
+      ]
+    },
+    {
+      "name": "Troodon",
+      "minutes": [
+        20,
+        40,
+        60,
+        70
+      ],
+      "totalMinutes": 190,
+      "offsets": [
+        96528270,
+        96528280,
+        96528290,
+        96528300
+      ]
+    },
+    {
+      "name": "Tyrannosaurus",
+      "minutes": [
+        70,
+        613,
+        840,
+        610
+      ],
+      "totalMinutes": 2133,
+      "offsets": [
+        96531256,
+        96531267,
+        96531278,
+        96531289
+      ]
+    }
+  ]
+}

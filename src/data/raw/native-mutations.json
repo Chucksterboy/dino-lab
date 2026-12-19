@@ -1,8 +1,8 @@
 {
-  "buildId": 26990233,
-  "patch": "0.22.164",
+  "buildId": 27525491,
+  "patch": "0.22.198",
   "source": "TheIsle/Binaries/Win64/TheIsleClient-Win64-Shipping.exe",
-  "sha256": "885f7af2ff4e8e04e1cd26de54ed1742304ab3583fb5c6730a9c075255e38673",
+  "sha256": "8919f83838ab3808de1fdcadbab90f6d5d02339f15f64298af31a6ce04562f88",
   "typeField": "ETIMutationTypes",
   "effectFields": [
     "EffectValue",
@@ -13,8 +13,8 @@
     {
       "name": "Hemomania",
       "effect": "Do extra damage on a bleeding target",
-      "nameOffset": 166588008,
-      "effectOffset": 166588040,
+      "nameOffset": 167096040,
+      "effectOffset": 167096056,
       "type": "Carnivore",
       "hasRequirement": false,
       "effectValues": [
@@ -22,14 +22,14 @@
         0.07,
         0.1
       ],
-      "typeInitializerOffset": 17221206,
-      "effectInitializerOffset": 97288126
+      "typeInitializerOffset": 17221782,
+      "effectInitializerOffset": 97629235
     },
     {
       "name": "Hematophagy",
       "effect": "Restore some thirst when eating",
-      "nameOffset": 166588080,
-      "effectOffset": 166588096,
+      "nameOffset": 167096096,
+      "effectOffset": 167096112,
       "type": "Carnivore",
       "hasRequirement": false,
       "effectValues": [
@@ -37,14 +37,14 @@
         0.25,
         0.35
       ],
-      "typeInitializerOffset": 17221279,
-      "effectInitializerOffset": 97288224
+      "typeInitializerOffset": 17221855,
+      "effectInitializerOffset": 97629333
     },
     {
       "name": "Accelerated Prey Drive",
       "effect": "Deal more damage to animals with low health",
-      "nameOffset": 166588128,
-      "effectOffset": 166588152,
+      "nameOffset": 167096144,
+      "effectOffset": 167096168,
       "type": "Carnivore",
       "hasRequirement": false,
       "effectValues": [
@@ -52,14 +52,14 @@
         0.15,
         0.2
       ],
-      "typeInitializerOffset": 17221348,
-      "effectInitializerOffset": 97288322
+      "typeInitializerOffset": 17221924,
+      "effectInitializerOffset": 97629431
     },
     {
       "name": "Osteophagic",
       "effect": "Able to consume bones to regenerate fractures faster",
-      "nameOffset": 166588200,
-      "effectOffset": 166588216,
+      "nameOffset": 167096216,
+      "effectOffset": 167096232,
       "type": "Carnivore",
       "hasRequirement": true,
       "effectValues": [
@@ -67,14 +67,14 @@
         0.2,
         0.3
       ],
-      "typeInitializerOffset": 17221415,
-      "effectInitializerOffset": 97288714
+      "typeInitializerOffset": 17221991,
+      "effectInitializerOffset": 97629823
     },
     {
       "name": "Xerocole Adaptation",
       "effect": "Gain some water when eating plants",
-      "nameOffset": 166588272,
-      "effectOffset": 166588296,
+      "nameOffset": 167096288,
+      "effectOffset": 167096312,
       "type": "Herbivore",
       "hasRequirement": false,
       "effectValues": [
@@ -82,14 +82,14 @@
         0.2,
         0.25
       ],
-      "typeInitializerOffset": 17221482,
-      "effectInitializerOffset": 97288420
+      "typeInitializerOffset": 17222058,
+      "effectInitializerOffset": 97629529
     },
     {
       "name": "Hypervigilance",
       "effect": "Increases camera angles when eating and drinking. Increases footsteps audio from others",
-      "nameOffset": 166588336,
-      "effectOffset": 166588352,
+      "nameOffset": 167096352,
+      "effectOffset": 167096368,
       "type": "Herbivore",
       "hasRequirement": false,
       "effectValues": [
@@ -97,14 +97,14 @@
         0.6,
         0.7
       ],
-      "typeInitializerOffset": 17221549,
-      "effectInitializerOffset": 97288518
+      "typeInitializerOffset": 17222125,
+      "effectInitializerOffset": 97629627
     },
     {
       "name": "Truculency",
       "effect": "Bucking has a higher chance to dismount latched animals",
-      "nameOffset": 166588440,
-      "effectOffset": 166588456,
+      "nameOffset": 167096456,
+      "effectOffset": 167096472,
       "type": "Herbivore",
       "hasRequirement": false,
       "effectValues": [
@@ -112,14 +112,14 @@
         0.1,
         0.15
       ],
-      "typeInitializerOffset": 17221610,
-      "effectInitializerOffset": 97288616
+      "typeInitializerOffset": 17222186,
+      "effectInitializerOffset": 97629725
     },
     {
       "name": "Photosynthetic Regeneration",
       "effect": "Regenerates stamina faster during the day",
-      "nameOffset": 166588512,
-      "effectOffset": 166588544,
+      "nameOffset": 167096528,
+      "effectOffset": 167096560,
       "type": "Herbivore",
       "hasRequirement": false,
       "effectValues": [
@@ -127,14 +127,14 @@
         0.15,
         0.2
       ],
-      "typeInitializerOffset": 17221683,
-      "effectInitializerOffset": 97288812
+      "typeInitializerOffset": 17222259,
+      "effectInitializerOffset": 97629921
     },
     {
       "name": "Cellular Regeneration",
       "effect": "Recovers health slightly faster",
-      "nameOffset": 166588592,
-      "effectOffset": 166588616,
+      "nameOffset": 167096608,
+      "effectOffset": 167096632,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -142,14 +142,14 @@
         0.15,
         0.25
       ],
-      "typeInitializerOffset": 17221750,
-      "effectInitializerOffset": 97288910
+      "typeInitializerOffset": 17222326,
+      "effectInitializerOffset": 97630019
     },
     {
       "name": "Advanced Gestation",
       "effect": "Faster Egg Gestation/Incubation/Cooldown Rate",
-      "nameOffset": 166588648,
-      "effectOffset": 166588672,
+      "nameOffset": 167096664,
+      "effectOffset": 167096688,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -157,14 +157,14 @@
         0.75,
         1
       ],
-      "typeInitializerOffset": 17221826,
-      "effectInitializerOffset": 97289008
+      "typeInitializerOffset": 17222402,
+      "effectInitializerOffset": 97630117
     },
     {
       "name": "Sustained Hydration",
       "effect": "Your water drains more slowly",
-      "nameOffset": 166588720,
-      "effectOffset": 166588744,
+      "nameOffset": 167096736,
+      "effectOffset": 167096760,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -172,14 +172,14 @@
         0.25,
         0.3
       ],
-      "typeInitializerOffset": 17221911,
-      "effectInitializerOffset": 97289106
+      "typeInitializerOffset": 17222487,
+      "effectInitializerOffset": 97630215
     },
     {
       "name": "Enlarged meniscus",
       "effect": "Fall damage hits stamina before draining health, no value",
-      "nameOffset": 166588776,
-      "effectOffset": 166588800,
+      "nameOffset": 167096792,
+      "effectOffset": 167096816,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -187,14 +187,14 @@
         1,
         1
       ],
-      "typeInitializerOffset": 17221996,
-      "effectInitializerOffset": 97289204
+      "typeInitializerOffset": 17222572,
+      "effectInitializerOffset": 97630313
     },
     {
       "name": "Efficient Digestion",
       "effect": "Your food drains more slowly",
-      "nameOffset": 166588864,
-      "effectOffset": 166588888,
+      "nameOffset": 167096880,
+      "effectOffset": 167096904,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -202,14 +202,14 @@
         0.25,
         0.3
       ],
-      "typeInitializerOffset": 17222081,
-      "effectInitializerOffset": 97289302
+      "typeInitializerOffset": 17222657,
+      "effectInitializerOffset": 97630411
     },
     {
       "name": "Featherweight",
       "effect": "Your footprints fade much faster",
-      "nameOffset": 166588920,
-      "effectOffset": 166588936,
+      "nameOffset": 167096936,
+      "effectOffset": 167096952,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -217,14 +217,14 @@
         0.35,
         0.5
       ],
-      "typeInitializerOffset": 17222166,
-      "effectInitializerOffset": 97289400
+      "typeInitializerOffset": 17222742,
+      "effectInitializerOffset": 97630509
     },
     {
       "name": "Osteosclerosis",
       "effect": "Resist or Reduce Fracture damage",
-      "nameOffset": 166589032,
-      "effectOffset": 166589048,
+      "nameOffset": 167096992,
+      "effectOffset": 167097008,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -232,14 +232,14 @@
         0.25,
         0.3
       ],
-      "typeInitializerOffset": 17222251,
-      "effectInitializerOffset": 97289498
+      "typeInitializerOffset": 17222827,
+      "effectInitializerOffset": 97630607
     },
     {
       "name": "Wader",
       "effect": "Less hindered when wading through shallow water",
-      "nameOffset": 166589096,
-      "effectOffset": 166589104,
+      "nameOffset": 167097044,
+      "effectOffset": 167097056,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -247,14 +247,14 @@
         0.5,
         0.75
       ],
-      "typeInitializerOffset": 17222336,
-      "effectInitializerOffset": 97289596
+      "typeInitializerOffset": 17222912,
+      "effectInitializerOffset": 97630705
     },
     {
       "name": "Epidermal Fibrosis",
       "effect": "Increase bleed resistance",
-      "nameOffset": 166589152,
-      "effectOffset": 166589176,
+      "nameOffset": 167097336,
+      "effectOffset": 167097360,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -262,14 +262,14 @@
         0.2,
         0.25
       ],
-      "typeInitializerOffset": 17222421,
-      "effectInitializerOffset": 97289694
+      "typeInitializerOffset": 17222997,
+      "effectInitializerOffset": 97630803
     },
     {
       "name": "Congenital Hypoalgesia",
       "effect": "Reduce incoming damage when fighting larger species",
-      "nameOffset": 166589208,
-      "effectOffset": 166589232,
+      "nameOffset": 167097392,
+      "effectOffset": 167097416,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -277,14 +277,14 @@
         0.2,
         0.25
       ],
-      "typeInitializerOffset": 17222506,
-      "effectInitializerOffset": 97289792
+      "typeInitializerOffset": 17223082,
+      "effectInitializerOffset": 97630901
     },
     {
       "name": "Photosynthetic Tissue",
       "effect": "Faster health / locked health recovery during the day",
-      "nameOffset": 166589288,
-      "effectOffset": 166589312,
+      "nameOffset": 167097472,
+      "effectOffset": 167097496,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -292,14 +292,14 @@
         0.07,
         0.1
       ],
-      "typeInitializerOffset": 17222591,
-      "effectInitializerOffset": 97289890
+      "typeInitializerOffset": 17223167,
+      "effectInitializerOffset": 97630999
     },
     {
       "name": "Nocturnal",
       "effect": "Faster health / locked health recovery during the night",
-      "nameOffset": 166589368,
-      "effectOffset": 166589384,
+      "nameOffset": 167097552,
+      "effectOffset": 167097568,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -307,14 +307,14 @@
         0.07,
         0.1
       ],
-      "typeInitializerOffset": 17222676,
-      "effectInitializerOffset": 97289988
+      "typeInitializerOffset": 17223252,
+      "effectInitializerOffset": 97631097
     },
     {
       "name": "Hydroregenerative",
       "effect": "Recover health faster during rain",
-      "nameOffset": 166589440,
-      "effectOffset": 166589464,
+      "nameOffset": 167097624,
+      "effectOffset": 167097648,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -322,14 +322,14 @@
         0.5,
         0.75
       ],
-      "typeInitializerOffset": 17222761,
-      "effectInitializerOffset": 97290086
+      "typeInitializerOffset": 17223337,
+      "effectInitializerOffset": 97631195
     },
     {
       "name": "Increased Inspiratory Capacity",
       "effect": "Increased O2 capacity",
-      "nameOffset": 166589504,
-      "effectOffset": 166589536,
+      "nameOffset": 167097688,
+      "effectOffset": 167097720,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -337,14 +337,14 @@
         0.2,
         0.25
       ],
-      "typeInitializerOffset": 17222846,
-      "effectInitializerOffset": 97290184
+      "typeInitializerOffset": 17223422,
+      "effectInitializerOffset": 97631293
     },
     {
       "name": "Hydrodynamic",
       "effect": "Increased swimming speed",
-      "nameOffset": 166589560,
-      "effectOffset": 166589576,
+      "nameOffset": 167097744,
+      "effectOffset": 167097760,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -352,14 +352,14 @@
         0.2,
         0.25
       ],
-      "typeInitializerOffset": 17222931,
-      "effectInitializerOffset": 97290282
+      "typeInitializerOffset": 17223507,
+      "effectInitializerOffset": 97631391
     },
     {
       "name": "Submerged Optical Retention",
       "effect": "Increased underwater vision range",
-      "nameOffset": 166589608,
-      "effectOffset": 166589640,
+      "nameOffset": 167097792,
+      "effectOffset": 167097824,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -367,14 +367,14 @@
         0.1,
         0.2
       ],
-      "typeInitializerOffset": 17223016,
-      "effectInitializerOffset": 97290380
+      "typeInitializerOffset": 17223592,
+      "effectInitializerOffset": 97631489
     },
     {
       "name": "Reabsorption",
       "effect": "Recover a small amount of water during the rainy weather or while swimming in drinkable water",
-      "nameOffset": 166589680,
-      "effectOffset": 166589696,
+      "nameOffset": 167097864,
+      "effectOffset": 167097904,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -382,14 +382,14 @@
         2,
         3
       ],
-      "typeInitializerOffset": 17223101,
-      "effectInitializerOffset": 97290478
+      "typeInitializerOffset": 17223677,
+      "effectInitializerOffset": 97631587
     },
     {
       "name": "Enhanced Digestion",
       "effect": "Decrease nutrition decay rate",
-      "nameOffset": 166589792,
-      "effectOffset": 166589816,
+      "nameOffset": 167098000,
+      "effectOffset": 167098024,
       "type": "Generic",
       "hasRequirement": true,
       "effectValues": [
@@ -397,14 +397,14 @@
         0.15,
         0.25
       ],
-      "typeInitializerOffset": 17223186,
-      "effectInitializerOffset": 97290576
+      "typeInitializerOffset": 17223762,
+      "effectInitializerOffset": 97631685
     },
     {
       "name": "Reinforced Tendons",
       "effect": "Jumping costs less stamina",
-      "nameOffset": 166589864,
-      "effectOffset": 166589888,
+      "nameOffset": 167098056,
+      "effectOffset": 167098080,
       "type": "Generic",
       "hasRequirement": true,
       "effectValues": [
@@ -412,14 +412,14 @@
         0.35,
         0.5
       ],
-      "typeInitializerOffset": 17223265,
-      "effectInitializerOffset": 97290674
+      "typeInitializerOffset": 17223841,
+      "effectInitializerOffset": 97631783
     },
     {
       "name": "Reniculate Kidneys",
       "effect": "Can drink saltwater, no value",
-      "nameOffset": 166589920,
-      "effectOffset": 166589944,
+      "nameOffset": 167098112,
+      "effectOffset": 167098136,
       "type": "Generic",
       "hasRequirement": true,
       "effectValues": [
@@ -427,14 +427,14 @@
         1,
         1
       ],
-      "typeInitializerOffset": 17223356,
-      "effectInitializerOffset": 97290772
+      "typeInitializerOffset": 17223932,
+      "effectInitializerOffset": 97631881
     },
     {
       "name": "Multichambered Lungs",
       "effect": "Reduce stamina regeneration threshold",
-      "nameOffset": 166589976,
-      "effectOffset": 166590000,
+      "nameOffset": 167098168,
+      "effectOffset": 167098192,
       "type": "Generic",
       "hasRequirement": true,
       "effectValues": [
@@ -442,14 +442,14 @@
         0.1,
         0.15
       ],
-      "typeInitializerOffset": 17223441,
-      "effectInitializerOffset": 97290870
+      "typeInitializerOffset": 17224017,
+      "effectInitializerOffset": 97631979
     },
     {
       "name": "Infrasound Communication",
       "effect": "Make significantly less noise when talking in chat",
-      "nameOffset": 166590040,
-      "effectOffset": 166590072,
+      "nameOffset": 167098232,
+      "effectOffset": 167098264,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -457,14 +457,14 @@
         0.6,
         0.7
       ],
-      "typeInitializerOffset": 17223526,
-      "effectInitializerOffset": 97290968
+      "typeInitializerOffset": 17224102,
+      "effectInitializerOffset": 97632077
     },
     {
       "name": "Sequential Hermaphroditism",
       "effect": "Taking this mutation will change your asset sex. Does not inherit by offspring, no value",
-      "nameOffset": 166590128,
-      "effectOffset": 166590160,
+      "nameOffset": 167098320,
+      "effectOffset": 167098352,
       "type": "Generic",
       "hasRequirement": false,
       "effectValues": [
@@ -472,14 +472,14 @@
         1,
         1
       ],
-      "typeInitializerOffset": 17223611,
-      "effectInitializerOffset": 97291066
+      "typeInitializerOffset": 17224187,
+      "effectInitializerOffset": 97632175
     },
     {
       "name": "Augmented Tapetum",
       "effect": "Have increased vision at night",
-      "nameOffset": 166590336,
-      "effectOffset": 166590360,
+      "nameOffset": 167098528,
+      "effectOffset": 167098552,
       "type": "CarnivoreExceptional",
       "hasRequirement": true,
       "effectValues": [
@@ -487,14 +487,14 @@
         2,
         3
       ],
-      "typeInitializerOffset": 17223860,
-      "effectInitializerOffset": 97291360
+      "typeInitializerOffset": 17224436,
+      "effectInitializerOffset": 97632469
     },
     {
       "name": "Cannibalistic",
       "effect": "For species that are not, by default, cannibals. Adds their own species as a preferred prey for nutrients, no value",
-      "nameOffset": 166590392,
-      "effectOffset": 166590416,
+      "nameOffset": 167098584,
+      "effectOffset": 167098608,
       "type": "CarnivoreExceptional",
       "hasRequirement": false,
       "effectValues": [
@@ -502,14 +502,14 @@
         1,
         1
       ],
-      "typeInitializerOffset": 17223951,
-      "effectInitializerOffset": 97291458
+      "typeInitializerOffset": 17224527,
+      "effectInitializerOffset": 97632567
     },
     {
       "name": "Hypermetabolic Inanition",
       "effect": "The less hunger you have, the more damage you deal",
-      "nameOffset": 166590536,
-      "effectOffset": 166590608,
+      "nameOffset": 167098760,
+      "effectOffset": 167098792,
       "type": "CarnivoreExceptional",
       "hasRequirement": false,
       "effectValues": [
@@ -517,14 +517,14 @@
         0.2,
         0.25
       ],
-      "typeInitializerOffset": 17224036,
-      "effectInitializerOffset": 97291556
+      "typeInitializerOffset": 17224612,
+      "effectInitializerOffset": 97632665
     },
     {
       "name": "Barometric Sensitivity",
       "effect": "Receive an indication prior to storms or droughts, no value",
-      "nameOffset": 166590664,
-      "effectOffset": 166590688,
+      "nameOffset": 167098848,
+      "effectOffset": 167098872,
       "type": "HerbivoreExceptional",
       "hasRequirement": false,
       "effectValues": [
@@ -532,14 +532,14 @@
         1,
         1
       ],
-      "typeInitializerOffset": 17224121,
-      "effectInitializerOffset": 97291654
+      "typeInitializerOffset": 17224697,
+      "effectInitializerOffset": 97632763
     },
     {
       "name": "Social Behavior",
       "effect": "Increased group size. Only applies to group leader",
-      "nameOffset": 166590752,
-      "effectOffset": 166590768,
+      "nameOffset": 167098936,
+      "effectOffset": 167098952,
       "type": "HerbivoreExceptional",
       "hasRequirement": false,
       "effectValues": [
@@ -547,44 +547,36 @@
         2,
         3
       ],
-      "typeInitializerOffset": 17224206,
-      "effectInitializerOffset": 97291752
+      "typeInitializerOffset": 17224782,
+      "effectInitializerOffset": 97632861
     },
     {
       "name": "Tactile Endurance",
       "effect": "Convert incoming damage to stamina",
-      "nameOffset": 166590824,
-      "effectOffset": 166590864,
+      "nameOffset": 167099008,
+      "effectOffset": 167099120,
       "type": "HerbivoreExceptional",
       "hasRequirement": false,
-      "effectValues": [
-        0.25,
-        0.35,
-        0.5
-      ],
-      "typeInitializerOffset": 17224291,
-      "effectInitializerOffset": 97291850
+      "effectValues": [],
+      "typeInitializerOffset": 17224867,
+      "effectInitializerOffset": null
     },
     {
       "name": "Gastronomic Regeneration",
       "effect": "Eating restores a small amount of health",
-      "nameOffset": 166590904,
-      "effectOffset": 166590936,
+      "nameOffset": 167099160,
+      "effectOffset": 167099192,
       "type": "GenericExceptional",
       "hasRequirement": false,
-      "effectValues": [
-        0.05,
-        0.1,
-        0.15
-      ],
-      "typeInitializerOffset": 17224376,
-      "effectInitializerOffset": 97291948
+      "effectValues": [],
+      "typeInitializerOffset": 17224952,
+      "effectInitializerOffset": null
     },
     {
       "name": "Heightened Ghrelin",
       "effect": "Increase overeating capacity by a large amount",
-      "nameOffset": 166590984,
-      "effectOffset": 166591008,
+      "nameOffset": 167099240,
+      "effectOffset": 167099264,
       "type": "GenericExceptional",
       "hasRequirement": true,
       "effectValues": [
@@ -592,14 +584,14 @@
         0.5,
         0.75
       ],
-      "typeInitializerOffset": 17224461,
-      "effectInitializerOffset": 97292046
+      "typeInitializerOffset": 17225037,
+      "effectInitializerOffset": 97632959
     },
     {
       "name": "Prolific Reproduction",
       "effect": "Your babies have increased health and stamina regen. Your babies require less food. Your babies grow faster",
-      "nameOffset": 166591056,
-      "effectOffset": 166591088,
+      "nameOffset": 167099312,
+      "effectOffset": 167099344,
       "type": "GenericExceptional",
       "hasRequirement": false,
       "effectValues": [
@@ -607,14 +599,14 @@
         0.15,
         0.2
       ],
-      "typeInitializerOffset": 17224546,
-      "effectInitializerOffset": 97292144
+      "typeInitializerOffset": 17225122,
+      "effectInitializerOffset": 97633057
     },
     {
       "name": "Parthenogenesis",
       "effect": "Allows the player to nest without a mate, no value",
-      "nameOffset": 166591200,
-      "effectOffset": 166591216,
+      "nameOffset": 167099456,
+      "effectOffset": 167099472,
       "type": "GenericExceptional",
       "hasRequirement": false,
       "effectValues": [
@@ -622,8 +614,8 @@
         1,
         1
       ],
-      "typeInitializerOffset": 17224628,
-      "effectInitializerOffset": 97292242
+      "typeInitializerOffset": 17225204,
+      "effectInitializerOffset": 97633155
     }
   ]
 }

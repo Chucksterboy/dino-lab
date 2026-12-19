@@ -1,6 +1,12 @@
-# Mutation rules in EVRIMA 0.22.164
+# Mutation rules in EVRIMA 0.22.198
 
-The Windows client for Steam build 26990233 registers 41 mutations. The accompanying capture records their names, native descriptions, groups, unlock flags and three default magnitudes. To interpret a magnitude, follow the named mutation from its registration to the calculation that uses it. All three columns in the app follow the order Default, Entombed 1, Entombed 2. [Native mutation records](../src/data/raw/native-mutations.json)
+The [Windows client capture](../src/data/raw/native-mutations.json) for Steam build 27525491 contains 41 named mutations with descriptions, groups and unlock flags. The native table supplies three values for 39 entries. The guide shows Default, Entombed 1 and Entombed 2 for effects with a measured strength. Switches have no strength list. Tactile Endurance and Gastronomic Regeneration still have gameplay checks, but this build omits their default tier values. The guide leaves those numbers out.
+
+The [official patch notes](https://store.steampowered.com/news/app/376210/view/762960796751758000?l=english) place the Prime eligibility deadline at 75% growth and the fourth mutation unlock at 100% for Prime Elders. Players can entomb at 100%. Infertility begins after aging finishes. The developers report that duplicate inheritance may still occur when both parents have the same mutation in different slots.
+
+## Blood loss
+
+Epidermal Fibrosis adds 15, 20 or 25 percentage points to bleed resistance. The bleed multiplier cannot fall below zero. This affects blood loss from wounds and leaves the initial hit unchanged. Losing 10% of the blood pool costs 3.3% of maximum HP. Hemomania separately checks for an active bleed before a hit.
 
 ## Damage on a hit
 
@@ -21,8 +27,9 @@ Combat Arena models food from 0% to 100%. The native damage function subtracts t
 
 | Effect or unlock | What the client checks |
 | --- | --- |
-| Gastronomic Regeneration | Feeding can apply healing when current food is strictly below 95% of capacity. The feeding effect uses current weight times 0.05, 0.10 or 0.15. |
-| Tactile Endurance | Incoming damage divided by max HP determines the fraction of max stamina restored. The fraction is capped at 25%, 35% or 50% per hit. Current stamina is capped at max stamina. |
+| Gastronomic Regeneration | Feeding can heal when food is strictly below 95% of capacity. The amount depends on current weight and the active coefficient. |
+| Tactile Endurance | Incoming damage divided by maximum HP determines the fraction of maximum stamina restored, up to the active cap. Current stamina cannot exceed its maximum. |
+| Truculency | Adds 5, 10 or 15 percentage points to the bucking chance. A buck can still fail. |
 | Multichambered Lungs | Stamina regeneration uses three thresholds of 20%, 40% and 60%. The equipped tier subtracts 5, 10 or 15 percentage points from each. The unlock requires 200,000 units of accumulated travel, or 2 km. |
 | Advanced Gestation | Incubation time uses the species’ egg incubation time and multiplier, multiplied by `clamp(1 − tier value, 0.10, 1)`. This leaves 50%, 25% or 10% of the normal incubation time. |
 | Enhanced Digestion | At least one diet nutrient must remain for the unlock counter to advance. It unlocks at 3,600 qualifying updates. |
@@ -32,16 +39,14 @@ Combat Arena models food from 0% to 100%. The native damage function subtracts t
 
 ## Checking a future build
 
-The inspected executable was `TheIsleClient-Win64-Shipping.exe`, SHA-256 `885f7af2ff4e8e04e1cd26de54ed1742304ab3583fb5c6730a9c075255e38673`. These image-relative addresses identify the checks in this build.
+The inspected executable was `TheIsleClient-Win64-Shipping.exe`, SHA-256 `8919f83838ab3808de1fdcadbab90f6d5d02339f15f64298af31a6ce04562f88`. These image-relative addresses identify the checks in build 27525491.
 
 | Check | Native location |
 | --- | --- |
-| Outgoing damage and weight defense | `0x5DBF350` through `0x5DBF580` |
-| Stamina returned after a hit | `0x5D91B4B` through `0x5D91C08` |
-| Food cutoff in one of four feeding callbacks | `0x5A894CC` through `0x5A894F3` |
-| Stamina thresholds and travel unlock | `0x5DA9245`, `0x5DDC7A6` |
-| Incubation duration | `0x5C15C99` through `0x5C15CE9` |
-| Nutrient and fullness unlock counters | `0x5DABF64`, `0x5DB4E2F` |
-| Nighttime kill credit | `0x5DC5539` through `0x5DC564E` |
+| Registration and default values | `0x106D240` and `0x5D1BE33` |
+| Stamina returned after a hit | `0x5E0BD77` through `0x5E0BE10` |
+| Food cutoff in four feeding callbacks | `0x5AB0B40`, `0x5ABC74A`, `0x5ABD118`, `0x5ABDBDD` |
+| Bleed resistance | `0x5E130A2` and `0x5E14DCF` |
+| Bucking chance | `0x5AEBA48` through `0x5AEBA86` |
 
 Recheck the consumers when the client fingerprint changes. Unlock update counts alone do not establish elapsed minutes. Day and night checks use the game’s sky state. For effects such as Hydrodynamic, the guide retains the registered coefficient where the final change to a species’ displayed statistic has not been established.

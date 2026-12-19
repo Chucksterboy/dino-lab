@@ -29,6 +29,33 @@ export const predators: Record<string, IdleRig> = {
     ],
   },
 
+  // Baryonyx watches the shallows, then draws a hooked claw back under its snout.
+  baryonyx: {
+    period: 8.45,
+    parts: [
+      {
+        name: 'snout', pivot: [81, 30], overlap: 4,
+        outline: [96, -2, 68, 55, -3, 48, -3, -3],
+        angle: [0, .9, .6, -1.5, -4.7, -5, -5.2, -7.2, -7.5, -7.1, -3, .9, 1.6, .8, -.2, 0],
+      },
+      {
+        name: 'far-claw', pivot: [87, 93], overlap: 2.4,
+        outline: [73, 91, 99, 95, 96, 143, 62, 150, 59, 112],
+        angle: [0, -.3, 0, .5, 2, 3.6, 3, 4.5, 3, 1, -2, -3.2, -1, .2, .1, 0],
+      },
+      {
+        name: 'fishing-claw', pivot: [125, 96], overlap: 3,
+        outline: [109, 92, 136, 97, 128, 119, 128, 149, 98, 152, 98, 122],
+        angle: [0, -.9, -.7, .2, 2, .9, -.2, 3.5, 10, 11.2, -2.8, -4.4, -3.5, -1.5, .1, 0],
+      },
+      {
+        name: 'tail', pivot: [247, 64], overlap: 3,
+        outline: [246, 39, 362, 24, 362, 90, 247, 92],
+        angle: [0, .7, 1, .3, -.6, -1.8, -2.3, -2.2, -3, -3.4, -2.8, -.9, 1, 1.2, .5, 0],
+      },
+    ],
+  },
+
   // The horns dip first, followed by a tuck of the raised foot. The support leg stays planted.
   carnotaurus: {
     period: 6.65,

@@ -5,30 +5,39 @@ import type { Metric, Species, State } from '../data';
 import { accentOf, num, comparisonDifference as percentDifference } from '../lib/ui';
 import { FRACTURE_BITE_MULTIPLIER, sampleSprintDuration } from '../lib/calculations';
 import { GrowthChart, ScatterChart } from './Chart';
+import { AgeControl, elapsed } from './AgeControl';
+import { BloodControl } from './BloodControl';
+import { agedSample, ageTimeline, bloodAdjustedTime } from '../lib/aging';
+import { bleedDamage } from '../lib/bleeding';
 
 type ViewProps = { onSelect: (specimen: Species) => void; notify: (message: string) => void };
 type Selection = { speciesId: string; growth: number; state: State };
 type SelectionInput = { speciesId: string; growth: number; state: State; source?: unknown; column?: unknown };
-type Slot = Selection & { id: string; fractured: boolean };
+type Slot = Selection & { id: string; fractured: boolean; ageMinutes: number; bloodPercent: number };
 type RowConfig = Record<string, Selection>;
 const COMPARISON_KEY = 'dino-lab-comparison-v1';
 const TABLE_KEY = 'dino-lab-table-v1';
 const COLORS = ['#b8ee75', '#7ed6c6', '#e9ad7f', '#c8b3ef', '#78b8ea', '#e59da6'];
 const CORE_KEYS = ['weight', 'bite', 'speed', 'hp'];
 const MAX_SPRINT_DURATION: Metric = { key: 'maximumSprintDuration', label: 'Sprint time (100 stamina)', unit: 's', group: 'core', sourceColumn: 'Sprint (s)' };
+const BLEED_DAMAGE: Metric = { key:'bleedDamage', label:'HP lost to bleeding', unit:'HP', group:'core', sourceColumn:'Blood loss' };
+const ageMetrics: Metric[] = [
+  ['plateau', 'Full stats last'], ['decline', 'Decay takes'], ['end', 'Full decay after'],
+].map(([key, label]) => ({key, label, unit:'s', group:'survival', sourceColumn:'Aging'}));
+const isAgeTime = (key: string): key is 'plateau' | 'decline' | 'end' => ageMetrics.some(metric=>metric.key===key);
 // The data exports sprint speed and standing stamina recovery under two keys each.
 // Show them once when combining stat groups, and once within the recovery table.
 const comparisonMetrics = metrics.filter(metric => metric.key !== 'sprint' && metric.key !== 'staminaStand');
 const chartMetrics = comparisonMetrics.filter(metric => metric.group === 'core' || metric.group === 'movement');
 
 function statLabel(metric: Metric) {
-  return metric.key === 'staminaDrain' ? 'Base sprint time (100 stamina)' : metric.label;
+  return metric.key === 'staminaDrain' ? 'Sprint rate (100 stamina)' : metric.label;
 }
 
 function statTitle(metric: Metric, value: number | null, fractured = false) {
   if (value === null) return 'Unavailable';
   const reading = `${value} ${metric.unit}`.trimEnd();
-  if (metric.key === 'staminaDrain') return `Time to use 100 stamina at the base sprint rate (${reading})`;
+  if (metric.key === 'staminaDrain') return `Time to use 100 stamina at the adjusted reference sprint rate (${reading})`;
   if (fractured && metric.key === 'bite') return `Bite force after a head fracture (${reading})`;
   return reading;
 }
@@ -50,16 +59,24 @@ function patchedSelection(previous: Selection, patch: Partial<Selection>): Selec
   return normalizeSelection({ ...previous, ...patch });
 }
 
-function valueFor(selection: Selection, key: string): number | null {
-  return getSample(selection.speciesId, selection.growth, selection.state)?.values[key] ?? null;
+function valueFor(selection: Selection, key: string, bloodPercent=100, ageMinutes=0): number | null {
+  const specimen = getSpecies(selection.speciesId)!;
+  if (isAgeTime(key)) {
+    const time = ageTimeline(specimen, selection.state);
+    return time ? time[key] * 60 : null;
+  }
+  const base = getSample(specimen, selection.growth, selection.state);
+  if (!base) return null;
+  const sample = agedSample(specimen, base, ageMinutes);
+  if (key === BLEED_DAMAGE.key) {
+    return specimen.kind === 'playable' && sample.values.hp != null ? bleedDamage(100 - bloodPercent, sample.values.hp) : null;
+  }
+  const value = key === MAX_SPRINT_DURATION.key ? sampleSprintDuration(sample) : sample.values[key] ?? null;
+  return bloodAdjustedTime(key, value, bloodPercent);
 }
 
 function comparisonValueFor(slot: Slot, key: string): number | null {
-  if (key === MAX_SPRINT_DURATION.key) {
-    const sample = getSample(slot.speciesId, slot.growth, slot.state);
-    return sampleSprintDuration(sample);
-  }
-  const value = valueFor(slot, key);
+  const value = valueFor(slot, key, slot.bloodPercent, slot.ageMinutes);
   return slot.fractured && key === 'bite' && value !== null ? value * FRACTURE_BITE_MULTIPLIER : value;
 }
 
@@ -97,12 +114,16 @@ function parseComparison(text: string): Slot[] {
     const row = item as Record<string, unknown>;
     const specimen = typeof row.speciesId === 'string' ? getSpecies(row.speciesId) : undefined;
     if (!specimen || !['Prime', 'Frail'].includes(String(row.state)) || typeof row.growth !== 'number' || !Number.isFinite(row.growth)) throw new Error('Check the species, condition and growth in this comparison.');
-    return { ...normalizeSelection(row as unknown as Selection), id: uid(), fractured: specimen.kind === 'playable' && row.fractured === true };
+    const selection = normalizeSelection(row as unknown as Selection);
+    const time = selection.growth === 100 && ageTimeline(specimen, selection.state);
+    const ageMinutes = time && typeof row.ageMinutes === 'number' && Number.isFinite(row.ageMinutes) ? Math.max(0,Math.min(row.ageMinutes,time.end)) : 0;
+    const bloodPercent = specimen.kind === 'playable' && typeof row.bloodPercent === 'number' && Number.isFinite(row.bloodPercent) ? Math.max(0,Math.min(100,row.bloodPercent)) : 100;
+    return { ...selection, id: uid(), fractured: specimen.kind === 'playable' && row.fractured === true, ageMinutes, bloodPercent };
   });
 }
 
 function initialSlot(specimen: Species): Slot {
-  return { ...initialSelection(specimen), id: uid(), fractured: false };
+  return { ...initialSelection(specimen), id: uid(), fractured: false, ageMinutes: 0, bloodPercent: 100 };
 }
 
 function defaultSlots(): Slot[] {
@@ -137,13 +158,21 @@ export function CompareView({ onSelect, notify }: ViewProps) {
     notify(`${specimen.name} added.`);
   }, [notify, slots.length]);
   useEffect(() => { try { localStorage.setItem(COMPARISON_KEY, serializeSlots(slots)); } catch { /* Storage may be disabled. */ } }, [slots]);
-  const changeSlot = (id: string, patch: Partial<Selection & Pick<Slot, 'fractured'>>) => setSlots(previous => previous.map(slot => {
+  const changeSlot = (id: string, patch: Partial<Omit<Slot,'id'>>) => setSlots(previous => previous.map(slot => {
     if (slot.id !== id) return slot;
     const selection = patchedSelection(slot, patch);
     const fractured = slot.speciesId === selection.speciesId && (patch.fractured ?? slot.fractured);
-    return { ...selection, id, fractured };
+    const same = slot.speciesId === selection.speciesId;
+    const ageMinutes = same && selection.growth === 100 && selection.state === slot.state ? patch.ageMinutes ?? slot.ageMinutes : 0;
+    const bloodPercent = same ? patch.bloodPercent ?? slot.bloodPercent : 100;
+    return { ...selection, id, fractured, ageMinutes, bloodPercent };
   }));
-  const comparedMetrics = (allMetrics ? comparisonMetrics : chartMetrics).flatMap(metric => metric.key === 'speed' ? [metric, MAX_SPRINT_DURATION] : [metric]);
+  const showBleeding = slots.some(slot=>slot.bloodPercent < 100);
+  const comparedMetrics = (allMetrics ? [...comparisonMetrics,...ageMetrics] : chartMetrics).flatMap(metric => {
+    if (metric.key === 'speed') return [metric, MAX_SPRINT_DURATION];
+    if (metric.key === 'hp' && showBleeding) return [metric, BLEED_DAMAGE];
+    return [metric];
+  });
   return <div className="analysis-view compare-view">
     <div className="page-header">
       <h1 className="page-heading">Compare species</h1>
@@ -163,7 +192,7 @@ export function CompareView({ onSelect, notify }: ViewProps) {
         <button className="btn" onClick={() => setSlots([])} disabled={!slots.length}>Clear all</button>
       </div>
       <div className="comparison-slots">
-        {slots.map(({ id, fractured, ...selection }, index) => { const specimen = getSpecies(selection.speciesId)!; return <div className="comparison-slot" key={id} style={{ borderTop: `2px solid ${COLORS[index]}`, padding: 16 }}>
+        {slots.map(({ id, fractured, bloodPercent, ageMinutes, ...selection }, index) => { const specimen = getSpecies(selection.speciesId)!; return <div className="comparison-slot" key={id} style={{ borderTop: `2px solid ${COLORS[index]}`, padding: 16 }}>
           <div className="slot-picker">
             <select className="specimen-select" aria-label={`Species in comparison slot ${index + 1}`} value={selection.speciesId} onChange={event => changeSlot(id, { speciesId: event.target.value })}>
               <SpeciesOptions />
@@ -173,6 +202,8 @@ export function CompareView({ onSelect, notify }: ViewProps) {
             </button>
           </div>
           <SelectionControls value={selection} onChange={patch => changeSlot(id, patch)} />
+          {selection.growth===100 && <AgeControl specimen={specimen} state={selection.state} minutes={ageMinutes} onChange={next=>changeSlot(id,{ageMinutes:next})}/>}
+          {specimen.kind==='playable' && <BloodControl percent={bloodPercent} label={`Blood remaining in comparison slot ${index+1}`} onChange={next=>changeSlot(id,{bloodPercent:next})}/>}
           <div className="slot-foot">
             {specimen.kind === 'playable' && <label className="checkbox-control" style={{marginRight: 'auto'}} title="A head fracture halves bite force."><input type="checkbox" aria-label={`Fractured in comparison slot ${index + 1}`} checked={fractured} onChange={event => changeSlot(id, {fractured: event.target.checked})}/> Fractured</label>}
             <button className="text-button" onClick={() => onSelect(specimen)}>View profile</button>
@@ -200,6 +231,8 @@ export function CompareView({ onSelect, notify }: ViewProps) {
               {slots.map((slot, index) => <th key={slot.id}>
                 <span style={{ color: COLORS[index] }}>{getSpecies(slot.speciesId)!.name}</span>
                 <small>{num(slot.growth, 5)}% · {slot.state}{slot.fractured && ' · Fractured'}</small>
+                {slot.ageMinutes>0 && <small>{elapsed(slot.ageMinutes)} at full growth</small>}
+                {slot.bloodPercent<100 && <small>{slot.bloodPercent}% blood left</small>}
                 {index === 0 && slots.length > 1 && <small>Reference</small>}
               </th>)}
             </tr></thead>
@@ -212,7 +245,7 @@ export function CompareView({ onSelect, notify }: ViewProps) {
                   const value = index === 0 ? reference : comparisonValueFor(slot, metric.key);
                   const difference = percentDifference(value, reference);
                   return <td key={slot.id} title={statTitle(metric, value, slot.fractured)}>
-                    <strong>{metric.key === MAX_SPRINT_DURATION.key ? formatDuration(value) : formatMetric(value, metric.key)}</strong>
+                    <strong>{metric.unit==='s' ? formatDuration(value) : metric===BLEED_DAMAGE && value!=null ? num(value,2)+' HP' : formatMetric(value, metric.key)}</strong>
                     {index > 0 && difference !== null && <small className="comparison-delta">{difference}</small>}
                   </td>;
                 })}
@@ -224,7 +257,7 @@ export function CompareView({ onSelect, notify }: ViewProps) {
       <div className="section-heading chart-section-heading">
         <div>
           <h2>Growth charts</h2>
-          <p className="muted">Click a chart to change growth.</p>
+          <p className="muted">Click a chart to change growth.{slots.some(slot=>slot.ageMinutes>0)&&' Curves show stats before aging.'}</p>
         </div>
         <div className="header-actions">
           <select aria-label="Comparison chart metric" value={chartMetric} onChange={event => setChartMetric(event.target.value)}>
@@ -263,11 +296,13 @@ const TABLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: 'core', label: 'Core stats', keys: ['weight', 'bite', 'speed', 'hp', 'trot', 'fastSwim'] },
   { id: 'movement', label: 'Movement', keys: metrics.filter(metric => metric.group === 'movement').map(metric => metric.key) },
   { id: 'survival', label: 'Stamina & survival', keys: ['staminaDrain', 'fastSwimDuration', 'slowSwimDuration', 'hunger', 'thirst', 'oxygen', 'maxStamina'] },
+  { id: 'aging', label: 'Aging after 100%', keys: ageMetrics.map(metric=>metric.key) },
   { id: 'recovery', label: 'Recovery', keys: comparisonMetrics.filter(metric => metric.group === 'recovery').map(metric => metric.key) },
 ];
 
 export function TableView({ onSelect, notify }: ViewProps) {
   const [rows, setRows] = useState<RowConfig>(loadRows);
+  const [bloodPercent, setBloodPercent] = useState(100);
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<'all' | 'playable' | 'wildlife'>('playable');
   const [group, setGroup] = useState('core');
@@ -276,20 +311,20 @@ export function TableView({ onSelect, notify }: ViewProps) {
   const [bulkGrowth, setBulkGrowth] = useState(75);
   const [bulkState, setBulkState] = useState<State>('Prime');
   const [showScatter, setShowScatter] = useState(false);
-  const [scatterPeak, setScatterPeak] = useState(true);
+  const [scatterPeak, setScatterPeak] = useState(false);
   const [scatterState, setScatterState] = useState<State>('Prime');
-  const [scatterGrowth, setScatterGrowth] = useState(75);
+  const [scatterGrowth, setScatterGrowth] = useState(100);
   const [scatterLog, setScatterLog] = useState(true);
   useEffect(() => { try { localStorage.setItem(TABLE_KEY, JSON.stringify(rows)); } catch { /* Storage can be disabled. */ } }, [rows]);
-  const visibleMetrics: Metric[] = (TABLE_GROUPS.find(item => item.id === group)?.keys ?? CORE_KEYS).map(key => metricByKey[key]).filter(Boolean);
+  const visibleMetrics: Metric[] = group === 'aging' ? ageMetrics : (TABLE_GROUPS.find(item => item.id === group)?.keys ?? CORE_KEYS).map(key => metricByKey[key]).filter(Boolean);
   const filtered = useMemo(() => species.filter(specimen => (kind === 'all' || specimen.kind === kind) && [specimen.name, ...specimen.aliases].some(name => name.toLowerCase().includes(query.trim().toLowerCase()))), [kind, query]);
   const sorted = useMemo(() => [...filtered].sort((a, b) => {
     if (sort.key === 'name') return a.name.localeCompare(b.name) * sort.direction;
-    const av = valueFor(rows[a.id], sort.key); const bv = valueFor(rows[b.id], sort.key);
+    const av = valueFor(rows[a.id], sort.key, bloodPercent); const bv = valueFor(rows[b.id], sort.key, bloodPercent);
     if (av === null) return bv === null ? a.name.localeCompare(b.name) : 1;
     if (bv === null) return -1;
     return (av - bv) * sort.direction || a.name.localeCompare(b.name);
-  }), [filtered, rows, sort]);
+  }), [filtered, rows, sort, bloodPercent]);
   const changeRow = (id: string, patch: Partial<Selection>) => setRows(previous => ({ ...previous, [id]: patchedSelection(previous[id], patch) }));
   const sortBy = (key: string) => setSort(previous => ({ key, direction: previous.key === key ? previous.direction === 1 ? -1 : 1 : key === 'name' ? 1 : -1 }));
   const sortIcon = (key: string) => sort.key === key ? sort.direction === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} /> : <ArrowDownUp size={12} />;
@@ -299,7 +334,7 @@ export function TableView({ onSelect, notify }: ViewProps) {
     <div className="page-header">
       <h1 className="page-heading">Data table</h1>
       <div className="header-actions">
-        <button className="btn" onClick={() => { setRows(defaultRows()); notify('Rows reset.'); }}><RotateCcw size={15} /> Reset rows</button>
+        <button className="btn" onClick={() => { setRows(defaultRows()); setBloodPercent(100); notify('Rows reset.'); }}><RotateCcw size={15} /> Reset rows</button>
       </div>
     </div>
     <div className="panel table-controls">
@@ -328,10 +363,10 @@ export function TableView({ onSelect, notify }: ViewProps) {
         </button>
       </div>
       {bulkOpen && <div className="bulk-controls">
-        <label className="control-field">
+        {group!=='aging' && <label className="control-field">
           <span>Growth (%)</span>
           <input aria-label="Bulk growth percentage" type="number" min="0" max="100" value={bulkGrowth} onChange={event => setBulkGrowth(Math.max(0, Math.min(100, Number(event.target.value))))} />
-        </label>
+        </label>}
         <label className="control-field">
           <span>Condition</span>
           <select value={bulkState} onChange={event => setBulkState(event.target.value as State)}><option>Prime</option><option>Frail</option></select>
@@ -339,7 +374,7 @@ export function TableView({ onSelect, notify }: ViewProps) {
         <button className="btn btn-primary" disabled={!filtered.length} onClick={() => {
           setRows(previous => {
             const next = { ...previous };
-            for (const specimen of filtered) next[specimen.id] = patchedSelection(previous[specimen.id], { growth: bulkGrowth, state: bulkState });
+            for (const specimen of filtered) next[specimen.id] = patchedSelection(previous[specimen.id], group==='aging' ? {state:bulkState} : {growth:bulkGrowth, state:bulkState});
             return next;
           });
           notify(`Updated ${rowsLabel}.`);
@@ -348,12 +383,14 @@ export function TableView({ onSelect, notify }: ViewProps) {
       </div>}
     </div>
     <div className="panel species-table-capture">
+      {group==='survival' && kind!=='wildlife' && <BloodControl percent={bloodPercent} label="Blood remaining for survival table" onChange={setBloodPercent}/>}
+      {group==='aging' && <p className="muted">Times start at 100% growth. The game checks age about once per minute. Servers can override these defaults.</p>}
       <div className="table-wrap">
         <table className="species-data-table">
           <thead><tr>
             <th aria-sort={sortOrder('name')}><button onClick={() => sortBy('name')}>Species {sortIcon('name')}</button></th>
             <th>Condition</th>
-            <th>Growth</th>
+            {group!=='aging' && <th>Growth</th>}
             {visibleMetrics.map(metric =>
               <th key={metric.key} aria-sort={sortOrder(metric.key)}>
                 <button onClick={() => sortBy(metric.key)}>{statLabel(metric)}{metric.uncertain ? ' *' : ''} {sortIcon(metric.key)}</button>
@@ -373,15 +410,15 @@ export function TableView({ onSelect, notify }: ViewProps) {
                   <option>Prime</option><option>Frail</option>
                 </select>
               </div></td>
-              <td><div className="table-growth-control">
+              {group!=='aging' && <td><div className="table-growth-control">
                 {specimen.kind === 'wildlife' ? <strong>{num(selection.growth, 5)}% (fixed)</strong> : <>
                   <label className="growth-number"><GrowthNumber minimum={minimumSampleGrowth(specimen)} growth={selection.growth} label={`${specimen.name} table growth percentage`} onGrowth={growth => changeRow(specimen.id, { growth })} /><span>%</span></label>
                   <input type="range" aria-label={`${specimen.name} table growth`} min={minimumSampleGrowth(specimen)} max="100" step="1" value={selection.growth} onChange={event => changeRow(specimen.id, { growth: Number(event.target.value) })} />
                 </>}
-              </div></td>
+              </div></td>}
               {visibleMetrics.map(metric => {
-                const value = valueFor(selection, metric.key);
-                return <td key={metric.key} title={statTitle(metric, value)}><strong>{formatMetric(value, metric.key)}</strong></td>;
+                const value = valueFor(selection, metric.key, bloodPercent);
+                return <td key={metric.key} title={statTitle(metric, value)}><strong>{metric.unit==='s'?formatDuration(value):formatMetric(value, metric.key)}</strong></td>;
               })}
             </tr>;
           })}</tbody>
@@ -404,7 +441,7 @@ export function TableView({ onSelect, notify }: ViewProps) {
             <select aria-label="Scatter condition" value={scatterState} onChange={event => setScatterState(event.target.value as State)}><option>Prime</option><option>Frail</option></select>
           </label>
           <label className="checkbox-control" title="Use the growth stage with the highest combined score for weight, bite force and sprint speed.">
-            <input type="checkbox" checked={scatterPeak} onChange={event => setScatterPeak(event.target.checked)} /> Use each species’ overall peak
+            <input type="checkbox" checked={scatterPeak} onChange={event => setScatterPeak(event.target.checked)} /> Use best combined stats
           </label>
           <label className="checkbox-control"><input type="checkbox" checked={scatterLog} onChange={event => setScatterLog(event.target.checked)} /> Log weight scale</label>
           {!scatterPeak && <label className="control-field">

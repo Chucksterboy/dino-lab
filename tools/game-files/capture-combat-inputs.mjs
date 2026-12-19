@@ -22,12 +22,14 @@ for (const dino of dataset.species.filter(s => s.kind === 'playable')) {
   const file = path.join(root, 'exports/mechanics', 'DA_' + name + 'GameplayAbilities.json');
   const grants = {};
   for (const entry of JSON.parse(read(file))[0].Properties.Abilities) {
-    const command = entry.Command.split('::').pop();
+    const bind = entry.Command.split('::').pop();
+    // Automatic counterattacks have no player binding.
+    const command = bind === 'ETIGameplayAbilityInputBinds_MAX' ? 'None' : bind;
     const ability = entry.GameplayAbilityClass?.ObjectName?.split("'")[1]?.replace(/_C$/, '');
     if (!ability || (!actions.has(command) && command !== 'None')) continue;
     // Keep combat inputs, including native classes that share /Script/TheIsle as their path.
     const combatInput = /Attack|Buck/.test(command) && !/^GA_(Vocal|ClamBreak|EggBreak|CorpseShake|Signal$)/.test(ability);
-    const special = /ApexAmbush|Sparring|WaterLatch|ReleaseLatch|ClimberJump|DefenseStance|VocalBroadcastGallimimus|VocalGenericGallimimus|VocalThreatenCerato|WaterSense|ImpalePickUp|StartFlight|HelixFlight|Spasm/.test(ability);
+    const special = /ApexAmbush|Sparring|ToggleSpar|WaterLatch|ReleaseLatch|ClimberJump|DefenseStance|ToggleDefensiveStance|SharpenClaws|BaryonyxDefensiveCounter|VocalBroadcastGallimimus|VocalGenericGallimimus|VocalThreatenCerato|WaterSense|ImpalePickUp|StartFlight|HelixFlight|Spasm/.test(ability);
     if (!combatInput && !special) continue;
     const slot = grants[command] ??= [];
     if (!slot.includes(ability)) slot.push(ability);

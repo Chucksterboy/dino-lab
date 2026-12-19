@@ -84,7 +84,11 @@ export function MutationsView() {
   const visible = filterMutations(mutationCatalog, query, group);
   const reset = () => { setQuery(''); setGroup('All'); };
   return <div className="mutations-view full-page">
-    <header className="page-header"><h1>Mutations</h1>
+    <header className="page-header">
+      <div>
+        <h1>Mutations</h1>
+        <p className="mutation-timing">Qualify for Prime by 75% growth to unlock a fourth mutation at 100%. You can entomb at 100% without waiting for aging to finish.</p>
+      </div>
       {visible.length>0 && (query || group !== 'All') && <button className="text-button" onClick={reset}>Clear filters<X size={12}/></button>}
     </header>
     <section className="mutations-toolbar" aria-label="Mutation filters">

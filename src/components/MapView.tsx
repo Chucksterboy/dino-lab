@@ -14,6 +14,7 @@ import { GatewayCanvas } from './GatewayCanvas';
 import { GatewayLayers, persistLayers, readLayers, ZoneControls } from './GatewayLayers';
 import { SpawnControls } from './SpawnControls';
 import { fitSpawns, spawnsFor } from '../lib/gateway-spawns';
+import { loadTrees } from '../lib/gateway-trees';
 import './map.css';
 
 const PIN_KEY = 'dinolab-gateway-pins-v1';
@@ -160,6 +161,15 @@ export function MapView() {
   live.current = { camera, size };
   const contacts = useRef(new Map<number, MapPoint>());
   const reportLayerError = useCallback(() => setAssetError(true), []);
+  const [trees, setTrees] = useState<DataView>();
+  useEffect(() => {
+    if (!layers.sharpening || trees) return;
+    const controller = new AbortController();
+    void loadTrees(controller.signal).then(setTrees).catch(() => {
+      if (!controller.signal.aborted) reportLayerError();
+    });
+    return () => controller.abort();
+  }, [layers.sharpening, trees, retry, reportLayerError]);
   useEffect(() => {
     const host = viewport.current;
     if (!host) return;
@@ -298,7 +308,7 @@ export function MapView() {
             view={{ camera, ...size, spawnSpecies, pixelRatio: Math.min(window.devicePixelRatio || 1, 3) }}
             onError={reportLayerError}
           />
-          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} spawns={spawns} />
+          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} spawns={spawns} trees={trees} />
           {owners.map((owner) => {
             const p = pins[owner];
             if (!p) return null;

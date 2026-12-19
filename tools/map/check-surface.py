@@ -121,7 +121,7 @@ def check_river_drops(field):
 def verify(capture, assets):
     field = np.load(capture / 'dry-clearance-cm.npy', mmap_mode='r')
     survey = json.loads((assets / 'survey.json').read_text())
-    if survey['build'] == 26990233:
+    if survey['build'] in (26990233, 27525491):
         check_river_drops(field)
     natural_count = 0
     views = json.loads((assets / 'canopies.json').read_text())
@@ -146,6 +146,18 @@ def verify(capture, assets):
         natural_count += len(records)
     if natural_count != sum(survey['types'].values()):
         raise ValueError('Packed feature count differs from survey')
+    if survey['build'] == 27525491:
+        trunk = np.dtype([('x','<u2'),('y','<u2'),('species','u1')])
+        path = assets/'sharpening.bin'
+        if path.stat().st_size % trunk.itemsize:
+            raise ValueError('Incomplete sharpening tree record')
+        trees = np.fromfile(path,dtype=trunk)
+        if set(trees['species'])!={1,2,3} or np.any(trees['x'][1:]<trees['x'][:-1]):
+            raise ValueError('Missing or misordered sharpening trees')
+        x, y = (trees[k] * (2*EDGE/65535) - EDGE for k in ('x','y'))
+        if np.any(clearance(field,x,y)<=0):
+            raise ValueError('A sharpening tree marker lies in water')
+        print(f'Checked {len(trees):,} dry trunk markers.')
 
     levels = json.loads((assets / 'structure-tiles.json').read_text())
     pixel_count = 0
@@ -173,12 +185,12 @@ def verify(capture, assets):
                 raise ValueError(f'Architecture over water differs from the placed crossing geometry at {tx}-{ty}')
             wet_count += int(wet.sum())
         pixel_count += len(col)
-        if survey['build'] == 26990233:
+        if survey['build'] in (26990233, 27525491):
             for sx, sy in sites:
                 if np.any((abs(x-sx) < 4000) & (abs(y-sy) < 4000)):
                     raise ValueError(f'Unexpected structure at a reported false footprint near {sx}, {sy}')
             facility_seen |= bool(np.any((abs(x-facility[0]) < 9000) & (abs(y-facility[1]) < 9000)))
-    if survey['build'] == 26990233 and not facility_seen:
+    if survey['build'] in (26990233, 27525491) and not facility_seen:
         raise ValueError('Known surface facility is missing')
     if wet_spans:
         raise ValueError(f'Missing bridge deck tiles: {sorted(wet_spans)}')

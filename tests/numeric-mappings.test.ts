@@ -11,8 +11,8 @@ test('wildlife encounter counts use explicit HP and native primary damage', () =
  const markup=renderToStaticMarkup(createElement(WildlifeEncounters,{specimen:boar,growth:100,state:'Prime',onSelect:()=>{}}));
  assert.ok(markup.includes('40 damage per hit'));
  const row=markup.match(/<tr><td><button[^>]*>Boar<.*?<\/tr>/)?.[0];
- assert.ok(row?.includes('<td>350</td>'));
- assert.ok(row?.includes('<td>9</td>'));
+ assert.ok(row?.includes('<td>125</td>'));
+ assert.ok(row?.includes('<td>4</td>'));
  assert.ok(!row?.includes('Can defeat you in one hit'));
  for (const target of wildlifeSpecies) assert.ok(markup.includes(target.name));
 });

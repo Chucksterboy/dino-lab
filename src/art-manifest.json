@@ -16,6 +16,14 @@
     "retrievedAt": "2026-10-28T00:41:26.888Z"
   },
   {
+    "id": "baryonyx",
+    "path": "/art/baryonyx.webp",
+    "source": "Original illustration",
+    "credit": "Dino Lab · created using the built-in ImageGen tool",
+    "prompt": "Original scientific paleoart cutout for a dark species library. A single adult Baryonyx walkeri, full body from snout to tail and all toes, in a quiet alert standing pose facing left, near-orthographic lateral view. Horizontal composition 2:1, animal filling nearly all width, with slim clear margins around the whole silhouette. Naturalistic, exceptionally detailed photoreal PBR wildlife reconstruction. Long narrow low crocodilian snout with a subtle hooked tip, shallow notch and interlocking ivory conical teeth at the slightly parted lips, small low ridge in front of the amber eye, subtle spiky scutes along the nape, NO dorsal sail. Robust forearms held down in front, palms inward, striking large curved thumb claws. Separate the two hands and keep them clear of legs. Strong hind limbs, grounded three-toed feet, muscular tail extending toward right, gently upward at tip. Deep slate olive scales with natural dark charcoal striping down the back and tail, a subdued ochre stripe accent at the eye and cheek, a buff throat and lighter mottled belly. Soft sunlight from upper left and a delicate cool rim along its back. Visible pores and tiny scales. Crisp clean edges, genuine transparent background, no scenery, no water, no shadow on ground, no floor, no text, no frame or logo.",
+    "retrievedAt": "2026-12-19T09:06:12.939Z"
+  },
+  {
     "id": "beipiaosaurus",
     "path": "/art/beipiaosaurus.webp",
     "source": "https://efg.io.vn/playables/beipiaosaurus?lang=en",

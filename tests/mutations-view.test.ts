@@ -11,6 +11,8 @@ test('the searchable mutation tab renders all described records and their native
   assert.equal((html.match(/<article\b/g) ?? []).length, 41);
   assert.match(html, /aria-label="Search mutations"/);
   assert.match(html, /aria-label="Mutation category"/);
+  assert.match(html, /Prime by 75% growth.*fourth mutation at 100%/);
+  assert.match(html, /entomb at 100%/);
   for (const group of ['Universal', 'Carnivore', 'Herbivore']) assert.ok(html.includes(group));
   assert.doesNotMatch(html, /Google Docs|guide-only|workbook|Source [12]/i);
 });
@@ -28,6 +30,7 @@ test('search by species uses the native diet gates including omnivores', () => {
   assert.ok(!ovi.includes('Hemomania'));
   assert.deepEqual(ovi, names('Triceratops'));
   assert.ok(names('Allosaurus').includes('Hemomania'));
+  assert.deepEqual(names('Baryonyx'), names('Allosaurus'));
 });
 
 test('the card displays levels for a native magnitude and leaves a switch without a strength list', () => {
@@ -35,6 +38,12 @@ test('the card displays levels for a native magnitude and leaves a switch withou
   assert.match(card('Hemomania'), /Default.*5%.*Entombed 1.*7%.*Entombed 2.*10%/s);
   assert.doesNotMatch(card('Reniculate Kidneys'), /Entombed/);
   assert.match(card('Reniculate Kidneys'), /How to unlock/);
+  for (const name of ['Tactile Endurance', 'Gastronomic Regeneration']) {
+    assert.doesNotMatch(card(name), /Entombed|mutation-progression/);
+  }
+  assert.match(card('Epidermal Fibrosis'), /10% of your blood costs 3\.3% of your maximum HP/);
+  assert.match(card('Epidermal Fibrosis'), /15 percentage points.*20 percentage points.*25 percentage points/);
+  assert.match(card('Truculency'), /5 percentage points.*10 percentage points.*15 percentage points/);
 });
 
 test('every native mutation has a guide and every unlockable has its own unlock instructions', () => {

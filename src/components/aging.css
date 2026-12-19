@@ -1,0 +1,41 @@
+.stat-grid.playable-stats { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.age-control { margin-top:14px; padding-top:13px; border-top:1px solid #394539; font-size:13px; color:var(--text); font-variant-numeric:tabular-nums }
+.age-control>div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 10px }
+.age-control strong,.age-factors strong { color:var(--lime) }
+.age-control input[type="range"] { display:block; width:100%; margin:7px 0; height:16px; accent-color:var(--warm) }
+.age-markers button { border:0; background:none; padding:2px 0; color:var(--muted); font-size:12px }
+.age-markers button:hover,.age-markers button:focus-visible { color:var(--lime); text-decoration:underline }
+.age-control small { display:block; margin:4px 0; color:var(--warm) }
+.age-details .panel-heading { flex-wrap:wrap }
+.age-details h3,.blood-loss h3 { display:flex; gap:8px; align-items:center; margin:0 }
+.age-stages,.age-factors { display:grid; gap:12px; font-variant-numeric:tabular-nums }
+.age-stages { grid-template-columns:repeat(3,minmax(0,1fr)); margin:12px 0 }
+.age-stages div { border-top:2px solid var(--mint); padding:8px 0 0; font-size:13px; color:var(--muted) }
+.age-stages div:nth-child(2) { border-color:var(--warm) }
+.age-stages div:last-child { border-color:#ac806a }
+.age-stages strong { display:block; font-size:clamp(16px,1.4vw,21px); color:var(--text); font-weight:600 }
+.age-details p,.blood-loss p,.blood-cost p { font-size:13px; line-height:1.55; color:var(--muted); margin:6px 0 }
+.age-details summary { color:var(--mint); font-weight:600; cursor:pointer; font-size:13px; margin-top:12px }
+.age-factors { grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr)); gap:0 26px }
+.age-factors>div { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px }
+.age-factors>div span:first-child { margin-right:auto }
+.age-factors>div span:last-child { color:var(--muted); font-size:12px }
+.blood-loss { display:flex; align-items:center; flex-wrap:wrap; gap:14px 28px }
+.blood-loss>div:first-child { flex:1 1 320px }
+.blood-loss svg,.blood-damage strong { color:#ff9f92 }
+.blood-damage { min-width:120px; font-size:12px; color:var(--muted) }
+.blood-damage:last-child strong { color:var(--lime) }
+.blood-damage strong { display:block; font-size:20px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.blood-cost { margin:12px 0 16px }
+.blood-cost p { font-size:12px }
+.blood-control { display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; justify-content:space-between; font-size:12px; color:var(--muted); margin:12px 0 8px }
+.blood-control strong { color:var(--text); font-variant-numeric:tabular-nums }
+.blood-control input[type=range] { margin:0; flex:1 1 100px; min-width:70px; accent-color:#ff9f92 }
+.comparison-slot .blood-control input[type=range] { order:1; flex-basis:100% }
+.species-table-capture>.blood-control { max-width:510px; margin:0 0 15px }
+.comparison-slot .slot-foot { flex-wrap:wrap }
+.comparison-slot .slot-injuries { display:flex; flex-wrap:wrap; align-items:center; margin-right:auto; gap:6px 12px }
+.species-table-capture>.checkbox-control { padding-bottom:12px }
+@media(max-width:1100px) {
+  .stat-grid.playable-stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

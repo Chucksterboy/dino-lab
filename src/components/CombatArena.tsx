@@ -5,7 +5,10 @@ import type { Sample, Species, State } from '../data';
 import { dietOf, num } from '../lib/ui';
 import { biteStrengthMultiplier } from '../lib/calculations';
 import { speciesAttacks } from '../lib/species-attacks';
-import { AttackBleed, attackAmount } from './SpeciesAttacks';
+import { AttackBleed, attackAmount, BleedingGuide } from './SpeciesAttacks';
+import { healthAfterBleeding } from '../lib/bleeding';
+import { agedSample } from '../lib/aging';
+import { AgeControl } from './AgeControl';
 import { combatEstimate, initialConditions } from '../lib/nativeCombat';
 import type { ArenaConditions } from '../lib/nativeCombat';
 import { ArenaConditionsPanel } from './ArenaConditionsPanel';
@@ -17,15 +20,17 @@ const dietColours:Record<string,string>={Carnivore:'#ff9898',Herbivore:'#b8ee75'
 type CombatantCardProps={
  specimen:Species;label:'Your'|'Target';prefix:'your'|'target';growth:number;state:State;
  onSpecies:(id:string)=>void;onGrowth:(growth:number)=>void;onState:(state:State)=>void;
+ ageMinutes:number;onAgeChange:(minutes:number)=>void;
  health:number;onHealth:(health:number)=>void;opponentWeight?:number|null;
  maxHp:number|null|undefined;bite:number|null;multiplier:number;conditions:ArenaConditions;onConditions:(conditions:ArenaConditions)=>void;
 };
 
 /** Portraits use the same asset resolver and idle animation as the library. */
-export function CombatantCard({specimen,label,prefix,growth,state,onSpecies,onGrowth,onState,health,onHealth,maxHp,bite,multiplier,conditions,onConditions,opponentWeight}:CombatantCardProps){
+export function CombatantCard({specimen,label,prefix,growth,state,onSpecies,onGrowth,onState,ageMinutes,onAgeChange,health,onHealth,maxHp,bite,multiplier,conditions,onConditions,opponentWeight}:CombatantCardProps){
  const wildlife=specimen.kind==='wildlife';
  const minGrowth=minimumSampleGrowth(specimen);
  const sample=getSample(specimen,growth,state);
+ const remaining=healthAfterBleeding(maxHp,health,conditions.bloodLostPercent);
  const heading=prefix==='target'?'Your opponent':wildlife?'Your animal':'Your dinosaur';
  const speciesId=prefix==='your'?'your-species':'target';
  const diet=dietOf(specimen);
@@ -44,7 +49,10 @@ export function CombatantCard({specimen,label,prefix,growth,state,onSpecies,onGr
     </div>
     {wildlife?<div className="arena-fixed-growth">Fixed at 100%</div>:<div className="arena-growth-inputs"><input type="range" id={`${prefix}-growth`} aria-label={`${label} growth percentage`} min={minGrowth} max="100" step="1" value={growth} onChange={e=>onGrowth(+e.target.value)}/><label className="arena-growth-number"><input key={`${specimen.id}-${growth}`} type="number" aria-label={`${label} exact growth percentage`} min={minGrowth} max="100" step="any" defaultValue={growth} onBlur={e=>{const text=e.currentTarget.value;const next=text.trim()&&Number.isFinite(+text)?boundedGrowth(+text,specimen):growth;e.currentTarget.value=String(next);onGrowth(next);}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/><span>%</span></label></div>}
    </div>
+   {!wildlife&&growth===100&&<AgeControl specimen={specimen} state={state} minutes={ageMinutes} onChange={onAgeChange}/>}
    <div className="arena-health"><label className="mutation-health" htmlFor={prefix+'-health'}><span>Starting health <strong>{health}%{maxHp!=null?' · '+num(maxHp*health/100,4)+' HP':''}</strong></span><input id={prefix+'-health'} aria-label={label+' starting health percentage'} type="range" min="1" max="100" value={health} style={{'--health-fill':health+'%'} as React.CSSProperties} onChange={e=>onHealth(+e.target.value)}/></label>
+    {!!remaining.damage&&<p className="arena-blood-result"><span>Bleeding costs {num(remaining.damage,4)} HP</span>
+      <strong aria-label={label+' health after bleeding'}>{num(remaining.hp,4)} HP left</strong></p>}
     {!wildlife&&<label className="checkbox-control arena-fracture" title="A head fracture halves bite force.">
      <input type="checkbox" aria-label={label+' fractured'} checked={conditions.fractured} onChange={e=>onConditions({...conditions,fractured:e.target.checked})}/> Fractured
     </label>}
@@ -53,7 +61,7 @@ export function CombatantCard({specimen,label,prefix,growth,state,onSpecies,onGr
      {!wildlife&&<span title="Bite force lost to low health and fractures, based on in-game tests."><small>Lost to injury</small><strong>{num((1-multiplier)*100,2)}%</strong></span>}
     </div>
    </div>
-   <ArenaConditionsPanel side={label} diet={diet} conditions={conditions} change={onConditions} ownWeight={sample?.values.weight} opponentWeight={opponentWeight}/>
+   <ArenaConditionsPanel side={label} diet={diet} conditions={conditions} change={onConditions} ownWeight={sample?.values.weight} opponentWeight={opponentWeight} healthPercent={remaining.percent}/>
   </div>
  </section>;
 }
@@ -62,20 +70,31 @@ function boundedGrowth(value:number,s:Species){
  return Math.round(Math.max(minimumSampleGrowth(s),Math.min(100,Number.isFinite(value)?value:75)));
 }
 
-function profile(specimen:Species,growth:number,state:State,selected:string,health:number,fractured:boolean,sample:Sample|undefined,opponent:{specimen:Species;sample?:Sample}){
- const multiplier=specimen.kind==='playable'?biteStrengthMultiplier(health,fractured):1;
+function profile(specimen:Species,growth:number,state:State,selected:string,health:number,conditions:ArenaConditions,sample:Sample|undefined,opponent:{specimen:Species;sample?:Sample}){
+ const remaining=healthAfterBleeding(sample?.values.hp,health,conditions.bloodLostPercent);
+ const multiplier=specimen.kind==='playable'?biteStrengthMultiplier(remaining.percent,conditions.fractured):1;
  const baseBite=sample?.values.bite;
  const bite=baseBite==null?null:baseBite*multiplier;
- const options=speciesAttacks(specimen,growth,bite,state,opponent);
+ const options=remaining.hp===0?[]:speciesAttacks(specimen,growth,bite,state,opponent,sample);
  const attack=options.find(a=>a.id===selected)??options[0];
- return {options,attack,bite,multiplier,weight:sample?.values.weight,hp:sample?.values.hp??null};
+ return {options,attack,bite:remaining.hp===0?null:bite,multiplier,remaining,weight:sample?.values.weight,hp:sample?.values.hp??null};
 }
 
-function AttackSelector({label,id,options,selected,onSelect}:{label:string;id:string;options:ReturnType<typeof profile>['options'];selected?:string;onSelect:(id:string)=>void}){
+const ceratopsians=new Set(['triceratops','diabloceratops']);
+
+function AttackSelector({label,id,options,selected,onSelect,attacker,target,defeated}:{
+ label:string;id:string;options:ReturnType<typeof profile>['options'];selected?:string;onSelect:(id:string)=>void;
+ attacker:Species;target:Species;defeated:boolean;
+}){
  const move=options.find(option=>option.id===selected);
- return <div><label htmlFor={id}>{label}</label><select id={id} title="Damage reflects growth and injuries, before mutations." value={selected??''} onChange={e=>onSelect(e.target.value)}>
-  {options.length?options.map(a=><option key={a.id} value={a.id}>{a.name} · {attackAmount(a)}</option>):<option value="">No attack data</option>}
- </select>{move&&<><p className="arena-move-summary">{move.summary}</p><AttackBleed move={move}/></>}</div>;
+ const canReflect=move&&ceratopsians.has(target.id)&&!ceratopsians.has(attacker.id)
+  &&!move.bypassCombatMutations&&move.unit==='hit'&&/bite|lunge|crush|pounce/i.test(move.name);
+ return <div><label htmlFor={id}>{label}</label><select id={id} disabled={defeated} title="Damage reflects growth, injuries and age, before mutations." value={selected??''} onChange={e=>onSelect(e.target.value)}>
+  {options.length?options.map(a=><option key={a.id} value={a.id}>{a.name} · {attackAmount(a)}</option>):<option value="">{defeated?'No health left':'No attack data'}</option>}
+ </select>{move&&<><p className="arena-move-summary">{move.summary}</p><AttackBleed move={move}/></>}
+ {canReflect&&<p className="arena-blood-hint">{target.name} reflects hits to the head, up to 1× when blocking in a spar.
+   {attacker.id==='tyrannosaurus'&&' Tyrannosaurus ignores reflection when entering a spar.'} Estimates assume body hits.</p>}
+ </div>;
 }
 
 type CombatArenaProps={specimen?:Species;growth?:number;state?:State};
@@ -86,32 +105,42 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
  const [targetId,setTargetId]=useState('triceratops'),[targetGrowth,setTargetGrowth]=useState(75),[targetState,setTargetState]=useState<State>('Prime');
  const [attackId,setAttackId]=useState('bite'),[incomingId,setIncomingId]=useState('bite');
  const [yourHealth,setYourHealth]=useState(100),[targetHealth,setTargetHealth]=useState(100);
+ const [yourAge,setYourAge]=useState(0),[targetAge,setTargetAge]=useState(0);
  const [yourConditions,setYourConditions]=useState(initialConditions),[targetConditions,setTargetConditions]=useState(initialConditions);
  const specimen=combatSpecies.find(s=>s.id===yourId)??initialSpecimen,target=combatSpecies.find(s=>s.id===targetId)??combatSpecies[0];
- const yourSample=getSample(specimen,growth,state), targetSample=getSample(target,targetGrowth,targetState);
- const yours=profile(specimen,growth,state,attackId,yourHealth,yourConditions.fractured,yourSample,{specimen:target,sample:targetSample});
- const theirs=profile(target,targetGrowth,targetState,incomingId,targetHealth,targetConditions.fractured,targetSample,{specimen,sample:yourSample});
+ const yourBase=getSample(specimen,growth,state),targetBase=getSample(target,targetGrowth,targetState);
+ const yourSample=yourBase&&agedSample(specimen,yourBase,yourAge),targetSample=targetBase&&agedSample(target,targetBase,targetAge);
+ const yours=profile(specimen,growth,state,attackId,yourHealth,yourConditions,yourSample,{specimen:target,sample:targetSample});
+ const theirs=profile(target,targetGrowth,targetState,incomingId,targetHealth,targetConditions,targetSample,{specimen,sample:yourSample});
  const changeSpecies=(id:string,yours:boolean)=>{
   const next=combatSpecies.find(s=>s.id===id);if(!next)return;
   const g=next.kind==='wildlife'?100:boundedGrowth(yours?growth:targetGrowth,next);
-  if(yours){setYourId(id);setGrowth(g);setAttackId('bite');setYourHealth(100);setYourConditions(initialConditions());}
-  else {setTargetId(id);setTargetGrowth(g);setIncomingId('bite');setTargetHealth(100);setTargetConditions(initialConditions());}
+  if(yours){setYourId(id);setGrowth(g);setYourAge(0);setAttackId('bite');setYourHealth(100);setYourConditions(initialConditions());}
+  else {setTargetId(id);setTargetGrowth(g);setTargetAge(0);setIncomingId('bite');setTargetHealth(100);setTargetConditions(initialConditions());}
  };
  const actor={conditions:yourConditions,diet:dietOf(specimen),weight:yours.weight};
  const opponent={conditions:targetConditions,diet:dietOf(target),weight:theirs.weight};
- const outgoing=combatEstimate(yours.attack?.damage,actor,opponent,theirs.hp,targetHealth,yours.attack?.bypassCombatMutations);
- const incoming=combatEstimate(theirs.attack?.damage,opponent,actor,yours.hp,yourHealth,theirs.attack?.bypassCombatMutations);
+ const outgoing=combatEstimate(yours.attack?.damage,actor,opponent,theirs.hp,theirs.remaining.percent,yours.attack?.bypassCombatMutations);
+ const incoming=combatEstimate(theirs.attack?.damage,opponent,actor,yours.hp,yours.remaining.percent,theirs.attack?.bypassCombatMutations);
  const yourUnit=yours.attack?.unit??'hit', theirUnit=theirs.attack?.unit??'hit';
  return <div className="full-page combat-arena"><header className="page-header arena-header"><h1>Combat Arena</h1></header>
-  <div className="arena-combatants"><CombatantCard specimen={specimen} label="Your" prefix="your" growth={growth} state={state} onSpecies={id=>changeSpecies(id,true)} onGrowth={n=>setGrowth(boundedGrowth(n,specimen))} onState={setState} health={yourHealth} onHealth={setYourHealth} maxHp={yours.hp} opponentWeight={theirs.weight} bite={yours.bite} multiplier={yours.multiplier} conditions={yourConditions} onConditions={setYourConditions}/>
+  <div className="arena-combatants"><CombatantCard specimen={specimen} label="Your" prefix="your" growth={growth} state={state} onSpecies={id=>changeSpecies(id,true)}
+    ageMinutes={yourAge} onAgeChange={setYourAge}
+    onGrowth={n=>{const g=boundedGrowth(n,specimen);if(g!==growth)setYourAge(0);setGrowth(g);}}
+    onState={next=>{setState(next);setYourAge(0);}} health={yourHealth} onHealth={setYourHealth} maxHp={yours.hp} opponentWeight={theirs.weight} bite={yours.bite} multiplier={yours.multiplier} conditions={yourConditions} onConditions={setYourConditions}/>
    <div className="arena-versus" aria-hidden="true"><Swords size={20}/></div>
-   <CombatantCard specimen={target} label="Target" prefix="target" growth={targetGrowth} state={targetState} onSpecies={id=>changeSpecies(id,false)} onGrowth={n=>setTargetGrowth(boundedGrowth(n,target))} onState={setTargetState} health={targetHealth} onHealth={setTargetHealth} maxHp={theirs.hp} opponentWeight={yours.weight} bite={theirs.bite} multiplier={theirs.multiplier} conditions={targetConditions} onConditions={setTargetConditions}/></div>
+   <CombatantCard specimen={target} label="Target" prefix="target" growth={targetGrowth} state={targetState} onSpecies={id=>changeSpecies(id,false)}
+    ageMinutes={targetAge} onAgeChange={setTargetAge}
+    onGrowth={n=>{const g=boundedGrowth(n,target);if(g!==targetGrowth)setTargetAge(0);setTargetGrowth(g);}}
+    onState={next=>{setTargetState(next);setTargetAge(0);}} health={targetHealth} onHealth={setTargetHealth} maxHp={theirs.hp} opponentWeight={yours.weight} bite={theirs.bite} multiplier={theirs.multiplier} conditions={targetConditions} onConditions={setTargetConditions}/></div>
   <section className="panel combat-panel">
    <h2>Attack analysis</h2>
+   <BleedingGuide/>
+   {(yourAge>0||targetAge>0)&&<p className="arena-mutation-note">Damage accounts for attack power and the opponent’s defense at the selected age.</p>}
    {(outgoing.modeled||incoming.modeled)&&<p className="arena-mutation-note">The menus show damage before mutations. The results include their effects.</p>}
    <div className="arena-attack-selectors">
-    <AttackSelector label="Your attack" id="attack" options={yours.options} selected={yours.attack?.id} onSelect={setAttackId}/>
-    <AttackSelector label="Their attack" id="incoming-attack" options={theirs.options} selected={theirs.attack?.id} onSelect={setIncomingId}/>
+    <AttackSelector label="Your attack" id="attack" options={yours.options} selected={yours.attack?.id} onSelect={setAttackId} attacker={specimen} target={target} defeated={yours.remaining.hp===0}/>
+    <AttackSelector label="Their attack" id="incoming-attack" options={theirs.options} selected={theirs.attack?.id} onSelect={setIncomingId} attacker={target} target={specimen} defeated={theirs.remaining.hp===0}/>
    </div>
    <div className="combat-results">
     <div><Crosshair size={21}/><span>{outgoing.modeled ? 'Your first ' : 'Your damage per '}{yourUnit}</span><strong>{num(outgoing.first,4)}</strong></div>
@@ -120,6 +149,6 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
      <small>{incoming.modeled ? 'Their first ' : 'Their damage per '}{theirUnit} {num(incoming.first,4)}{incoming.first!=null&&' HP'}</small>
     </div>
    </div>
-   <p className="arena-damage-scope">Estimates exclude blood loss over time.</p>
+   <p className="arena-damage-scope">Set blood loss under Mutations and bleeding. It applies once before the fight. Hits count direct damage only.</p>
   </section></div>;
 }

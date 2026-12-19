@@ -4,6 +4,9 @@ import { formatDuration, formatMetric, getSample, metrics } from '../data';
 import type { Species, State } from '../data';
 import { sampleSprintDuration, survivalDuration, travelDistance } from '../lib/calculations';
 import { num } from '../lib/ui';
+import { agedSample, bloodAdjustedTime } from '../lib/aging';
+import { BloodControl } from './BloodControl';
+import { healthAfterBleeding, BLEED_HP_FRACTION, MAX_WOUNDED_BLEED_BONUS, MAX_BLOOD_LOSS_STAMINA_MULTIPLIER } from '../lib/bleeding';
 
 const recoveryRows = [
   ['Stamina', 'staminaRest', 'staminaStand'],
@@ -11,15 +14,18 @@ const recoveryRows = [
   ['Health', 'healthRest', 'healthStand'],
 ];
 
-export function Survival({specimen, growth, state}: {specimen: Species; growth: number; state: State}) {
+export function Survival({specimen, growth, state, ageMinutes=0}: {specimen: Species; growth: number; state: State; ageMinutes?: number}) {
   const [food, setFood] = useState(100);
   const [water, setWater] = useState(100);
-  const sample = getSample(specimen, growth, state);
+  const [bloodPercent, setBloodPercent] = useState(100);
+  const base = getSample(specimen, growth, state);
+  const sample = base && agedSample(specimen, base, ageMinutes);
   const values = sample?.values ?? {};
   if (!metrics.some(metric => (metric.group === 'survival' || metric.group === 'recovery') && values[metric.key] != null)) {
     return <section className="panel"><p>Survival times are unavailable for {specimen.name}.</p></section>;
   }
-  const sprint = sampleSprintDuration(sample);
+  const sprint = bloodAdjustedTime('staminaDrain', sampleSprintDuration(sample), bloodPercent);
+  const loss = healthAfterBleeding(values.hp, 100, 100 - bloodPercent);
   const distance = travelDistance(values.sprint, sprint);
   const reserves = [
     { name: 'Hunger', icon: Utensils, amount: food, set: setFood, duration: values.hunger, color: '#f3ba82' },
@@ -37,11 +43,26 @@ export function Survival({specimen, growth, state}: {specimen: Species; growth: 
         <div className="timer-value">{formatDuration(values.oxygen)}<span>underwater</span></div>
         <div className="data-line"><span>Refill time</span><strong>{formatDuration(values.oxygenRegen)}</strong></div></section>
     </div>
+    {specimen.kind==='playable' && <section className="panel blood-loss">
+      <div>
+        <h3><Droplets size={17}/> Blood loss</h3>
+        <p>Losing all your blood costs {BLEED_HP_FRACTION*100}% of maximum HP. Below 50% health you bleed more, up to {MAX_WOUNDED_BLEED_BONUS*100}% extra at 10% health.</p>
+        <BloodControl percent={bloodPercent} onChange={setBloodPercent} label="Blood remaining after bleeding"/>
+      </div>
+      <div className="blood-damage">Health lost<strong>{num(loss.damage,2)} HP</strong>
+        {loss.damage!=null && loss.damage>0 && <small>Includes {num(loss.damage/2,2)} locked HP</small>}
+      </div>
+      <div className="blood-damage">From full health<strong>{num(loss.hp,2)} HP left</strong></div>
+    </section>}
     <div className="two-columns">
       <section className="panel"><div className="panel-heading"><h3><Zap size={17}/> Stamina</h3><span className="muted">Per 100 units</span></div>
+        {specimen.kind==='playable' && <div className="blood-cost">
+          <p>At zero blood, movement, flight, swimming and attacks cost {MAX_BLOOD_LOSS_STAMINA_MULTIPLIER}× as much stamina.</p>
+        </div>}
         <div className="big-reading lime-text">{formatDuration(sprint)}<span>Sprint time at 75% growth</span></div>
+        {values.maxStamina!=null && <div className="data-line"><span>Maximum stamina</span><strong>{num(values.maxStamina,2)}</strong></div>}
         <div className="data-line"><span><Footprints size={14}/> Sprint distance</span><strong>{distance == null ? '—' : num(distance, 0)+' m'}</strong></div>
-        {(['fastSwimDuration', 'slowSwimDuration', 'mudDuration'] as const).map((key, i) => <div className="data-line" key={key}><span>{['Fast swim','Slow swim','Walking in mud'][i]}</span><strong>{formatDuration(values[key])}</strong></div>)}
+        {(['fastSwimDuration', 'slowSwimDuration', 'mudDuration'] as const).map((key, i) => <div className="data-line" key={key}><span>{['Fast swim','Slow swim','Walking in mud'][i]}</span><strong>{formatDuration(bloodAdjustedTime(key, values[key], bloodPercent))}</strong></div>)}
       </section>
       <section className="panel">
         <div className="panel-heading"><h3><Heart size={17}/> Recovery</h3><span className="muted">Per 100 units</span></div>

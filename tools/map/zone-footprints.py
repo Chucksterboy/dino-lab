@@ -26,7 +26,9 @@ def export(capture, destination):
     for line in capture.read_text().splitlines():
         obj = json.loads(line)
         label = obj['label'].removeprefix('EPS_')
-        if re.fullmatch(r'Swamp\d+_AdvancedFoodSpawner\d+', label):
+        # A standalone food actor within a zone is not a migration boundary.
+        if (re.fullmatch(r'Swamp\d+_AdvancedFoodSpawner\d+', label) or
+                re.fullmatch(r'Coastal\d+_AdvFoodSpawner_(?:Fireweed|MangoTree|CoconutTree)\d*', label)):
             continue
         if label.startswith('Patrol'):
             kind = 'patrol'

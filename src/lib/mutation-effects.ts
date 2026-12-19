@@ -1,4 +1,4 @@
-/** EVRIMA build 26990233, ReturnedDamageAfterMutations. All effects are fractions. */
+/** ReturnedDamageAfterMutations. All effects are fractions. */
 export const preyDriveHealthPercent = 35;
 
 export function hungerDamageBonus(foodPercent: number, maximum: number) {

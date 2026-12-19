@@ -1,5 +1,5 @@
 {
-  "build": 26990233,
+  "build": 27525491,
   "species": {
     "Allosaurus": {
       "Damage.Bite": {
@@ -51,6 +51,36 @@
       },
       "Damage.Pounce.LatchLoop": {
         "matchingAbility": "GA_AustroPounce"
+      }
+    },
+    "Baryonyx": {
+      "Damage.Bite": {
+        "balance": true
+      },
+      "Damage.AltBite": {
+        "references": [
+          "GA_DirectionalBaryonyxBite"
+        ]
+      },
+      "Damage.DirectionalSwimming": {
+        "references": [
+          "GA_DirectionalBaryonyxBiteSwimming",
+          "GA_DirectionalBaryonyxBiteUnderwater"
+        ]
+      },
+      "Damage.DefensivePrimary": {
+        "references": [
+          "GA_DirectionalBaryonyxDefensivePrimary"
+        ]
+      },
+      "Damage.DefensiveCounter": {
+          "nativeAbility": "GA_BaryonyxDefensiveCounter"
+      },
+      "Damage.DefensiveLunge": {
+          "nativeAbility": "GA_BaryonyxDefensiveLunge"
+      },
+      "Damage.Lunge": {
+        "matchingAbility": "GA_Lunge_Baryonyx"
       }
     },
     "Beipiosaurus": {
@@ -193,14 +223,10 @@
         ]
       },
       "Damage.DropStagger": {
-        "references": [
-          "GA_HerrerasaurusDrop"
-        ]
+          "nativeAbility": "GA_Bite_Herrerasaurus"
       },
       "Damage.DropKnockdown": {
-        "references": [
-          "GA_HerrerasaurusDrop"
-        ]
+          "nativeAbility": "GA_Bite_Herrerasaurus"
       }
     },
     "Hypsilophodon": {
@@ -347,6 +373,9 @@
         "references": [
           "GA_DirectionalPteranodonBite"
         ]
+      },
+      "Damage.EvadeAttack": {
+        "matchingAbility": "GA_PteranodonEvadeAttack"
       }
     },
     "Pterodactylus": {

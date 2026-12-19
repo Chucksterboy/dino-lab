@@ -10,12 +10,13 @@ export type ArenaConditions = {
   fractured: boolean;
   hunger: number;
   bleeding: boolean;
+  bloodLostPercent: number;
 };
 
 const native = new Map(mutationCatalog.map(row => [row.name, row]));
 
 export function initialConditions(): ArenaConditions {
-  return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false, fractured:false};
+  return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false, fractured:false, bloodLostPercent:0};
 }
 
 export function canEquip(name: Name, diet: string): boolean {
@@ -34,12 +35,19 @@ export type ArenaActor = {
   weight: number | null | undefined;
 };
 
+/** Direct hit defense adjustment, including DefensePower lost with age. */
+export function incomingDamageMultiplier(defensePower?: number | null): number {
+  if (defensePower == null || !Number.isFinite(defensePower)) return 1;
+  return Math.max(0.01, Math.min(2, 2 - defensePower));
+}
+
 function bonus(actor: ArenaActor, name: Name): number {
   return canEquip(name, actor.diet) ? mutationValue(name, actor.conditions.tiers[name]) : 0;
 }
 
 /** Each direction models repeated equal attack events at fixed attacker HP, hunger, weight and bleeding conditions. */
 export function combatEstimate(base: number | null | undefined, attacker: ArenaActor, target: ArenaActor, targetMaxHp: number | null, targetHealth: number, bypassCombatMutations = false) {
+  if (targetHealth <= 0) return {first: null, events: 0, modeled: false};
   if (bypassCombatMutations) {
     const first = base != null && Number.isFinite(base) && base >= 0 ? base : null;
     return {first, events:hitsToKill(targetMaxHp == null ? null : targetMaxHp * targetHealth / 100, first), modeled:false};

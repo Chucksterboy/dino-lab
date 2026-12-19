@@ -12,6 +12,19 @@ CELLS = 16
 ROLES = {'grass':0, 'shrub':4, 'fern':5, 'palm':6, 'tree':7, 'conifer':8}
 PLACEMENT = np.dtype([('mesh','<u2'),('v','<f4',(10,))])
 FEATURE = np.dtype([('x','<u2'),('y','<u2'),('role','u1'),('width','u1'),('height','u1'),('angle','u1'),('view','<u2')])
+TRUNK = np.dtype([('x','<u2'),('y','<u2'),('species','u1')])
+
+
+def sharpening_tree(name):
+    # The patch names redwoods, kapoks and the largest acacia. Exclude similarly
+    # named ground cover and keep only the elder acacia, the tallest growth stage.
+    if re.fullmatch(r'SM_Redwood_(?:Sapling|Juvenile|SubAdult|Adult|Elder)_0[12]', name):
+        return 1
+    if re.fullmatch(r'SM_Kapok_(?:Juvenile|Adult|Elder)_[12]', name):
+        return 2
+    if name == 'SM_AcaciaKoa_Elder':
+        return 3
+    return 0
 
 
 def category(name):
@@ -48,6 +61,8 @@ def main(source, dest):
     catalog=json.loads((source/'catalog.json').read_text())
     rows=np.fromfile(source/'world.bin',PLACEMENT)
     roles=np.array([ROLES.get(category(m['name']),-1) if m and not m['human'] else -1 for m in catalog])
+    tree_types=np.array([sharpening_tree(m['name']) if m else 0 for m in catalog])
+    trunks=[]
     rows=rows[roles[rows['mesh']]>=0]
     origins=np.asarray([m['origin'] if m else [0,0,0] for m in catalog],dtype=float)
     extents=np.asarray([m['extent'] if m else [0,0,0] for m in catalog],dtype=float)
@@ -135,6 +150,18 @@ def main(source, dest):
         packed.append(out[dry_after_rounding])
         boxes.append((cell[:,0]+CELLS*cell[:,1])[dry_after_rounding])
 
+        # The trunk is at the placement pivot, which can be several metres from
+        # the centre of a tilted canopy. Keep the marker on dry land as well.
+        candidates=dry_after_rounding & (tree_types[ids]>0)
+        xy=v[candidates,:2]
+        if len(xy):
+            points=np.empty(len(xy),TRUNK)
+            encoded=np.rint((xy+SPAN/2)*(65535/SPAN)).clip(0,65535)
+            points['x'],points['y']=encoded.T
+            points['species']=tree_types[ids[candidates]]
+            valid=(sample(dry,xy)>0) & (sample(dry,encoded*(SPAN/65535)-SPAN/2)>0)
+            trunks.append(points[valid])
+
     features=np.concatenate(packed)
     tiles=np.concatenate(boxes)
     order=np.lexsort((features['role'],tiles))
@@ -147,10 +174,14 @@ def main(source, dest):
         features[order[first:last]].tofile(folder/f'{i%CELLS}-{i//CELLS}.bin')
     largest=int(max(features['width'].max(),features['height'].max()))
     counts={k:int(np.count_nonzero(features['role']==v)) for k,v in ROLES.items()}
-    manifest={'build':26990233,'terrainSections':1024,'terrainSampleMetres':1.5,'types':counts,
+    manifest={'build':27525491,'terrainSections':1024,'terrainSampleMetres':1.5,'types':counts,
               'maxFeatureReachCm':int(np.ceil(1.415 * 2**(largest/16))),
               'detailTiles':unique.tolist()}
     (dest/'survey.json').write_text(json.dumps(manifest,separators=(',',':')))
+    # Sorted by X for fast bounds queries during pans.
+    points=np.unique(np.concatenate(trunks))
+    points.tofile(dest/'sharpening.bin')
+    print('Potential sharpening trees by species:',np.bincount(points['species'])[1:])
     print(f'{len(features)} dry-land features. Trimmed {adjusted} shoreline crowns and omitted {omitted} clipped plants, {rejected_water} wet and {rejected_buried} buried. Maximum reach {manifest["maxFeatureReachCm"]} cm.')
 
 

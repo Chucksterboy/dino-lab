@@ -11,7 +11,7 @@ import { mapScale } from '../src/lib/gateway-map.ts';
 test('Gateway spawn volumes cover the full playable roster without duplicates', () => {
   assert.equal(new Set(spawnAreas.map(a=>a.name)).size,13);
   const links=spawnAreas.flatMap(area=>area.species);
-  assert.equal(links.length,108);
+  assert.equal(links.length,116);
   assert.deepEqual(new Set(links),new Set(playableSpecies.map(s=>s.id)));
   for (const area of spawnAreas) {
     assert.equal(new Set(area.species).size,area.species.length);
@@ -21,6 +21,9 @@ test('Gateway spawn volumes cover the full playable roster without duplicates', 
   }
   assert.deepEqual(spawnsFor('pteranodon').map(a=>a.name),['Water Access']);
   assert.deepEqual(spawnsFor('deinosuchus').map(a=>a.name),['North Lake','Water Access','East Lake','Swamps Center']);
+  assert.deepEqual(spawnsFor('baryonyx').map(a=>a.name),[
+    'North Lake','Water Access','East Lake','East Jungle','Jungle I Sector','K/L 15/16','Swamps Center','Southern Beach'
+  ]);
 });
 
 test('all and single spawn views fit rotated corners beside the open controls', () => {

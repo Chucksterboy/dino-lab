@@ -1,0 +1,69 @@
+{
+  "buildId": 27525491,
+  "patch": "0.22.198",
+  "source": "TheIsle/Binaries/Win64/TheIsleClient-Win64-Shipping.exe",
+  "sha256": "8919f83838ab3808de1fdcadbab90f6d5d02339f15f64298af31a6ce04562f88",
+  "description": "Default multipliers at full decay. The game interpolates each from 1 as aging progresses. Per-stat balance settings can override these defaults.",
+  "records": [
+    {
+      "name": "SprintSpeed",
+      "standard": 0.85,
+      "prime": 0.9
+    },
+    {
+      "name": "Acceleration",
+      "standard": 0.75,
+      "prime": 0.85
+    },
+    {
+      "name": "TurnRate",
+      "standard": 0.8,
+      "prime": 0.85
+    },
+    {
+      "name": "MaxStamina",
+      "standard": 0.8,
+      "prime": 0.85
+    },
+    {
+      "name": "StaminaRecovery",
+      "standard": 0.75,
+      "prime": 0.8
+    },
+    {
+      "name": "StaminaConsumption",
+      "standard": 1.5,
+      "prime": 1.25
+    },
+    {
+      "name": "Attack",
+      "standard": 0.9,
+      "prime": 0.95
+    },
+    {
+      "name": "MaxHealth",
+      "standard": 0.8,
+      "prime": 0.9
+    },
+    {
+      "name": "Healing",
+      "standard": 0.8,
+      "prime": 0.9
+    },
+    {
+      "name": "Defense",
+      "standard": 0.85,
+      "prime": 0.9
+    },
+    {
+      "name": "BleedResistance",
+      "standard": 0.8,
+      "prime": 0.9
+    },
+    {
+      "name": "FractureResistance",
+      "standard": 0.8,
+      "prime": 0.9
+    }
+  ]
+}

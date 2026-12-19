@@ -10,6 +10,21 @@ async function checkSourceControls() {
 }
 try {
   await page.goto(process.env.DINO_LAB_PREVIEW_URL || 'http://127.0.0.1:1420');
+  await page.getByRole('button', { name: 'Open Baryonyx', exact: true }).click();
+  await expect(page.getByRole('img', {name:'Baryonyx species artwork'})).toBeVisible();
+  await expect(page.locator('.age-stages')).toContainText('1h 58m 30s');
+  await page.getByRole('button',{name:'Set growth to 100%'}).click();
+  await expect(page.locator('.playable-stats')).toContainText('165');
+  await page.locator('.age-markers button').last().click();
+  await expect(page.locator('.playable-stats')).toContainText('156.75');
+  await page.getByRole('tab',{name:'Survival'}).click();
+  await page.getByLabel('Blood remaining after bleeding').fill('50');
+  await expect(page.locator('.blood-loss')).toContainText('300.56 HP');
+  await expect(page.locator('.blood-control')).toContainText('1.5×');
+  await page.getByRole('tab',{name:'Capabilities'}).click();
+  await expect(page.locator('.species-attacks')).toContainText('156.75 HP per hit');
+  await expect(page.locator('.species-attacks')).toContainText('Sharpen claws');
+  await page.getByRole('button',{name:'Species library', exact:true}).first().click();
   await page.getByRole('button', { name: 'Open Oviraptor', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Oviraptor', exact: true })).toBeVisible();
   await expect(page.getByLabel('Oviraptor growth', { exact: true })).toHaveValue('75');
@@ -62,7 +77,10 @@ try {
   await expect(growth).toHaveValue('0');
 
   await page.getByRole('button', { name: 'Data table', exact: true }).click();
-  await expect(page.locator('.species-data-table tbody tr')).toHaveCount(23);
+  await expect(page.locator('.species-data-table tbody tr')).toHaveCount(24);
+  await page.getByLabel('Statistics group').selectOption('aging');
+  await expect(page.locator('.species-data-table tbody tr').filter({hasText:'Baryonyx'})).toContainText('4h 16m 45s');
+  await page.getByLabel('Statistics group').selectOption('core');
   await page.getByLabel('Oviraptor table condition').selectOption('Frail');
   await page.getByRole('button', { name: 'Wildlife', exact: true }).click();
   await expect(page.locator('.species-data-table tbody tr')).toHaveCount(8);
@@ -71,7 +89,16 @@ try {
   await checkSourceControls();
 
   await page.getByRole('button', { name: 'Combat Arena', exact: true }).click();
+  await page.locator('#your-species').selectOption('baryonyx');
+  await page.locator('#your-growth').fill('100');
+  await page.locator('.age-markers button').last().click();
+  await expect(page.getByLabel('Your bite force')).toHaveText('156.75');
+  await page.locator('.arena-conditions summary').first().click();
+  await page.getByLabel('Your additional blood loss percentage').fill('50');
+  await expect(page.locator('.arena-blood-result')).toContainText('300.564 HP');
+  await page.locator('.arena-conditions summary').first().click();
   await page.locator('#your-species').selectOption('oviraptor');
+  await page.locator('#your-growth').fill('75');
   await expect(page.getByLabel('Your bite force')).toHaveText('17');
   await page.getByLabel('Your starting health percentage').fill('10');
   await page.getByLabel('Your fractured').check();
@@ -115,8 +142,36 @@ try {
   await mutationSearch.fill('95%');
   await expect(page.getByRole('heading', {name: 'Gastronomic Regeneration'})).toBeVisible();
   await checkSourceControls();
+  await page.getByRole('button',{name:'Map', exact:true}).click();
+  await page.locator('.gateway-spawns summary').click();
+  await page.getByLabel('Spawn species').selectOption('baryonyx');
+  await expect(page.locator('.gateway-spawns .spawn-link')).toHaveCount(8);
+  await page.getByRole('button',{name:'Patch notes',exact:true}).click();
+  const changes=page.locator('.patch-scroll tbody tr');
+  await expect(changes).toHaveCount(24);
+  const headings = ['Dinosaur', 'Before patch', 'After patch', 'Change (%)', 'At full decay'];
+  await expect(page.locator('.patch-scroll thead th')).toHaveText(headings);
+  await expect(changes.locator('td')).toHaveCount(24 * 4);
+  await expect(changes.filter({hasText:'Allosaurus'})).toContainText('−14.69%');
+  await expect(changes.filter({hasText:'Baryonyx'})).toContainText('New');
+  await page.getByLabel('Compare at growth').selectOption('100');
+  await page.getByRole('button',{name:'Bite force',exact:true}).click();
+  await expect(page.locator('.patch-scroll thead th')).toHaveText(headings);
+  await expect(changes.filter({hasText:'Allosaurus'})).toContainText('+43.75%');
+  await page.getByRole('button',{name:'Frail',exact:true}).click();
+  await expect(changes.filter({hasText:'Baryonyx'}).locator('td').last()).toHaveText('135');
+  await page.getByRole('button',{name:'Sprint speed',exact:true}).click();
+  await expect(changes.filter({hasText:'Baryonyx'}).locator('td').last()).toHaveText('29.74 km/h');
+  await page.getByLabel('Compare at growth').selectOption('75');
+  await expect(page.locator('.patch-scroll thead th')).toHaveText(headings);
+  await expect(changes.filter({hasText:'Baryonyx'}).locator('td').last()).toHaveText('29.74 km/h');
+  await page.getByRole('tab',{name:'Gameplay'}).click();
+  await expect(page.getByRole('heading',{name:'Blood loss'})).toBeVisible();
+  await page.getByRole('tab',{name:'Gateway'}).click();
+  await expect(page.getByRole('button',{name:'Open map',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Night mode',exact:true}).click();
   if (errors.length) throw new Error(errors.join('\n'));
-  console.log('All five tabs passed. Saved selections, growth controls, wildlife, Combat Arena and mutation search passed.');
+  console.log('All eight tabs opened. Growth, aging, blood loss, saved comparisons, wildlife, mutations, Baryonyx spawns and patch comparisons passed.');
 } finally {
   await browser.close();
 }

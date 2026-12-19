@@ -1,5 +1,5 @@
 {
-  "build": 26990233,
+  "build": 27525491,
   "keys": {
     "AirBrake": "Z",
     "Buck": "E",
@@ -28,12 +28,22 @@
     "GA_DirectionalAustroraptorAttackSwimming": 0.4,
     "GA_DirectionalAustroraptorAttackUnderwater": 0.4,
     "GA_PounceStruggleAustroraptor": 1.5,
+    "GA_DirectionalBaryonyxBitePrimary": 1.25,
+    "GA_Bite_Baryonyx": 0.75,
+    "GA_DirectionalBaryonyxBite": 1.25,
+    "GA_BaryonyxDefensiveLunge": 1.5,
+    "GA_Lunge_Baryonyx": 1.5,
+    "GA_PounceStruggleBaryonyx": 1.5,
+    "GA_ApexAmbush": 90,
+    "GA_BaryonyxDefensiveCounter": 1.5,
+    "GA_BaryonyxDefensiveCounterLeft": 1.5,
+    "GA_BaryonyxDefensiveCounterRight": 1.5,
     "GA_DirectionalBeipiaosaurusClawSwimmingPrimary": 0.4,
     "GA_BeipiaosaurusClawGround": 0.4,
-    "GA_BiteBeipiSwimming": 0.4,
+    "GA_BeipiaosaurusClawSwimming": 0.4,
     "GA_DirectionalBeipiaosaurusClawSwimming": 0.4,
     "GA_BiteBeipiGround": 0.4,
-    "GA_BeipiaosaurusClawSwimming": 0.4,
+    "GA_BiteBeipiSwimming": 0.4,
     "GA_PounceStruggleBeipiaosaurus": 1.5,
     "GA_DirectionalCarnotaurusBitePrimary": 1,
     "GA_Bite_Carno": 1,
@@ -107,7 +117,6 @@
     "GA_Block_LockedOnly": 1,
     "GA_TyrannosaurusFlip": 0.75,
     "GA_PounceStruggleTyranosaurus": 1.5,
-    "GA_ApexAmbush": 90,
     "GA_BiteTyrannosaurus_Spasm": 1.25
   },
   "species": {
@@ -124,11 +133,22 @@
       "SecondaryAttack": ["GA_AustroPounce"],
       "Buck": ["GA_PounceStruggleAustroraptor"]
     },
+    "baryonyx": {
+      "PrimaryAttack": ["GA_DirectionalBaryonyxBitePrimary", "GA_Bite_Baryonyx", "GA_DirectionalBaryonyxDefensivePrimary"],
+      "PrimaryAttackB": ["GA_DirectionalBaryonyxBiteSwimming", "GA_DirectionalBaryonyxBiteUnderwater", "GA_DirectionalBaryonyxBite", "GA_Bite_Baryonyx"],
+      "SecondaryAttack": ["GA_BaryonyxDefensiveLunge", "GA_Lunge_Baryonyx"],
+      "SecondaryAttackB": ["GA_BaryonyxDefensiveLunge"],
+      "Buck": ["GA_PounceStruggleBaryonyx"],
+      "Jump": ["GA_ApexAmbush", "GA_ToggleDefensiveStance"],
+      "None": ["GA_BaryonyxDefensiveCounter", "GA_BaryonyxDefensiveCounterLeft", "GA_BaryonyxDefensiveCounterRight", "GA_ToggleDefensiveStanceOff"],
+      "Use": ["GA_SharpenClaws"],
+      "Crouch": ["GA_ToggleDefensiveStanceOff"]
+    },
     "beipiosaurus": {
-      "PrimaryAttack": ["GA_DirectionalBeipiaosaurusClawPrimary", "GA_DirectionalBeipiaosaurusClawSwimmingPrimary", "GA_BeipiaosaurusClawGround", "GA_BiteBeipiSwimming"],
-      "PrimaryAttackB": ["GA_DirectionalBeipiaosaurusClaw", "GA_DirectionalBeipiaosaurusClawSwimming", "GA_BeipiaosaurusClawGround", "GA_BiteBeipiSwimming"],
-      "SecondaryAttack": ["GA_BiteBeipiGround", "GA_BeipiaosaurusClawSwimming"],
-      "SecondaryAttackB": ["GA_BiteBeipiGround", "GA_BeipiaosaurusClawSwimming"],
+      "PrimaryAttack": ["GA_DirectionalBeipiaosaurusClawPrimary", "GA_DirectionalBeipiaosaurusClawSwimmingPrimary", "GA_BeipiaosaurusClawGround", "GA_BeipiaosaurusClawSwimming"],
+      "PrimaryAttackB": ["GA_DirectionalBeipiaosaurusClaw", "GA_DirectionalBeipiaosaurusClawSwimming", "GA_BeipiaosaurusClawGround", "GA_BeipiaosaurusClawSwimming"],
+      "SecondaryAttack": ["GA_BiteBeipiGround", "GA_BiteBeipiSwimming"],
+      "SecondaryAttackB": ["GA_BiteBeipiGround", "GA_BiteBeipiSwimming"],
       "Crouch": ["TIGameplayAbilityTryWaterLatch"],
       "Buck": ["GA_PounceStruggleBeipiaosaurus"]
     },
@@ -160,7 +180,7 @@
       "SecondaryAttack": ["GA_Block"],
       "SecondaryAttackB": ["GA_Block"],
       "Buck": ["GA_PounceStruggleDiabloceratops"],
-      "Crouch": ["TIGameplayAbilityToggleSparring"],
+      "Crouch": ["GA_ToggleSpar"],
       "Jump": ["TIGameplayAbilitySparringSidestep"],
       "None": ["GA_ImpalePickUp"]
     },
@@ -190,7 +210,7 @@
     "herrerasaurus": {
       "PrimaryAttack": ["GA_DirectionalHerrerasaurusBitePrimary", "GA_Bite_Herrerasaurus"],
       "PrimaryAttackB": ["GA_DirectionalHerrerasaurusBite", "GA_Bite_Herrerasaurus"],
-      "SecondaryAttack": ["GA_HerrerasaurusDrop", "GA_ClimberAim", "TIGameplayAbilityTryLatch"],
+      "SecondaryAttack": ["GA_ClimberAim", "TIGameplayAbilityTryLatch"],
       "SecondaryAttackB": ["GA_ClimberAim", "TIGameplayAbilityTryLatch"],
       "Buck": ["GA_PounceStruggleHerrerasaurus"],
       "Jump": ["GA_ClimberJump"]
@@ -239,9 +259,9 @@
       "Buck": ["GA_PounceStrugglePachycephalosaurus"]
     },
     "pteranodon": {
-      "PrimaryAttack": ["GA_SpearAttack", "GA_DirectionalPteranodonBitePrimary", "GA_Bite_NoBleed", "GA_BiteFlying_NoBleed"],
+      "PrimaryAttack": ["GA_SpearAttack", "GA_DirectionalPteranodonBitePrimary", "GA_Bite_NoBleed", "GA_BiteFlying_NoBleed", "GA_PteranodonEvadeAttack"],
       "PrimaryAttackB": ["GA_DirectionalPteranodonBite", "GA_Bite_NoBleed", "GA_BiteFlying_NoBleed"],
-      "SecondaryAttack": ["GA_Skim", "TIGameplayAbilityTryLatch"],
+      "SecondaryAttack": ["GA_Skim", "TIGameplayAbilityTryLatch", "GA_PteranodonEvade"],
       "SecondaryAttackB": ["GA_Skim", "TIGameplayAbilityTryLatch"],
       "PickupBody": ["TIGameplayAbilityHelixFlight"],
       "Buck": ["GA_PounceStrugglePteranodon"],
@@ -269,7 +289,7 @@
       "SecondaryAttackB": ["GA_Block"],
       "Buck": ["GA_PounceStruggleTriceratops"],
       "Jump": ["TIGameplayAbilitySparringSidestep"],
-      "Crouch": ["TIGameplayAbilityToggleSparring"]
+      "Crouch": ["GA_ToggleSpar"]
     },
     "troodon": {
       "PrimaryAttack": ["GA_DirectionalTroodonBitePrimary", "GA_Bite"],

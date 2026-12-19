@@ -17,7 +17,7 @@
             "weight": 125,
             "bite": 40,
             "speed": null,
-            "hp": 350,
+            "hp": 125,
             "walk": 4.5,
             "trot": 10.799999999999999,
             "sprint": null,
@@ -62,7 +62,7 @@
             "weight": 125,
             "bite": 40,
             "speed": null,
-            "hp": 350,
+            "hp": 125,
             "walk": 4.5,
             "trot": 10.799999999999999,
             "sprint": null,
@@ -102,7 +102,7 @@
       "nativeBindings": {
         "defensePower": "/Game/TheIsle/Core/Characters/Dinosaurs/Hypsilophodon/Attributes/ATT_Hypsilophodon_DefensePower.0",
         "weight": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_Weight.0",
-        "hp": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_MaxHealth.0",
+        "hp": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_Weight.0",
         "walk": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_WalkSpeed.0",
         "trot": "/Game/TheIsle/Core/Characters/Animals/Boar/BoarAttributes/ATT_Boar_TrotSpeed.0",
         "bite": "DT_BoarBalance / Damage.Bite"

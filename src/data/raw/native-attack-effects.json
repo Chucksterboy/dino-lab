@@ -1,8 +1,9 @@
 {
-  "build": 26990233,
+  "build": 27525491,
   "baseBiteAbilities": {
     "allosaurus": "GA_Bite_Allosaurus",
     "austroraptor": "GA_Bite",
+    "baryonyx": "GA_Bite_Baryonyx",
     "beipiosaurus": "GA_BiteBeipiGround",
     "boar": "GA_Bite_Boar",
     "carnotaurus": "GA_Bite_Carno",
@@ -28,6 +29,14 @@
   },
   "effects": {
     "GA_AllosaurusSwipe": {
+      "chance": 1,
+      "multiplier": 5
+    },
+    "GA_BaryonyxDefensiveCounter": {
+      "chance": 0,
+      "multiplier": 1
+    },
+    "GA_BaryonyxDefensiveLunge": {
       "chance": 1,
       "multiplier": 5
     },
@@ -78,6 +87,10 @@
       "chance": 1,
       "multiplier": 2
     },
+    "GA_Bite_Baryonyx": {
+      "chance": 1,
+      "multiplier": 1
+    },
     "GA_Bite_Boar": {
       "chance": 1,
       "multiplier": 1
@@ -92,6 +105,15 @@
     },
     "GA_Bite_Diablo": {
       "chance": 1,
+      "multiplier": 1
+    },
+    "GA_Bite_Herrerasaurus": {
+      "chance": 1,
+      "multiplier": 1,
+      "dropMultiplier": 3
+    },
+    "GA_Bite_Hypsilophodon": {
+      "chance": 0,
       "multiplier": 1
     },
     "GA_Bite_NoBleed": {
@@ -118,8 +140,8 @@
       "multiplier": 1
     },
     "GA_ChargeHeadbutt": {
-      "chance": 1,
-      "multiplier": 1.75
+      "chance": 0,
+      "multiplier": 0
     },
     "GA_Crush": {
       "chance": 1,
@@ -138,16 +160,35 @@
       "multiplier": 3
     },
     "GA_DirectionalAustroraptorAttackSwimming": {
+      "chance": 1,
       "multiplier": 5
     },
     "GA_DirectionalAustroraptorAttackUnderwater": {
+      "chance": 1,
       "multiplier": 5
+    },
+    "GA_DirectionalBaryonyxBite": {
+      "chance": 1,
+      "multiplier": 1
+    },
+    "GA_DirectionalBaryonyxBiteSwimming": {
+      "chance": 1,
+      "multiplier": 5
+    },
+    "GA_DirectionalBaryonyxBiteUnderwater": {
+      "chance": 1,
+      "multiplier": 5
+    },
+    "GA_DirectionalBaryonyxDefensivePrimary": {
+      "chance": 1,
+      "multiplier": 3
     },
     "GA_DirectionalBeipiaosaurusClaw": {
       "chance": 1,
       "multiplier": 3
     },
     "GA_DirectionalBeipiaosaurusClawSwimming": {
+      "chance": 1,
       "multiplier": 5
     },
     "GA_DirectionalCarnotaurusBite": {
@@ -163,6 +204,7 @@
       "multiplier": 1
     },
     "GA_DirectionalDeinosuchusBite": {
+      "chance": 1,
       "multiplier": 0.25
     },
     "GA_DirectionalDilophosaurusBite": {
@@ -220,13 +262,13 @@
     "GA_GallimimusKickRight": {
       "multiplier": 1.5
     },
-    "GA_HerrerasaurusDrop": {
-      "chance": 1,
-      "multiplier": 3
-    },
     "GA_Lunge": {
       "chance": 1,
       "multiplier": 1
+    },
+    "GA_Lunge_Baryonyx": {
+      "chance": 1,
+      "multiplier": 2.5
     },
     "GA_MaiasauraShove": {
       "chance": 0,
@@ -252,6 +294,10 @@
       "multiplier": 1
     },
     "GA_PounceLatchAttack2": {
+      "chance": 1,
+      "multiplier": 5
+    },
+    "GA_PteranodonEvadeAttack": {
       "chance": 1,
       "multiplier": 1
     },

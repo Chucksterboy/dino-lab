@@ -1,6 +1,6 @@
 import capture from '../data/raw/native-combat-inputs.json';
 import { getSample } from '../data';
-import type { Species, State } from '../data';
+import type { Sample, Species, State } from '../data';
 import { num } from './ui';
 import type { SpeciesAttack } from './species-attacks';
 
@@ -20,6 +20,10 @@ const entries: Entry[] = [
     summary:'Start running from a crouch. Press Jump once you’re moving over 10% faster than a trot. The boost lasts up to 15 seconds and ends if you’re knocked down. A leg fracture, stun, grapple or spar prevents it.'},
   {grant:'GA_Ambush', name:'Ambush pounce', control:'Hold RMB, then release',
     summary:'Aim and release to leap at prey. You can latch on, grapple or pin it.'},
+  {grant:'GA_ToggleDefensiveStance', name:'Defensive stance', control:`${key.Jump} on land`,
+    summary:'Use LMB to strike or RMB to lunge. Press Space again, crouch or sprint to leave the stance.'},
+  {grant:'GA_SharpenClaws', name:'Sharpen claws',
+    summary:'Sharpen your claws against a redwood, a kapok or the largest type of acacia. The damage bonus fades over time. The attack values below assume unsharpened claws.'},
   {grant:'GA_AustroPounce', name:'Pounce and latch',
     summary:'Latch onto larger prey and shift position, or pin smaller prey.'},
   {grant:'GA_SpearAttack', name:'Spearing strike', control:'LMB in spearing stance',
@@ -56,11 +60,13 @@ const entries: Entry[] = [
     summary:'Release your grip to drop from a climbable surface without aiming a leap.'},
   {grant:'GA_StartFlight', name:'Aerial evasion', control:`Double-tap ${key.Crouch}, brake with ${key.AirBrake}`,
     summary:'Roll into a dive. Brake while steering for a slower, tighter turn.'},
+  {grant:'GA_PteranodonEvade', name:'Evade',
+    summary:'Dodge an incoming attack. Use LMB during the maneuver to follow up with an evasive strike.'},
   {grant:'GA_PowerSwingChargeTail', name:'Charge a tail swing', control:'Hold RMB',
     summary:'Press primary attack to swing your tail. Damage depends on whether you’re standing or running.'},
   {grant:'GA_DefenseStance', name:'Defensive stance',
-    summary:'Brace with your spikes toward the threat. The stance improves stability and lets you retaliate with a defensive tail strike.'},
-  {grant:'TIGameplayAbilityToggleSparring', name:'Sparring stance',
+    summary:'Brace with your spikes toward the threat to retaliate with a defensive tail strike. Finish charging a power swing before entering the stance.'},
+  {grant:'GA_ToggleSpar', name:'Sparring stance',
     summary:'Enter the sparring stance to face a rival and engage with your horns. Use crouch again to leave the stance.'},
   {grant:'GA_Block', name:'Block',
     summary:'Brace to block during a spar. A successful block can stop the opponent’s attack and give you an opening to counter.'},
@@ -86,9 +92,8 @@ function cooldownFacts(abilities: string[]): Fact[] {
   return first != null && abilities.every(a => cooldowns[a] === first) ? [{label:'Base cooldown', value:num(first, 2) + ' s'}] : [];
 }
 
-function ambushFacts(specimen: Species, growth: number, state: State): Fact[] {
+function ambushFacts(growth: number, sample: Sample | undefined): Fact[] {
   if (growth < 50) return [{label:'Unlocks at', value:'50% growth'}];
-  const sample = getSample(specimen, growth, state);
   const multiplier = growth < 75 ? 1.30 : 1.20;
   const sprint = sample?.values.speed;
   const trot = sample?.values.trot;
@@ -99,10 +104,10 @@ function ambushFacts(specimen: Species, growth: number, state: State): Fact[] {
   ];
 }
 
-function moveFacts(entry: Entry, specimen: Species, growth: number, state: State): Fact[] {
-  if (entry.grant === 'GA_ApexAmbush') return ambushFacts(specimen, growth, state);
+function moveFacts(entry: Entry, growth: number, sample: Sample | undefined): Fact[] {
+  if (entry.grant === 'GA_ApexAmbush') return ambushFacts(growth, sample);
   if (entry.grant === 'GA_HeadButt') {
-    const power = getSample(specimen, growth, state)?.attackPower;
+    const power = sample?.attackPower;
     if (power != null) return [
       {label:'Tap impact',value:num(75 * power, 2) + ' HP'},
       {label:'Held impact',value:num(125 * power, 2) + ' HP'},
@@ -111,15 +116,22 @@ function moveFacts(entry: Entry, specimen: Species, growth: number, state: State
   return entry.facts ?? [];
 }
 
-export function combatAbilities(specimen: Species, growth: number, state: State): Ability[] {
+export function combatAbilities(specimen: Species, growth: number, state: State, sample = getSample(specimen, growth, state)): Ability[] {
   const grants = grantsBySpecies[specimen.id];
   if (!grants) return [];
   const equipped = new Set(Object.values(grants).flat());
-  const abilities: Ability[] = entries.filter(entry => equipped.has(entry.grant)).map(entry => ({
+  // Baryonyx also has the shared grant on Space. Only Rex has a verified sprint boost.
+  const abilities: Ability[] = entries.filter(entry => equipped.has(entry.grant) &&
+    (entry.grant !== 'GA_ApexAmbush' || specimen.id === 'tyrannosaurus')).map(entry => ({
     name:entry.name, summary:entry.summary, control:entry.control ?? boundControl(grants, [entry.grant]),
-    facts:[...moveFacts(entry, specimen, growth, state),
+    facts:[...moveFacts(entry, growth, sample),
       ...(entry.grant === 'GA_VocalBroadcastGallimimus' ? [] : cooldownFacts([entry.grant]))],
   }));
+  if (equipped.has('GA_ToggleSpar')) {
+    abilities.push({name:'Head reflection', control:'Passive',
+      summary:'Bites, lunges, crushes and pounces to the head reflect damage. Blocking in a spar reflects the full hit. Other ceratopsians and a Tyrannosaurus entering a spar are immune.',
+      facts:[{label:'Reflection while blocking', value:'1×'}]});
+  }
   if ([...equipped].some(name => name.startsWith('GA_SparringFlip'))) {
     abilities.push({name:'Sparring flip', control:key.PrimaryAttack, summary:'Attempt to flip your opponent while you are locked together in a spar.'});
   }

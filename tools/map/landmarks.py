@@ -51,6 +51,25 @@ def export(registry, surface, destination):
                        'x':int(round(coord[0])), 'y':int(round(coord[1]))})
     if not places:
         raise ValueError('Could not read the landmark registry')
+    # The patch added three entrance complexes. Register labels on the actual
+    # paired frames, including the enclosure gate by the new riverside stairs.
+    for label, mesh, anchor in [
+        ('Dome', 'SM_Dome_Ceilling_Glass', (-40600,114000)),
+        ('Dome North Gate', 'SM_Dome_Transportation_Area_L_Door_Frame', (-23200,49000)),
+        ('Dome Lower Gate', 'SM_Dome_Transportation_Area_L_Door_Frame', (-99400,149500)),
+        ('Dome River Gate', 'SM_Enclosure_Gate_Frame', (-84200,69450)),
+    ]:
+        index, = [i for i,k in enumerate(keys) if k.endswith('.'+mesh)]
+        placed = rows['v'][rows['mesh']==index]
+        origins = np.asarray(catalog[index]['origin']) * placed[:,7:10]
+        centers = placed[:,:3] + np.einsum('nij,nj->ni',packer['rotation'](placed[:,3:7]),origins)
+        near = centers[np.linalg.norm(centers[:,:2]-anchor,axis=1)<1500]
+        is_dome = label=='Dome'
+        if len(near) != (1 if is_dome else 2):
+            raise ValueError(f'Check the placed geometry at {label}')
+        x,y = near[:,:2].mean(axis=0)
+        places.append({'name':label,'kind':'region' if is_dome else 'landmark',
+                       'minZoom':2 if is_dome else 5,'x':round(x),'y':round(y)})
     destination.write_text(json.dumps(sorted(places,key=lambda p:p['minZoom']),separators=(',',':'))+'\n')
     print(f'{len(places)} named locations')
 

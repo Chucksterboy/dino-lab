@@ -5,6 +5,8 @@ import type { ChangeEvent, ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CombatArena, CombatantCard } from '../src/components/CombatArena.tsx';
 import { ArenaConditionsPanel } from '../src/components/ArenaConditionsPanel.tsx';
+import { AgeControl } from '../src/components/AgeControl.tsx';
+import { ageTimeline, agedSample } from '../src/lib/aging.ts';
 import { getSample, getSpecies, playableSpecies } from '../src/data/index.ts';
 import { artFor } from '../src/lib/ui.ts';
 import { speciesAttacks } from '../src/lib/species-attacks.ts';
@@ -12,7 +14,7 @@ import { SpeciesAttacks, attackAmount } from '../src/components/SpeciesAttacks.t
 import effectsCapture from '../src/data/raw/native-attack-effects.json';
 import { dataset } from '../src/data/index.ts';
 import inputs from '../src/data/raw/native-combat-inputs.json';
-import { combatAbilities } from '../src/lib/species-capabilities.ts';
+import { attackInputs, combatAbilities } from '../src/lib/species-capabilities.ts';
 
 type Action={aria?:string;id?:string;value?:string;checked?:boolean;blur?:boolean;normalized?:string};
 type ArenaProps=Parameters<typeof CombatArena>[0];
@@ -27,6 +29,7 @@ function renderArena(actions:Action[]=[],props:ArenaProps={}){
   let nested:ReactElement|undefined;
   if(element.type===CombatantCard)nested=CombatantCard(element.props as Parameters<typeof CombatantCard>[0]);
   if(element.type===ArenaConditionsPanel)nested=ArenaConditionsPanel(element.props as Parameters<typeof ArenaConditionsPanel>[0]);
+  if(element.type===AgeControl)nested=AgeControl(element.props as Parameters<typeof AgeControl>[0])??undefined;
   if(nested){const found=find(nested,action);if(found)return found;}
   for(const child of Children.toArray(elementProps.children as ReactNode))if(isValidElement(child)){
    const found=find(child,action);if(found)return found;
@@ -71,22 +74,111 @@ const number=(value:string|undefined)=>Number(value?.replaceAll(',',''));
 const yourDamage=(markup:string)=>number(markup.match(/Your damage per (?:hit|tick|impact)<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]);
 const theirDamage=(markup:string)=>number(markup.match(/Their damage per (?:hit|tick|impact) ([\d.,]+)/)?.[1]);
 
+test('Baryonyx stance, sharpening and all seven damage choices match the installed build',()=>{
+ const bary=getSpecies('baryonyx')!;
+ const moves=speciesAttacks(bary,75,getSample(bary,75,'Prime')!.values.bite!);
+ assert.deepEqual(Object.fromEntries(moves.map(move=>[move.name,move.damage])),{
+  Bite:150,'Directional bite':175,'Swimming bite':200,'Defensive strike':225,
+  'Defensive counter':175,'Defensive lunge':300,'Water lunge':300,
+ });
+ const guide=renderToStaticMarkup(createElement(SpeciesAttacks,{specimen:bary,growth:75,state:'Prime',bite:150}));
+ assert.match(guide,/Space on land/);
+ assert.match(guide,/Sharpen claws/);
+ assert.match(guide,/redwood, a kapok/);
+ assert.doesNotMatch(guide,/Spearing strike|Ambush sprint/);
+ const water=moves.find(m=>m.name==='Water lunge')!,strike=moves.find(m=>m.name==='Defensive strike')!;
+ assert.equal(water.bleed?.multiplier,2.5);
+ assert.equal(strike.bleed?.multiplier,3);
+ assert.equal(moves.find(m=>m.name==='Defensive counter')?.bleed?.chance,0);
+ assert.equal(moves.find(m=>m.name==='Defensive lunge')?.bleed?.multiplier,5);
+ assert.equal(moves.find(m=>m.name==='Swimming bite')?.bleed?.multiplier,5);
+ assert.equal(inputs.cooldowns.GA_Bite_Baryonyx,0.75);
+ assert.equal(inputs.cooldowns.GA_BaryonyxDefensiveLunge,1.5);
+ const both=renderArena([{aria:'Your species',value:bary.id},{aria:'Target species',value:bary.id},
+  {id:'attack',value:water.id},{id:'incoming-attack',value:strike.id}]);
+ assert.equal(yourDamage(both),300);
+ assert.equal(theirDamage(both),225);
+ assert.match(both,/without pinning/);
+ assert.deepEqual(speciesAttacks(getSpecies('carnotaurus')!,75,150).filter(m=>m.name.includes('charge')).map(m=>m.damage),[175,125]);
+ assert.equal(speciesAttacks(getSpecies('pteranodon')!,75,20).find(m=>m.name==='Evasive strike')?.damage,30);
+});
+
+test('blood loss applies once to either fighter and affects injury, hit counts and Prey Drive independently of Hemomania',()=>{
+ const lost={aria:'Target additional blood loss percentage',value:'100'};
+ const full=renderArena([lost]);
+ assert.match(full,/Bleeding costs 3,135 HP/);
+ assert.match(full,/6,365 HP left/);
+ assert.match(full,/2× stamina cost/);
+ assert.match(full,/Hits to defeat Triceratops<\/span><strong>54<\/strong>/);
+ assert.equal(theirDamage(full),900);
+ const low=[{aria:'Target starting health percentage',value:'68'},lost];
+ const result=renderArena([...low,{aria:'Your Accelerated Prey Drive',value:'1'},{aria:'Your Hemomania',value:'1'}]);
+ assert.match(result,/Your first hit<\/span><strong>132<\/strong>/);
+ assert.equal(reading(result,'Target bite force'),731.25);
+ assert.match(result,/18.75% more/);
+ const self=renderArena([{aria:'Your additional blood loss percentage',value:'100'},{aria:'Your starting health percentage',value:'43'}]);
+ assert.equal(reading(self,'Your bite force'),60);
+ assert.equal(theirDamage(self),900);
+ const gone=renderArena([lost,{aria:'Target starting health percentage',value:'33'}]);
+ assert.match(gone,/Hits to defeat Triceratops<\/span><strong>0<\/strong>/);
+ assert.match(gone,/No health left/);
+ const fresh=renderArena([lost,{aria:'Target species',value:'baryonyx'}]);
+ assert.match(input(fresh,lost.aria),/value="0"/);
+ assert.doesNotMatch(fresh,/health after bleeding/);
+});
+
+test('Herrerasaurus drop uses the equipped bite and its own falling wound strength',()=>{
+ const herrera=getSpecies('herrerasaurus')!;
+ const options=speciesAttacks(herrera,75,getSample(herrera,75,'Prime')!.values.bite!);
+ const drops=options.filter(m=>m.id.includes('drop'));
+ assert.equal(drops.length,2);
+ assert.equal(options.find(m=>m.id==='bite')?.bleed?.multiplier,1);
+ for(const move of drops){
+  assert.deepEqual(move.abilities,['GA_Bite_Herrerasaurus']);
+  assert.equal(move.bleed?.multiplier,3);
+  assert.equal(attackInputs(herrera.id,move).control,'LMB');
+ }
+});
+
+test('aging affects attack, defense and max health once on each side and resets when a selection changes',()=>{
+ const attacker=getSpecies('baryonyx')!,target=getSpecies('triceratops')!;
+ const end=(s:typeof attacker)=>String(Math.round(ageTimeline(s,'Prime')!.end*60));
+ const both=[{aria:'Your species',value:attacker.id},{aria:'Your growth percentage',value:'100'},
+  {aria:'Target growth percentage',value:'100'},{aria:'Baryonyx time at full growth',value:end(attacker)},
+  {aria:'Triceratops time at full growth',value:end(target)}];
+ const aged=renderArena(both);
+ const own=getSample(attacker,100,'Prime')!,enemy=getSample(target,100,'Prime')!;
+ assert.ok(Math.abs(yourDamage(aged)-own.values.bite!*.95*1.1)<.0001);
+ assert.ok(Math.abs(theirDamage(aged)-enemy.values.bite!*.95*1.1)<.0001);
+ const blood=renderArena([...both,{aria:'Target additional blood loss percentage',value:'100'}]);
+ assert.match(blood,/7,537.5 HP left/); // 12,500 × 0.90 aged maximum × 0.67
+ const reset=renderArena([...both,{aria:'Target condition',value:'Frail'},{aria:'Your growth percentage',value:'99'},{aria:'Your growth percentage',value:'100'}]);
+ assert.equal(yourDamage(reset),own.values.bite);
+ assert.match(input(reset,'Triceratops time at full growth'),/value="0"/);
+ assert.match(input(reset,'Baryonyx time at full growth'),/value="0"/);
+ const troodon=getSpecies('troodon')!, sample=agedSample(troodon,getSample(troodon,100,'Prime')!,1e6);
+ const other=agedSample(target,enemy,1e6);
+ const pounce=speciesAttacks(troodon,100,sample.values.bite!,'Prime',{specimen:target,sample:other},sample).find(m=>m.id==='venom-pounce-3')!;
+ assert.ok(Math.abs(pounce.damage-100*sample.attackPower!*1.1)<.00001);
+});
+
 test('Omniraptor held latch bites use different direct damage and bleed settings on either side',()=>{
  const omni=getSpecies('omniraptor')!;
  const list=speciesAttacks(omni,75,getSample(omni,75,'Prime')!.values.bite!);
  const primary=list.find(a=>a.name.includes('hold LMB'))!,secondary=list.find(a=>a.name.includes('hold RMB'))!;
- assert.deepEqual([primary.damage,primary.bleed?.chance,secondary.damage,secondary.bleed?.chance,secondary.bleed?.multiplier],[32.5,0,10,1,1]);
+ assert.deepEqual([primary.damage,primary.bleed?.chance,secondary.damage,secondary.bleed?.chance,secondary.bleed?.multiplier],[15,0,10,1,5]);
  assert.deepEqual(list.filter(a=>a.unit==='tick').map(a=>a.damage).sort((a,b)=>a!-b!),[5,35]);
  const actions=[{aria:'Your species',value:omni.id},{aria:'Target species',value:omni.id},{id:'attack',value:primary.id},{id:'incoming-attack',value:secondary.id}];
  const normal=renderArena(actions);
- assert.equal(yourDamage(normal),32.5);
+ assert.equal(yourDamage(normal),15);
+ assert.match(normal,/Wound strength <b>5×/);
  assert.equal(theirDamage(normal),10);
  assert.match(normal,/Base bleed chance <b>0%/);
  assert.match(normal,/Base bleed chance <b>100%/);
  assert.equal(number(normal.match(/Hits to defeat you<\/span><strong[^>]*>([^<]+)/)?.[1]),Math.ceil(getSample(omni,75)!.values.hp!/10));
  const reversed=renderArena([...actions,{id:'attack',value:secondary.id},{id:'incoming-attack',value:primary.id},{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'40'}]);
  assert.equal(yourDamage(reversed),4.375);
- assert.equal(theirDamage(reversed),32.5);
+ assert.equal(theirDamage(reversed),15);
  const guide=renderToStaticMarkup(createElement(SpeciesAttacks,{specimen:omni,growth:75,state:'Prime',bite:65}));
  for(const a of [primary,secondary])assert.ok(guide.includes(a.name)&&guide.includes(attackAmount(a)));
 });
@@ -156,8 +248,8 @@ test('Rex ambush unlock, subadult multiplier, adult boundary, and elder conditio
    assert.equal(values['Base cooldown'],'90 s');
   }
  }
- assert.equal(facts(100,'Prime')['Ambush sprint'],'33.48 km/h');
- assert.equal(facts(100,'Frail')['Ambush sprint'],'30.24 km/h');
+ assert.equal(facts(100,'Prime')['Ambush sprint'],'37.8 km/h');
+ assert.equal(facts(100,'Frail')['Ambush sprint'],'37.8 km/h');
  assert.ok(!speciesAttacks(rex,75,100).some(m=>m.name==='Ambush sprint'));
 });
 
@@ -364,7 +456,7 @@ test('Hypsi spit follows native growth and condition, including hatchlings', () 
  const selected=[{aria:'Your species',value:hypsi.id},{id:'attack',value:spit.id}];
  assert.equal(yourDamage(renderArena(selected)),1);
  assert.equal(yourDamage(renderArena([...selected,{aria:'Your growth percentage',value:'0'}])),.001);
- assert.equal(yourDamage(renderArena([...selected,{aria:'Your growth percentage',value:'100'},{aria:'Your condition',value:'Frail'}])),.7);
+ assert.equal(yourDamage(renderArena([...selected,{aria:'Your growth percentage',value:'100'},{aria:'Your condition',value:'Frail'}])),1);
 });
 test('equipped native mutation levels respond to both combatants’ conditions and reset on species change', () => {
  const base=[{aria:'Your Hemomania',value:'2'},{aria:'Target bleeding',checked:true},

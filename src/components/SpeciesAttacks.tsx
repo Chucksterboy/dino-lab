@@ -1,8 +1,11 @@
 import type { Species, State } from '../data';
+import { getSample } from '../data';
+import { agedSample } from '../lib/aging';
 import { num } from '../lib/ui';
 import { speciesAttacks } from '../lib/species-attacks';
 import type { SpeciesAttack } from '../lib/species-attacks';
 import { attackInputs, combatAbilities } from '../lib/species-capabilities';
+import { BLEED_HP_FRACTION, MAX_BLOOD_LOSS_STAMINA_MULTIPLIER, MAX_WOUNDED_BLEED_BONUS } from '../lib/bleeding';
 
 export function attackAmount(move: SpeciesAttack): string {
   return `${num(move.damage, 4)} HP per ${move.unit}`;
@@ -18,6 +21,16 @@ export function AttackBleed({move}: {move: SpeciesAttack}) {
   </div>;
 }
 
+export function BleedingGuide() {
+  return <details className="bleeding-guide">
+    <summary>Losing all your blood costs {BLEED_HP_FRACTION * 100}% of max health</summary>
+    <p>Every 10% of blood lost takes 3.3% of max health. Half of that damage becomes locked health. It only counts once.</p>
+    <p>Below 50% health, wounds bleed more. At 10% health or less, bleeding increases by {MAX_WOUNDED_BLEED_BONUS * 100}%. Reaching zero blood alone is no longer fatal.</p>
+    <p>At half blood, attacks and movement cost 1.5× stamina. At zero blood they cost {MAX_BLOOD_LOSS_STAMINA_MULTIPLIER}×. This includes flying and swimming.</p>
+    <p>Attack values show direct damage. Bleed chance and wound strength alone don’t tell you how much blood a target will lose.</p>
+  </details>;
+}
+
 function MoveFacts({facts}: {facts?: {label:string; value:string}[]}) {
   if (!facts?.length) return null;
   return <dl className="capability-facts">{facts.map(fact =>
@@ -25,10 +38,13 @@ function MoveFacts({facts}: {facts?: {label:string; value:string}[]}) {
   )}</dl>;
 }
 
-export function SpeciesAttacks({specimen, growth, state, bite}: {specimen: Species; growth: number; state: State; bite: number | null}) {
-  const attacks = speciesAttacks(specimen, growth, bite, state);
-  const abilities = combatAbilities(specimen, growth, state);
+export function SpeciesAttacks({specimen, growth, state, bite, ageMinutes=0}: {specimen: Species; growth: number; state: State; bite: number | null; ageMinutes?:number}) {
+  const base = getSample(specimen, growth, state);
+  const sample = base && agedSample(specimen, base, ageMinutes);
+  const attacks = speciesAttacks(specimen, growth, bite, state, undefined, sample);
+  const abilities = combatAbilities(specimen, growth, state, sample);
   return <section className="panel species-attacks" aria-label={specimen.name + ' capabilities'}>
+    {specimen.kind === 'playable' && <BleedingGuide/>}
     {attacks.length || abilities.length ? <div className="species-attack-grid">
       {abilities.map(move => <article key={move.name} className="species-attack-card">
         <div className="species-attack-title"><h3>{move.name}</h3></div>

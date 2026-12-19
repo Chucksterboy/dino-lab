@@ -3,10 +3,11 @@ import landmarks from '../data/gateway-landmarks.json';
 import zones from '../data/gateway-zones.json';
 import type { MapCamera, PinSet } from '../lib/gateway-map';
 import type { SpawnArea } from '../lib/gateway-spawns';
+import { treeNames, treePaths } from '../lib/gateway-trees';
 
 const titles = { migration: 'Migration zones', patrol: 'Patrol zones', sanctuary: 'Sanctuaries' };
 type Layer = keyof typeof titles;
-export type MapLayers = Record<Layer, boolean>;
+export type MapLayers = Record<Layer, boolean> & { sharpening?: boolean };
 const kinds = Object.keys(titles) as Layer[];
 const key = 'dinolab-gateway-zones-v1';
 
@@ -19,6 +20,7 @@ export function readLayers(): MapLayers {
     migration: saved?.migration === true,
     patrol: saved?.patrol === true,
     sanctuary: saved?.sanctuary === true,
+    sharpening: saved?.sharpening === true,
   };
 }
 
@@ -26,7 +28,7 @@ export function persistLayers(layers: MapLayers) {
   try { localStorage.setItem(key, JSON.stringify(layers)); } catch { /* Session state still works. */ }
 }
 
-export function ZoneControls({ layers, toggle }: { layers: MapLayers; toggle: (kind: Layer) => void }) {
+export function ZoneControls({ layers, toggle }: { layers: MapLayers; toggle: (kind: keyof MapLayers) => void }) {
   return (
     <fieldset className="gateway-layer-controls" aria-label="Map layers" title="Mapped areas. Active zones depend on the server.">
       {kinds.map((kind) => (
@@ -36,6 +38,15 @@ export function ZoneControls({ layers, toggle }: { layers: MapLayers; toggle: (k
           {titles[kind]}
         </label>
       ))}
+      <label className="gateway-layer-switch sharpening" title="Possible trees for Baryonyx to sharpen its claws">
+        <input type="checkbox" checked={!!layers.sharpening} onChange={() => toggle('sharpening')} />
+        <span className="gateway-switch-track" aria-hidden="true" />
+        Baryonyx trees
+      </label>
+      {layers.sharpening && <div className="gateway-tree-key">
+        {treeNames.map((name, i) => <span key={name} className={'tree-' + i}>{name}</span>)}
+        <small>Possible sharpening spots. Try E by a trunk.</small>
+      </div>}
     </fieldset>
   );
 }
@@ -66,9 +77,24 @@ const ZoneShapes = memo(function ZoneShapes({ layers, x, y, halfWidth, halfHeigh
   ));
 });
 
-export function GatewayLayers({ camera, scale, width, height, layers, pins, spawns=[] }: {
+const TreeMarkers = memo(function TreeMarkers({ trees, x, y, halfWidth, halfHeight, scale }: {
+  trees: DataView; x: number; y: number; halfWidth: number; halfHeight: number; scale: number;
+}) {
+  const size = scale < .03 ? 4 : 7;
+  return <g fill="none" opacity={size===4 ? .87 : 1} strokeLinecap="round" data-tree-layer="sharpening">
+    {treePaths(trees,x,y,halfWidth,halfHeight,scale).map((d,i) => d && (
+      <g key={i} className={'tree-' + i}>
+        <path d={d} stroke="#0a211e" strokeWidth={size+2.5} vectorEffect="non-scaling-stroke" />
+        <path d={d} stroke="currentColor" strokeWidth={size} vectorEffect="non-scaling-stroke" />
+      </g>
+    ))}
+  </g>;
+});
+
+export function GatewayLayers({ camera, scale, width, height, layers, pins, spawns=[], trees }: {
   camera: MapCamera; scale: number; width: number; height: number; layers: MapLayers; pins: PinSet;
   spawns?: SpawnArea[];
+  trees?: DataView;
 }) {
   const markers = spawns.map((area,index)=>{
     const x=width/2+(area.x-camera.x)*scale, y=height/2+(area.y-camera.y)*scale;
@@ -93,7 +119,7 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
   const cx = Math.round(camera.x * scale / pad) * pad / scale;
   const cy = Math.round(camera.y * scale / pad) * pad / scale;
   return (<>
-    {(spawns.length>0 || kinds.some((kind) => layers[kind])) && (
+    {(spawns.length>0 || layers.sharpening || kinds.some((kind) => layers[kind])) && (
       <svg className="gateway-zone-plane" width={width+2*pad} height={height+2*pad} aria-hidden="true"
         style={{transform: `translate3d(${(cx-camera.x)*scale-pad}px,${(cy-camera.y)*scale-pad}px,0)`}}>
         <g transform={`translate(${width/2+pad} ${height/2+pad}) scale(${scale}) translate(${-cx} ${-cy})`}>
@@ -102,6 +128,8 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
             {spawns.map(area=><polygon key={area.name} data-spawn={area.name}
               points={area.corners.map(p=>p.x+','+p.y).join(' ')} vectorEffect="non-scaling-stroke"/>)}
           </g>}
+          {layers.sharpening && trees && <TreeMarkers trees={trees} scale={scale} x={cx} y={cy}
+            halfWidth={(width/2+pad)/scale} halfHeight={(height/2+pad)/scale} />}
         </g>
       </svg>
     )}

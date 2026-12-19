@@ -97,15 +97,15 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
  }
  const selectedGrowth=hover??ownSample?.growth??growth;
  const selectedValue=hover===null?ownStat:valueOnCurve(hover);
- const peak=showPeak&&specimen.kind==='playable'?getPeakSample(specimen):undefined;
- const peakExplanation='Growth where the combined score for Prime weight, bite force and sprint speed is highest.';
+ const peak=showPeak&&specimen.kind==='playable'?getSample(specimen,100,state):undefined;
+ const peakExplanation='Adulthood starts at 75%. Prime stats are fully developed at 100%, before aging.';
  const axisLabel=(value:number)=>value!==0&&Math.abs(value)<.01?value.toExponential(1):num(value,Math.abs(value)<1?3:Math.abs(value)<10?1:0);
  return <div className="growth-chart">
   <div className="chart-live"><span className="dot lime"/>{num(hover===null?selectedGrowth:Math.round(hover*100)/100,hover===null?5:2)}% growth<strong title={`${num(selectedValue,12)} ${metricByKey[metric]?.unit??''}${showFracture?' after head fracture':''}`.trimEnd()}>{num(selectedValue,metric==='weight'&&hover===null?0:2)} <small>{metricByKey[metric]?.unit}</small></strong></div>
   <div className="chart-legend">
    <span className="chart-legend-item"><i style={{backgroundColor:'#b8ee75'}}/>{state}</span>
    {showOther&&otherSeries.some(point=>valid(point.value))&&<span className="chart-legend-item"><i style={{backgroundColor:'#79ded0'}}/>{otherState}</span>}
-   {peak&&<span className="chart-legend-item" title={peakExplanation}><i style={{backgroundColor:'#edc77b'}}/>Overall peak {num(peak.growth)}%</span>}
+   {peak&&<span className="chart-legend-item" title={peakExplanation}><i style={{backgroundColor:'#edc77b'}}/>{state==='Prime'?'Full Prime':'Full growth'} {num(peak.growth)}%</span>}
    {sanctuary.map(marker=>{
     const {label,color}=sanctuaryStyles[marker.kind];
     return <span className="chart-legend-item" key={marker.kind}><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path fill={color} d={marker.kind==='sting'?'M5 0 10 5 5 10 0 5Z':'M1 1H9V9H1Z'}/></svg>{label} {num(marker.growth,2)}% · {num(marker.weightKg)} kg</span>;

@@ -4,16 +4,16 @@ import { readFileSync } from 'node:fs';
 import { sourceDataset, getPeakSample, getSample, getSpecies, metrics, playableSpecies } from '../src/data/index.ts';
 import type { State } from '../src/data/types.ts';
 import { dietOf } from '../src/lib/ui.ts';
-const input = JSON.parse(readFileSync(new URL('../tools/game-files/26990233.json', import.meta.url), 'utf8'));
+const input = JSON.parse(readFileSync(new URL('../tools/game-files/27525491.json', import.meta.url), 'utf8'));
 const close = (actual: number | null, expected: number, tolerance = 1e-5) =>
   assert.ok(actual !== null && Math.abs(actual - expected) <= tolerance, `${actual} expected ${expected}`);
 
 test('the published dataset contains only records from the installed build', () => {
   assert.equal(sourceDataset.schemaVersion, 2);
-  assert.equal(sourceDataset.buildId, 26990233);
+  assert.equal(sourceDataset.buildId, 27525491);
   assert.deepEqual(sourceDataset.sources.map(s => s.id), ['installed-game-files']);
-  assert.equal(sourceDataset.sources[0].patch, '0.22.164');
-  assert.equal(playableSpecies.length, 23);
+  assert.equal(sourceDataset.sources[0].patch, '0.22.198');
+  assert.equal(playableSpecies.length, 24);
   for (const s of sourceDataset.species) {
     assert.equal('sheet' in s, false);
     for (const record of [...s.samples,...s.mechanics]) assert.equal(record.sourceId,'installed-game-files',s.name);
@@ -71,10 +71,10 @@ test('integer native curve keys reproduce the game measurements across both cond
   assert.ok(checked>1500);
 });
 
-test('weighted Allosaurus bite and the native Rex and Austroraptor sprint curves apply between keys', () => {
+test('Allosaurus bite and the native Rex and Austroraptor sprint curves apply between keys', () => {
   close(getSample('Allosaurus',75,'Prime')!.values.bite,120);
-  close(getSample('Allosaurus',96,'Prime')!.values.bite,125.71749593);
-  close(getSample('Tyrannosaurus',86,'Prime')!.values.speed,28.5724,0.0001);
+  close(getSample('Allosaurus',96,'Prime')!.values.bite,135.12);
+  close(getSample('Tyrannosaurus',86,'Prime')!.values.speed,31.5,0.0001);
   close(getSample('Austroraptor',47,'Prime')!.values.speed,49.164,0.001);
   assert.equal(getSample('Allosaurus',74.5,'Prime')!.growth,74);
   assert.equal(getSample('Allosaurus',NaN,'Prime'),undefined);
@@ -91,7 +91,7 @@ test('disputed swim speeds stay unavailable across both conditions and the entir
     assert.equal(sample.values.fastSwim,null,name);
     assert.ok(sample.values.slowSwim!==null);
   }
-  close(getSample('Triceratops',75)!.values.fastSwim,7.233,0.0006);
+  close(getSample('Triceratops',75)!.values.fastSwim,8.46,0.0006);
 });
 
 test('Oviraptor and Hypsilophodon obtain native readings through the same shared accessors', () => {

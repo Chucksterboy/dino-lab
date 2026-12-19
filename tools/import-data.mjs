@@ -1,4 +1,4 @@
-/** Rebuild Dino Lab from the numeric export of installed EVRIMA build 26990233.
+/** Rebuild Dino Lab from the numeric export of installed EVRIMA build 27525491.
  * With --capture <exports>, first capture the bound curves and balance evidence from
  * the local CUE4Parse export. Without --capture, only checked-in native inputs are used.
  * --check verifies the generated application snapshot without writing it.
@@ -10,10 +10,10 @@ import { evaluateCurve } from './native-rich-curve.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const nativeDir = path.join(root, 'tools', 'game-files');
-const nativeFile = path.join(nativeDir, '26990233.json');
+const nativeFile = path.join(nativeDir, '27525491.json');
 const dataDir = path.join(root, 'src', 'data');
 const read = async filename => JSON.parse(await fs.readFile(filename, 'utf8'));
-const build = { buildId: 26990233, depotManifest: '4447233542586093770', patch: '0.22.164', capturedAt: '2026-11-29T00:00:00.000Z' };
+const build = { buildId: 27525491, depotManifest: '2660765991604257527', patch: '0.22.198', capturedAt: '2026-12-19T00:00:00.000Z' };
 const sourceId = 'installed-game-files';
 const omittedSwims = {
   Allosaurus: ['slowSwim','fastSwim'], Austroraptor: ['slowSwim','fastSwim'],
@@ -70,7 +70,7 @@ async function capture(exportDir) {
   const allNames = await read(path.join(exportDir,'index.json'));
   const entities = new Set(['Human','BabyBoar','Boar','Compy','Pterodactylus']);
   const names = allNames.filter(name => !entities.has(name));
-  if (names.length !== 23) throw new Error('Expected all 23 playable species from build 26990233.');
+  if (names.length !== 24) throw new Error('Expected all 24 playable species from build 27525491.');
   const tablesDir = path.join(exportDir,'mechanics');
   const tableFiles = await fs.readdir(tablesDir);
   const assets = new Map();
@@ -219,7 +219,7 @@ async function readDiets(input) {
 async function buildDataset(input) {
   if (input.buildId !== build.buildId) throw new Error('Unexpected engine build for the current audit.');
   const diets = await readDiets(input);
-  const beeLimits = await read(path.join(nativeDir, 'sanctuary-26990233.json'));
+  const beeLimits = await read(path.join(nativeDir, 'sanctuary-27525491.json'));
   if (beeLimits.buildId !== input.buildId || beeLimits.patch !== input.patch) throw new Error('Sanctuary capture version mismatch.');
   const playable = input.species.map(specimen => ({
     id: specimen.name.toLowerCase(), name: specimen.name,

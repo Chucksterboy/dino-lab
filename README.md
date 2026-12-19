@@ -4,21 +4,23 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.42](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.42)** for Windows.
+Download **[Dino Lab 0.1.43](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.43)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.42/Dino-Lab-0.1.42-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.42/Dino-Lab-0.1.42-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.43/Dino-Lab-0.1.43-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.43/Dino-Lab-0.1.43-Windows-Portable.exe)**
 
 ## Features
 
-- Browse 23 playable species and eight wildlife entries. Follow weight, HP, bite force and movement from 0–100% growth for each playable species in Prime or Frail condition.
-- Choose both combatants, attacks, growth and starting health in **Combat Arena**. Damage and body-hit estimates use the installed build’s attack values, growth curves and supported mutation effects.
+- Browse 24 playable species and eight wildlife entries. Follow weight, HP, bite force and movement from 0–100% growth for each playable species in Prime or Frail condition.
+- Open **Patch notes** above Updates for before-and-after weight, speed and bite comparisons, plus the major gameplay and Gateway changes.
+- At 100% growth, adjust time to explore [aging for each species](docs/AGING.md). The data table lists hold and decay times for both conditions.
+- Choose both combatants, attacks, growth, age, starting health and additional blood loss in **Combat Arena**. Damage and body-hit estimates use the installed build’s attack values, growth curves and supported mutation effects.
 - Use **Compare species** to see up to six dinosaurs side by side, including the same species at different growth stages. In **Data table**, sort stats and set growth and condition for one row or several at once.
 - Search all 41 mutations by name, effect or species. See unlock conditions, tier values and worked examples for weight-based defense and hunger-based damage. Survival profiles show reserve and recovery times where the game provides the necessary rates.
 - See a unique idle animation for each playable species in the library, profiles and Combat Arena. Reduced Motion keeps portraits still. Save favorites and comparison setups locally.
 - Explore Gateway offline in **Map**. The whole-island view shows the surveyed forests, rocks, buildings and waterways as soon as the map opens. Paste Asset Location coordinates for yourself and a friend to place two saved pins, measure their distance and zoom in to inspect the scenery.
 - Switch Migration Zones, Patrol Zones and Sanctuaries on individually on the left of the map. Zoom in to see named lakes, bridges and tunnel entrances.
-- Open **Spawn locations** below the zone switches and choose a dinosaur. Click a numbered area to zoom in or collapse the panel to keep the outlines visible.
+- Open **Spawn locations** below the zone switches and choose a dinosaur. Click a numbered area to zoom in or collapse the panel to keep the outlines visible. Baryonyx has eight spawn areas and an optional layer for possible claw sharpening trees.
 
 **Ctrl K** opens species search. By default, closing the window minimizes Dino Lab to the tray. Click the tray icon to restore the app or choose **Exit Dino Lab** to quit.
 
@@ -34,7 +36,7 @@ The change affects the whole game monitor. Switching away releases capture and p
 
 ## Game data and artwork
 
-Dino Lab uses an offline snapshot of **The Isle: EVRIMA 0.22.164, Steam build 26990233**. The Species Library, Compare, Complete Picture, Mutations and Combat Arena all use data from that build. Installing Dino Lab does not require installing The Isle. A new game patch requires an updated snapshot.
+Dino Lab uses an offline snapshot of **The Isle: EVRIMA 0.22.198, Steam build 27525491**. The Species Library, Compare, Data table, Mutations and Combat Arena all use data from that build. Installing Dino Lab does not require installing The Isle. A new game patch requires an updated snapshot.
 
 The growth slider selects whole percentages. Base bite damage is the species’ bite balance multiplied by its attack-power curve at the selected growth. A dash marks an unavailable value, including swim speeds under review. Survival times use the stated number of reserve units. Combat counts model repeated hits with the selected conditions. [Data and calculation details](docs/DATA-VALIDATION.md)
 

@@ -15,11 +15,12 @@ import { WindowPreferences } from './components/WindowPreferences';
 import { MutationsView } from './components/MutationsView';
 import { CombatArena } from './components/CombatArena';
 import { NightMode } from './components/NightMode';
-import { NightModeIcon } from './components/NavIcons';
+import { PatchNotes } from './components/PatchNotes';
+import { NightModeIcon, PatchNotesIcon } from './components/NavIcons';
 import { SpeciesLibraryIcon, CompareSpeciesIcon, CombatArenaIcon, SpeciesTableIcon, MutationsIcon, AnimatedFlaskIcon, GatewayMapIcon } from './components/NavIcons';
 
 const MapView=lazy(()=>import('./components/MapView').then(m=>({default:m.MapView})));
-type View='library'|'species'|'compare'|'combat'|'table'|'mutations'|'map'|'night';
+type View='library'|'species'|'compare'|'combat'|'table'|'mutations'|'map'|'night'|'patches';
 function stored<T>(key:string,fallback:T):T{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw) as T:fallback;}catch{return fallback;}}
 export default function App({introVisible=false}:{introVisible?:boolean}={}){
  const [view,setView]=useState<View>('library'),[selected,setSelected]=useState<Species>(playableSpecies[0]);
@@ -42,7 +43,9 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
  return <MotionConfig reducedMotion={reduceMotion?'always':'user'} transition={{duration:.2,ease:[.22,.61,.36,1]}}>
   <div className={`desktop-shell ${reduceMotion?'reduce-motion':''} ${motionSuspended||introVisible?'motion-suspended':''}`}>
    <header className="titlebar" data-tauri-drag-region="" onDoubleClick={()=>void windowAction('toggleMaximize')}><div className="titlebar-brand" data-tauri-drag-region=""><FlaskConical size={20}/><span>DINO LAB</span></div><div className="window-controls"><button aria-label="Minimize" onClick={()=>void windowAction('minimize')}><Minus size={13}/></button><button aria-label="Maximize or restore" onClick={()=>void windowAction('toggleMaximize')}><Square size={11}/></button><button className="window-close" aria-label="Close window" title="Close window" onClick={()=>void windowAction('close')}><X size={15}/></button></div></header>
-   <div className="app-body"><aside className="icon-rail"><button className="app-logo" aria-label="Dino Lab species library" onClick={()=>setView('library')}><AnimatedFlaskIcon size={33}/><span/></button><div className="rail-divider"/><nav>{nav.map(({id,label,icon:Icon})=><button className={`rail-button ${view===id||id==='library'&&view==='species'?'active':''}`} key={id} aria-label={label} title={label} onClick={()=>{setView(id);contentRef.current?.scrollTo({top:0});}}><Icon size={26}/><span className="nav-indicator"/></button>)}</nav><div className="rail-bottom"><UpdateStatus reduceMotion={reduceMotion}/><button className="rail-button" aria-label="Preferences" title="Preferences" onClick={()=>setSettings(true)}><Settings2 size={21}/></button></div></aside>
+   <div className="app-body"><aside className="icon-rail"><button className="app-logo" aria-label="Dino Lab species library" onClick={()=>setView('library')}><AnimatedFlaskIcon size={33}/><span/></button><div className="rail-divider"/><nav>{nav.map(({id,label,icon:Icon})=><button className={`rail-button ${view===id||id==='library'&&view==='species'?'active':''}`} key={id} aria-label={label} title={label} onClick={()=>{setView(id);contentRef.current?.scrollTo({top:0});}}><Icon size={26}/><span className="nav-indicator"/></button>)}</nav><div className="rail-bottom">
+    <button className={view==='patches'?'rail-button active':'rail-button'} aria-label="Patch notes" title="Patch notes" aria-pressed={view==='patches'} onClick={()=>{setView('patches');contentRef.current?.scrollTo({top:0});}}><PatchNotesIcon size={27}/><span className="nav-indicator"/></button>
+    <UpdateStatus reduceMotion={reduceMotion}/><button className="rail-button" aria-label="Preferences" title="Preferences" onClick={()=>setSettings(true)}><Settings2 size={21}/></button></div></aside>
    {view==='species'&&<aside className="species-sidebar"><div className="sidebar-search"><Search size={14}/><input aria-label="Find species in sidebar" placeholder="Search species…" value={sidebarQuery} onChange={e=>setSidebarQuery(e.target.value)}/>{sidebarQuery&&<button aria-label="Clear sidebar search" onClick={()=>setSidebarQuery('')}><X size={12}/></button>}</div><div className="sidebar-species-list">{species.filter(s=>(s.kind==='playable'||showSidebarWildlife)&&(s.name+' '+s.aliases.join(' ')).toLowerCase().includes(sidebarQuery.toLowerCase())).map(s=><button className={`sidebar-species ${selected.id===s.id?'selected':''}`} key={s.id} onClick={()=>open(s)}><span className="species-list-dot" style={{background:accentOf(s)}}/><span>{s.name}</span>{favorites.includes(s.id)?<Star size={11} className="favorite-star"/>:s.kind==='wildlife'?<Footprints size={11}/>:selected.id===s.id?<ChevronRight size={13}/>:null}</button>)}</div><button className="sidebar-wildlife-toggle" onClick={()=>setShowSidebarWildlife(!showSidebarWildlife)}><Footprints size={13}/>{showSidebarWildlife?'Hide wildlife':'Show wildlife'}<span>{wildlifeSpecies.length}</span></button></aside>}
    <div className="research-stage"><EmeraldBackground reducedMotion={reduceMotion||motionSuspended||introVisible}/><main className="main-content" ref={contentRef}><AnimatePresence mode="wait" initial={false}><motion.div key={view==='species'?`species-${selected.id}`:view} initial={{opacity:0,y:reduceMotion?0:6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduceMotion?0:-3}} transition={{duration:.16}}>
     {view==='library'&&<div className="library full-page"><header className="page-header library-header"><h1>Species library</h1></header>
@@ -66,6 +69,7 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
     {view==='table'&&<TableView onSelect={open} notify={notify}/>}
     {view==='mutations'&&<MutationsView/>}
     {view==='night'&&<NightMode/>}
+    {view==='patches'&&<PatchNotes onSelect={open} onMap={()=>{setView('map');contentRef.current?.scrollTo({top:0});}}/>}
     {view==='map'&&<Suspense fallback={<div className="full-page" role="status">Loading Gateway…</div>}><MapView/></Suspense>}
    </motion.div></AnimatePresence></main></div></div>
    <AnimatePresence>{toast&&<motion.div className="toast" role="status" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}><span><Check size={15}/></span>{toast}<button aria-label="Dismiss notification" onClick={()=>setToast('')}><X size={14}/></button></motion.div>}</AnimatePresence>

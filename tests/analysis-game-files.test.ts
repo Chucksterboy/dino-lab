@@ -42,13 +42,32 @@ const maximumSprintCells=(html:string)=>comparisonCells(html,'Sprint time (100 s
 const comparisonReadings=(html:string,label:string)=>comparisonCells(html,label).cells.map(cell=>cell.match(/<strong>([^<]+)<\/strong>/)?.[1]);
 const sprintReadings=(html:string)=>comparisonReadings(html,'Sprint time (100 stamina)');
 
+test('comparison keeps age, fresh blood loss and fractures separate in each slot',()=>{
+  const slot = {speciesId:'baryonyx',growth:100,state:'Prime'};
+  withSaved({'dino-lab-comparison-v1':{slots:[slot,{...slot,fractured:true,ageMinutes:256.75,bloodPercent:50}]}},()=>{
+    const html=renderDriven(CompareView);
+    assert.deepEqual(comparisonReadings(html,'Bite force'),['165','78.38']);
+    assert.deepEqual(comparisonReadings(html,'Health pool'),['2,024 HP','1,821.6 HP']);
+    assert.deepEqual(comparisonReadings(html,'HP lost to bleeding'),['0 HP','300.56 HP']);
+  });
+});
+
+test('aging table covers the entire playable roster and sorts by the actual times',()=>{
+  const html=renderDriven(TableView,[tree=>labelled(tree,'Statistics group').props.onChange({target:{value:'aging'}})]);
+  const rows = rowsOf(html);
+  assert.equal(rows.length,24);
+  assert.match(rows[0], /Tyrannosaurus.*10h 39m 54s.*23h 6m 27s/);
+  assert.match(rows.find(row=>row.includes('Baryonyx'))!,/1h 58m 30s.*2h 18m 15s.*4h 16m 45s/);
+  assert.ok(rows.every(row=>!row.includes('—')));
+});
+
 test('Data table restores old saved rows against the full native growth curves',()=>{
   const saved=oldSheetRows();saved.hypsilophodon.growth=0;
   withSaved({'dino-lab-table-v1':saved},()=>{
     const html=renderDriven(TableView);
     assert.doesNotMatch(html,/Source 2|table source|table keyframe|Source \/ condition/);
-    const rows=rowsOf(html);assert.equal(rows.length,23);
-    assert.equal((html.match(/table condition"/g)??[]).length,23,'every playable row keeps a condition control');
+    const rows=rowsOf(html);assert.equal(rows.length,24);
+    assert.equal((html.match(/table condition"/g)??[]).length,24,'every playable row keeps a condition control');
     for(const id of ['allosaurus','carnotaurus','oviraptor','triceratops']){
       const specimen=getSpecies(id)!;const row=rows.find(row=>row.includes(specimen.name))!;const sample=getSample(specimen,87.5,'Frail')!;
       assert.ok(row.match(/table growth percentage"[^>]*value="([\d.]+)"/)?.[1]===String(sample.growth),'legacy growth maps to the nearest native percent');
@@ -125,15 +144,15 @@ test('comparison additions, growth edits and reset use only the native selection
 test('comparison shows native adult sprint time per 100 stamina and uses unrounded reference differences',()=>{
   withSaved({},()=>{
     const html=renderDriven(CompareView);
-    assert.deepEqual(sprintReadings(html),['1m 45s','2m 34s','2m 23s']);
+    assert.deepEqual(sprintReadings(html),['2m 17s','2m 34s','2m 23s']);
     const {row,cells}=maximumSprintCells(html);
     assert.ok(html.indexOf('<span>Sprint speed</span>')<html.indexOf(row),'duration follows the core sprint-speed statistic');
-    assert.ok(cells[1].includes('class="comparison-delta">+46.2%<'),'native 100-unit times are compared before rounding');
-    assert.ok(cells[2].includes('class="comparison-delta">+35.7%<'));
+    assert.ok(cells[1].includes('class="comparison-delta">+12.3%<'),'native 100-unit times are compared before rounding');
+    assert.ok(cells[2].includes('class="comparison-delta">+4.3%<'));
     const expanded=renderDriven(CompareView,[tree=>{
       labelled(tree,'Include survival & recovery').props.onChange({target:{checked:true}});
     }]);
-    assert.deepEqual(sprintReadings(expanded),['1m 45s','2m 34s','2m 23s'],'opening survival metrics does not duplicate or replace the maximum sprint row');
+    assert.deepEqual(sprintReadings(expanded),['2m 17s','2m 34s','2m 23s'],'opening survival metrics does not duplicate or replace the maximum sprint row');
   });
 });
 
@@ -172,7 +191,7 @@ test('comparison growth and condition handlers recompute only their own specimen
         const controls=findAll(tree,node=>typeof node.type==='function'&&node.type.name==='SelectionControls');
         controls[0].props.onChange({growth:50});
       }]);
-      assert.deepEqual(sprintReadings(grown),['—','1m 45s','2m 34s']);
+      assert.deepEqual(sprintReadings(grown),['—','2m 17s','2m 34s']);
       const changed=renderDriven(CompareView,[
         tree=>findAll(tree,node=>typeof node.type==='function'&&node.type.name==='SelectionControls')[0].props.onChange({growth:75,state:'Frail'}),
         tree=>findAll(tree,node=>typeof node.type==='function'&&node.type.name==='SelectionControls')[1].props.onChange({growth:25}),
@@ -184,8 +203,8 @@ test('comparison growth and condition handlers recompute only their own specimen
   }finally{frail.values.staminaDrain=original;}
 });
 
-test('only reference-adult samples have a native 100-stamina sprint time for all 23 species and both conditions',()=>{
-  assert.equal(playableSpecies.length,23);
+test('only reference-adult samples have a native 100-stamina sprint time for all 24 species and both conditions',()=>{
+  assert.equal(playableSpecies.length,24);
   for(const state of ['Prime','Frail'] as const)for(let start=0;start<playableSpecies.length;start+=6){
     const slots=playableSpecies.slice(start,start+6).map((specimen,index)=>({speciesId:specimen.id,source:'dashboard',growth:[0,50,75,100][(start+index)%4],state}));
     withSaved({'dino-lab-comparison-v1':{slots}},()=>{

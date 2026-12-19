@@ -171,6 +171,13 @@
   .desktop-shell .rail-bottom{gap:8px}
   .desktop-shell .icon-rail nav .rail-button{height:47px}
 }
+.nav-notes-ink { stroke-dasharray:100;animation:nav-notes-write 4.8s ease-in-out infinite }
+@keyframes nav-notes-write {0%,12%{stroke-dashoffset:100}51%,89%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@media(max-height:740px) {
+  .desktop-shell .icon-rail .rail-divider{margin:12px 0}
+  .desktop-shell .icon-rail nav,.desktop-shell .icon-rail .rail-bottom{gap:3px}
+  .desktop-shell .icon-rail nav .rail-button,.desktop-shell .icon-rail .rail-bottom .rail-button{height:42px}
+}
 @media(prefers-reduced-motion:reduce){
  .nav-glyph *{animation:none!important;transition:none!important}
  .nav-guide-leaf,.nav-compare-packet,.nav-combat-impact,.nav-combat-sparks,.nav-table-sweep,.nav-flask-halo{display:none}

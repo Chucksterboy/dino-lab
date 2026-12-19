@@ -1,4 +1,5 @@
 import { preyDriveHealthPercent } from '../lib/mutation-effects';
+import { BLEED_HP_FRACTION } from '../lib/bleeding';
 
 export interface MutationGuide {
   effect: string;
@@ -8,7 +9,7 @@ export interface MutationGuide {
   unit?: 'percent' | 'points' | 'water' | 'multiplier';
 }
 
-/** Player-facing interpretations of the named records and their consumers in build 26990233. */
+/** Player-facing interpretations of the named records and their consumers in build 27525491. */
 export const mutationGuide: Record<string, MutationGuide | undefined> = {
   'Congenital Hypoalgesia': {
     effect: 'You take less damage from heavier attackers, even those of your own species. Each hit uses both dinosaurs’ current weights.',
@@ -30,14 +31,10 @@ export const mutationGuide: Record<string, MutationGuide | undefined> = {
     valueLabel: 'Extra damage', unit: 'percent',
   },
   'Tactile Endurance': {
-    effect: 'Taking a hit restores stamina equal to the share of your maximum HP lost, up to the limit below. You still take the damage.',
-    detail: 'With 1,000 max HP, a 100-damage hit restores 10% stamina. A 400-damage hit restores 25% at Default.',
-    valueLabel: 'Maximum stamina restored per hit', unit: 'percent',
+    effect: 'Taking a hit can restore stamina based on the share of your maximum HP lost. You still take the damage.',
   },
   'Gastronomic Regeneration': {
-    effect: 'Eating can heal you below 95% food. At 95% or higher, it won’t heal you.',
-    detail: 'Your weight determines the base healing. At 1,000 kg, the three tiers give 50, 100 or 150 HP.',
-    valueLabel: 'Healing as a share of weight', unit: 'percent',
+    effect: 'Eating can heal you below 95% food. The amount depends on your weight.',
   },
   'Multichambered Lungs': {
     effect: 'Lowers the stamina thresholds for recovery. They normally sit at 20%, 40% and 60%.',
@@ -55,7 +52,7 @@ export const mutationGuide: Record<string, MutationGuide | undefined> = {
     valueLabel: 'Group limit multiplier', unit: 'multiplier',
   },
   'Sustained Hydration': {
-    effect: 'You lose water more slowly. At Default, you lose 8 units instead of 10.',
+    effect: 'You lose water more slowly and recover it at the usual rate. At Default, you lose 8 units instead of 10.',
     valueLabel: 'Water drain reduction', unit: 'percent',
   },
   'Efficient Digestion': {
@@ -85,7 +82,7 @@ export const mutationGuide: Record<string, MutationGuide | undefined> = {
     valueLabel: 'Hydration factor',
   },
   'Increased Inspiratory Capacity': {
-    effect: 'Your oxygen lasts longer underwater. At Default, you use 8.5 units instead of 10.',
+    effect: 'Your oxygen lasts longer underwater and refills at the usual rate. At Default, you use 8.5 units instead of 10.',
     valueLabel: 'Oxygen drain reduction', unit: 'percent',
   },
   'Osteosclerosis': {
@@ -98,8 +95,9 @@ export const mutationGuide: Record<string, MutationGuide | undefined> = {
     valueLabel: 'Fracture recovery bonus',
   },
   'Epidermal Fibrosis': {
-    effect: 'Resist bleeding without reducing the hit’s direct damage.',
-    valueLabel: 'Bleed resistance factor',
+    effect: 'You lose less blood from wounds. The hit itself still deals full damage.',
+    detail: `Losing 10% of your blood costs ${(BLEED_HP_FRACTION * 10).toFixed(1)}% of your maximum HP. This bonus adds to your natural bleed resistance, up to 100%.`,
+    valueLabel: 'Extra bleed resistance', unit: 'points',
   },
   'Enlarged meniscus': {
     effect: 'Falls drain stamina first. Any damage left over comes out of your health.',
@@ -134,15 +132,15 @@ export const mutationGuide: Record<string, MutationGuide | undefined> = {
     valueLabel: 'Additional outline range', unit: 'percent',
   },
   'Infrasound Communication': {
-    effect: 'Your dinosaur makes less noise when you use text chat. At Default, the sound factor is halved.',
+    effect: 'Other players hear a quieter call when you use text chat. At Default, the volume drops by half.',
     valueLabel: 'Chat sound reduction', unit: 'percent',
   },
   'Hypervigilance': {
     effect: 'See more around you while eating or drinking and hear other animals’ footsteps more easily.',
   },
   'Truculency': {
-    effect: 'Bucking has a better chance of shaking off an animal latched onto you.',
-    valueLabel: 'Bucking bonus',
+    effect: 'Each buck has a better chance of shaking off a latched animal. It can still fail.',
+    valueLabel: 'Extra chance per buck', unit: 'points',
   },
   'Wader': {
     effect: 'Move faster when walking along the bottom in shallow water.',
@@ -153,7 +151,7 @@ export const mutationGuide: Record<string, MutationGuide | undefined> = {
     valueLabel: 'Swimming speed factor',
   },
   'Featherweight': {
-    effect: 'Your footprints fade sooner, making you harder to track.',
+    effect: 'Other players see your footprints fade sooner. Each print gets the same reduction.',
     valueLabel: 'Footprint duration factor',
   },
   'Advanced Gestation': {
@@ -170,6 +168,7 @@ export const mutationGuide: Record<string, MutationGuide | undefined> = {
   },
   'Sequential Hermaphroditism': {
     effect: 'Changes your dinosaur’s sex when you choose this mutation. Your offspring won’t inherit it.',
+    detail: 'If the change is refused, you stay paired with your mate.',
   },
   'Cannibalistic': {
     effect: 'Adds your own species to your preferred prey if it isn’t already on the list. Eating your own kind can then provide nutrients.',

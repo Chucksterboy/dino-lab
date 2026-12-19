@@ -1,6 +1,8 @@
 # Gateway cartography
 
-The Map tab bundles a local survey of EVRIMA Gateway from Steam build 26990233. The original relief, land cover, architectural drawings and illustrated symbols share one Unreal coordinate frame. The app loads nearby tiles on demand.
+The Map tab bundles a local survey of EVRIMA Gateway from Steam build 27525491. The relief, land cover, architectural drawings and illustrated symbols share one Unreal coordinate frame. The app loads nearby tiles on demand.
+
+This refresh surveyed the persistent map and 8,432 streamed cells. It includes 39 changed landscape sections, the dome entrances and river approach, new dockyard structures, revised Coastal03 migration limits and the new Baryonyx spawn areas. The atlas looks through the glass panes of the dome while retaining the structural frame. The north, lower and river gates are labelled using their paired door frames. These locations describe the structures without predicting whether a gate will open during play.
 
 ## Registration
 
@@ -15,6 +17,7 @@ The atlas uses a read-only capture of the installed game. Architecture and rocks
 ```sh
 # Run CaptureWaterfalls(provider, surfaceDirectory) from capture-waterfalls.csx in the survey host.
 python tools/map/waterfall-surfaces.py <capture>/surface
+python tools/map/refresh-density.py <previous-capture> <capture>
 python tools/map/render-gateway.py <capture> public/map
 python tools/map/shoreline.py <capture> public/map
 python tools/map/structure-tiles.py <capture>/surface public/map --palette
@@ -49,7 +52,11 @@ The detailed place names use the community coordinate calibration. The landmark 
 
 The zone capture reads the shipped actor names and active scene components from the persistent map and its streamed cells. The zone exporter projects sphere radii, rotated box corners and authored spline polygon vertices into world coordinates. It excludes standalone advanced food spawners. These boundaries describe eligible areas. The server controls activation.
 
-The spawn exporter pairs each `BP_SpawnBounds_C` with its referenced `SpawnZone` box in the same package. It reads the scaled extents, yaw and character classes and filters the results to the playable roster. Build 26990233 contains 13 named boxes and 108 associations across the 23 playable species in Dino Lab. The numbered marks identify possible areas. The box centres do not predict the exact spawn point or live server availability.
+The spawn exporter pairs each `BP_SpawnBounds_C` with its referenced `SpawnZone` box in the same package. It reads the scaled extents, yaw and character classes and filters the results to the playable roster. Build 27525491 contains 13 named boxes and 116 associations across the 24 playable species in Dino Lab. Eight boxes include Baryonyx. The numbered marks identify possible areas. The box centres do not predict the exact spawn point or live server availability.
+
+The optional Baryonyx layer follows the [patch notes](https://store.steampowered.com/news/app/376210/view/762960796751758000?l=english) for sharpening trees. The survey uses redwood and kapok tree meshes and interprets “largest acacia” as `SM_AcaciaKoa_Elder`, the tallest acacia stage in this capture. These are possible interaction sites. The cooked ability supplies no per-trunk availability flag. Only trees in the visible vegetation pass with dry trunk pivots are included. The layer groups nearby trees when zoomed out and uses one placed trunk per group.
+
+The optional `sharpening.bin` file loads when the layer is enabled. Its five-byte records contain unsigned little-endian X and Y coordinates across the atlas span, followed by one byte for species (1 for redwood, 2 for kapok and 3 for elder acacia). Sorting by X lets the renderer skip offscreen columns. The current file contains 46,239 redwoods, 13,143 kapoks and 8,708 elder acacias.
 
 ```sh
 python tools/map/landmarks.py <community-label-registry.js> <capture>/surface src/data/gateway-landmarks.json
@@ -60,7 +67,7 @@ python tools/map/zone-footprints.py <capture>/zones/native-zones.ndjson src/data
 | --- | --- |
 | `sections.tsv`, `height/<export>.dat` | Gateway landscape export index, section base X and Y, and the 255 × 255 unsigned little-endian samples from each component's cooked height field |
 | `main-names.txt`, `water.ndjson` | Main-world export names and relative transforms, surface type, spline parameters and spawn-volume positions. Lake and mud surfaces intersect the terrain at their own altitudes. |
-| `forest-density.png` | Surveyed canopy density used for the island overview. |
+| `forest-density.png` | Forest-floor shading. When updating an existing survey, apply the difference in smoothed tree density between captures to preserve unchanged colours. |
 | `surface/keys.json`, `surface/world.bin` | Exact mesh object paths and placements. Each record contains a little-endian uint16 mesh index followed by ten float32 values for position XYZ, quaternion XYZW and scale XYZ. |
 | `surface/catalog.json`, `surface/meshes/<id>.bin` | Local bounds and geometry from the referenced export. Each architectural mesh stores int32 vertex and index counts, float32 XYZ vertices and int32 triangle indices. |
 | `surface/waterfalls/` | Placed waterfall and river-ledge meshes, material sections and projected water heights. Where river sections overlap, the highest visible water surface determines the shoreline. |
