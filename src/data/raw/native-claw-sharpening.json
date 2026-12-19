@@ -1,0 +1,8 @@
+{
+  "build": 27525491,
+  "species": "baryonyx",
+  "ability": "GA_DirectionalBaryonyxBiteUnderwater",
+  "bonusFraction": 0.25,
+  "sharpenSeconds": 10,
+  "dullMinutes": 60
+}

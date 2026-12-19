@@ -2,6 +2,7 @@ import { getSample } from '../data';
 import type { Sample, Species, State } from '../data/types';
 import { moves, speciesMoves, variants } from '../data/attack-guide';
 import effectsCapture from '../data/raw/native-attack-effects.json';
+import sharpening from '../data/raw/native-claw-sharpening.json';
 import { mechanicDamage } from './calculations';
 import { incomingDamageMultiplier } from './nativeCombat';
 
@@ -15,6 +16,7 @@ export type SpeciesAttack = {
   summary: string;
   unit: 'hit' | 'tick' | 'impact';
   damage: number;
+  clawDamage?: { normal: number; sharpened: number };
   abilities?: string[];
   /** Damage of this event relative to the bite at the same growth and condition. */
   biteRatio?: number;
@@ -82,14 +84,16 @@ function sharedBleed(abilities: string[], row: string): BleedEffect | undefined 
   };
 }
 
-export function speciesAttacks(specimen: Species, growth: number, bite: number | null, state: State = 'Prime', opponent?: Opponent, sample = getSample(specimen, growth, state)): SpeciesAttack[] {
+export function speciesAttacks(specimen: Species, growth: number, bite: number | null, state: State = 'Prime', opponent?: Opponent, sample = getSample(specimen, growth, state), sharpenedClaws = false): SpeciesAttack[] {
   const options: SpeciesAttack[] = [];
   const byRow = new Map<string, SpeciesAttack>();
   const defense = incomingDamageMultiplier(opponent?.sample?.defensePower);
 
   function addRow(id: string, row: string, name: string, damage: number | null, abilities: string[], biteRatio?: number) {
     if (damage == null || !Number.isFinite(damage) || damage < 0) return;
-    const move = speciesMoves[specimen.id]?.[row] ?? moves[row];
+    const specific = speciesMoves[specimen.id]?.[row];
+    const move = specific ?? moves[row];
+    if (specific?.ability) abilities = [specific.ability];
     const entry: SpeciesAttack = {
       id, name: move?.name ?? name, summary: move?.summary ?? 'One contact with the selected attack.',
       damage: damage * defense, unit: move?.unit ?? 'hit', directional: abilities.some(ability => ability.startsWith('GA_Directional')), biteRatio, abilities,
@@ -111,9 +115,15 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
   for (const variant of variants[specimen.id] ?? []) {
     const shared = byRow.get(variant.row);
     if (!shared) continue;
+    // Surface and underwater hits share a balance row, but only the underwater ability has bIsClaw.
+    const clawDamage = specimen.id === sharpening.species && variant.ability === sharpening.ability
+      ? {normal:shared.damage, sharpened:shared.damage * (1 + sharpening.bonusFraction)} : undefined;
+    const multiplier = sharpenedClaws && clawDamage ? 1 + sharpening.bonusFraction : 1;
     options.push({
       id: variant.ability, name: variant.name, summary: variant.summary, unit: variant.unit ?? 'hit',
-      damage: shared.damage, biteRatio: shared.biteRatio, abilities:[variant.ability],
+      damage: shared.damage * multiplier, clawDamage,
+      biteRatio: shared.biteRatio == null ? undefined : shared.biteRatio * multiplier,
+      abilities:[variant.ability],
       directional: variant.ability.startsWith('GA_Directional'),
       bleed: bleedByAbility[variant.ability],
     });

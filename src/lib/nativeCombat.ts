@@ -8,6 +8,7 @@ type Tier = 0 | 1 | 2 | 3;
 export type ArenaConditions = {
   tiers: Record<Name, Tier>;
   fractured: boolean;
+  sharpenedClaws: boolean;
   hunger: number;
   bleeding: boolean;
   bloodLostPercent: number;
@@ -16,7 +17,7 @@ export type ArenaConditions = {
 const native = new Map(mutationCatalog.map(row => [row.name, row]));
 
 export function initialConditions(): ArenaConditions {
-  return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false, fractured:false, bloodLostPercent:0};
+  return {tiers: {'Hemomania':0, 'Accelerated Prey Drive':0, 'Hypermetabolic Inanition':0, 'Congenital Hypoalgesia':0}, hunger:100, bleeding:false, fractured:false, sharpenedClaws:false, bloodLostPercent:0};
 }
 
 export function canEquip(name: Name, diet: string): boolean {

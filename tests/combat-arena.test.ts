@@ -10,7 +10,8 @@ import { ageTimeline, agedSample } from '../src/lib/aging.ts';
 import { getSample, getSpecies, playableSpecies } from '../src/data/index.ts';
 import { artFor } from '../src/lib/ui.ts';
 import { speciesAttacks } from '../src/lib/species-attacks.ts';
-import { SpeciesAttacks, attackAmount } from '../src/components/SpeciesAttacks.tsx';
+import { SpeciesAttacks, attackAmount, ClawToggle } from '../src/components/SpeciesAttacks.tsx';
+import sharpening from '../src/data/raw/native-claw-sharpening.json';
 import effectsCapture from '../src/data/raw/native-attack-effects.json';
 import { dataset } from '../src/data/index.ts';
 import inputs from '../src/data/raw/native-combat-inputs.json';
@@ -28,6 +29,7 @@ function renderArena(actions:Action[]=[],props:ArenaProps={}){
   if(action.aria&&elementProps['aria-label']===action.aria||action.id&&elementProps.id===action.id)return element as ReactElement<Record<string,unknown>>;
   let nested:ReactElement|undefined;
   if(element.type===CombatantCard)nested=CombatantCard(element.props as Parameters<typeof CombatantCard>[0]);
+  if(element.type===ClawToggle)nested=ClawToggle(element.props as Parameters<typeof ClawToggle>[0])??undefined;
   if(element.type===ArenaConditionsPanel)nested=ArenaConditionsPanel(element.props as Parameters<typeof ArenaConditionsPanel>[0]);
   if(element.type===AgeControl)nested=AgeControl(element.props as Parameters<typeof AgeControl>[0])??undefined;
   if(nested){const found=find(nested,action);if(found)return found;}
@@ -74,17 +76,22 @@ const number=(value:string|undefined)=>Number(value?.replaceAll(',',''));
 const yourDamage=(markup:string)=>number(markup.match(/Your damage per (?:hit|tick|impact)<\/span><strong[^>]*>([^<]+)<\/strong>/)?.[1]);
 const theirDamage=(markup:string)=>number(markup.match(/Their damage per (?:hit|tick|impact) ([\d.,]+)/)?.[1]);
 
-test('Baryonyx stance, sharpening and all seven damage choices match the installed build',()=>{
+test('Baryonyx stance, sharpening and all eight damage choices match the installed build',()=>{
  const bary=getSpecies('baryonyx')!;
  const moves=speciesAttacks(bary,75,getSample(bary,75,'Prime')!.values.bite!);
  assert.deepEqual(Object.fromEntries(moves.map(move=>[move.name,move.damage])),{
-  Bite:150,'Directional bite':175,'Swimming bite':200,'Defensive strike':225,
+  Bite:150,'Directional bite':175,'Swimming bite':200,'Underwater strike':200,'Defensive strike':225,
   'Defensive counter':175,'Defensive lunge':300,'Water lunge':300,
  });
  const guide=renderToStaticMarkup(createElement(SpeciesAttacks,{specimen:bary,growth:75,state:'Prime',bite:150}));
  assert.match(guide,/Space on land/);
  assert.match(guide,/Sharpen claws/);
  assert.match(guide,/redwood, a kapok/);
+ assert.equal(sharpening.build,dataset.buildId);
+ assert.ok(inputs.species.baryonyx.PrimaryAttackB.includes(sharpening.ability));
+ assert.match(guide,/Time to sharpen<\/dt><dd>10 s/);
+ assert.match(guide,/Time to dull<\/dt><dd>60 min/);
+ assert.match(guide,/Sharpened claws/);
  assert.doesNotMatch(guide,/Spearing strike|Ambush sprint/);
  const water=moves.find(m=>m.name==='Water lunge')!,strike=moves.find(m=>m.name==='Defensive strike')!;
  assert.equal(water.bleed?.multiplier,2.5);
@@ -92,6 +99,8 @@ test('Baryonyx stance, sharpening and all seven damage choices match the install
  assert.equal(moves.find(m=>m.name==='Defensive counter')?.bleed?.chance,0);
  assert.equal(moves.find(m=>m.name==='Defensive lunge')?.bleed?.multiplier,5);
  assert.equal(moves.find(m=>m.name==='Swimming bite')?.bleed?.multiplier,5);
+ assert.deepEqual(moves.find(m=>m.name==='Swimming bite')?.abilities,['GA_DirectionalBaryonyxBiteSwimming']);
+ assert.deepEqual(moves.find(m=>m.name==='Underwater strike')?.abilities,['GA_DirectionalBaryonyxBiteUnderwater']);
  assert.equal(inputs.cooldowns.GA_Bite_Baryonyx,0.75);
  assert.equal(inputs.cooldowns.GA_BaryonyxDefensiveLunge,1.5);
  const both=renderArena([{aria:'Your species',value:bary.id},{aria:'Target species',value:bary.id},
@@ -101,6 +110,62 @@ test('Baryonyx stance, sharpening and all seven damage choices match the install
  assert.match(both,/without pinning/);
  assert.deepEqual(speciesAttacks(getSpecies('carnotaurus')!,75,150).filter(m=>m.name.includes('charge')).map(m=>m.damage),[175,125]);
  assert.equal(speciesAttacks(getSpecies('pteranodon')!,75,20).find(m=>m.name==='Evasive strike')?.damage,30);
+});
+
+test('sharpening boosts only the underwater claw hit and leaves wounds and other species unchanged',()=>{
+ for(const specimen of playableSpecies) for(const state of ['Prime','Frail'] as const) for(const growth of [25,75,88,100]){
+  const sample=getSample(specimen,growth,state)!;
+  const dull=speciesAttacks(specimen,growth,sample.values.bite!,state,undefined,sample,false);
+  const sharp=speciesAttacks(specimen,growth,sample.values.bite!,state,undefined,sample,true);
+  assert.deepEqual(dull.map(a=>a.id),sharp.map(a=>a.id));
+  for(const [i,attack] of sharp.entries()){
+   const base=dull[i];
+   if(specimen.id!=='baryonyx'||attack.id!==sharpening.ability){
+    assert.equal(attack.clawDamage,undefined);
+    assert.deepEqual(attack,base);
+    continue;
+   }
+   assert.equal(attack.damage,base.damage*1.25);
+   assert.deepEqual(attack.clawDamage,{normal:base.damage,sharpened:attack.damage});
+   assert.equal(attack.biteRatio,base.biteRatio!*1.25);
+   assert.deepEqual(attack.bleed,base.bleed);
+   assert.equal(attack.bleed?.multiplier,5);
+  }
+ }
+});
+
+test('arena sharpening is independent per fighter and resets on species change',()=>{
+ const both=[{aria:'Your species',value:'baryonyx'},{aria:'Target species',value:'baryonyx'},
+  {id:'attack',value:sharpening.ability},{id:'incoming-attack',value:sharpening.ability}];
+ const on={aria:'Your sharpened claws',checked:true};
+ assert.equal(yourDamage(renderArena(both)),200);
+ const solo=renderArena([...both,on]);
+ assert.equal(yourDamage(solo),250);
+ assert.equal(theirDamage(solo),200);
+ assert.equal(reading(solo,'Your bite force'),150);
+ assert.match(solo,/Hits to defeat Baryonyx<\/span><strong>7<\/strong>/);
+ const opposite=renderArena([...both,on,{aria:'Target sharpened claws',checked:true},{...on,checked:false}]);
+ assert.equal(yourDamage(opposite),200);
+ assert.equal(theirDamage(opposite),250);
+ const injured=renderArena([...both,on,{aria:'Your fractured',checked:true},{aria:'Your starting health percentage',value:'10'}]);
+ assert.equal(yourDamage(injured),62.5);
+ const reset=renderArena([...both,on,{aria:'Your species',value:'allosaurus'},{aria:'Your species',value:'baryonyx'},both[2]]);
+ assert.equal(yourDamage(reset),200);
+ assert.doesNotMatch(input(reset,'Your sharpened claws'),/checked/);
+ assert.doesNotMatch(renderArena(),/Sharpened claws/i);
+});
+
+test('a sharpened strike uses growth, aging, target defense and combat mutations once',()=>{
+ const combo=[{aria:'Your species',value:'baryonyx'},{aria:'Your growth percentage',value:'100'},
+  {id:'attack',value:sharpening.ability},{aria:'Your sharpened claws',checked:true}];
+ assert.equal(yourDamage(renderArena(combo)),275);
+ assert.equal(yourDamage(renderArena([...combo,{aria:'Your condition',value:'Frail'}])),250);
+ const end=(id:string)=>String(Math.round(ageTimeline(getSpecies(id)!,'Prime')!.end*60));
+ const aged=[...combo,{aria:'Target growth percentage',value:'100'},{aria:'Baryonyx time at full growth',value:end('baryonyx')},
+   {aria:'Triceratops time at full growth',value:end('triceratops')}];
+ assert.equal(yourDamage(renderArena(aged)),287.375);
+ const prey=renderArena([...combo,{aria:'Your Accelerated Prey Drive',value:'1'},{aria:'Target starting health percentage',value:'20'}]);
+ assert.match(prey,/Your first hit<\/span><strong>302.5<\/strong>/);
 });
 
 test('blood loss applies once to either fighter and affects injury, hit counts and Prey Drive independently of Hemomania',()=>{

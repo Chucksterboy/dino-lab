@@ -129,7 +129,7 @@ export function SpeciesPage({specimen,onBack,onSelect,favorite,onFavorite,onComp
     </section>}
    </div>}
    {tab==='Survival'&&<Survival specimen={specimen} growth={actualGrowth} state={state} ageMinutes={ageMinutes}/>}
-   {tab==='Capabilities'&&<SpeciesAttacks specimen={specimen} growth={actualGrowth} state={state} bite={value('bite')} ageMinutes={ageMinutes}/>}
+   {tab==='Capabilities'&&<SpeciesAttacks key={specimen.id} specimen={specimen} growth={actualGrowth} state={state} bite={value('bite')} ageMinutes={ageMinutes}/>}
   </motion.div>
  </div>;
 }

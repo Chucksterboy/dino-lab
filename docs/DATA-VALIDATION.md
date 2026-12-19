@@ -16,7 +16,9 @@ The sanctuary bee blueprint compares current weight against each species’ `Wei
 
 At 75% the growth curve branches by condition. The full Prime endpoint now occurs at 100%. Each chart ends there. [Aging](AGING.md) is a separate calculation using the client’s timing defaults, species-specific Blueprint values and 12 endpoint multipliers. Both native channels remain intact, including exceptions such as non-Prime Deinosuchus gaining weight after adulthood.
 
-Patch notes compare both game snapshots at exactly 75%, 87.5% or 100%. The displayed change is 100 × (current − previous) ÷ previous, evaluated before rounding. Baryonyx has no previous entry. Full decay applies to the current 100% values regardless of the comparison stage.
+In Patch notes, **Before patch** stays at the highest value of each stat on the old Prime curve from 75% through 100% growth. The calculation checks the interval boundaries, keyframes and peaks between keyframes. **After patch** uses the selected growth and condition, initially Prime at 100%. Change is 100 × (current − previous peak) ÷ previous peak before rounding. Baryonyx has no previous entry.
+
+**At full decay** applies the selected condition’s final multipliers to the After patch values. Below 100%, the ≈ symbol marks projected speed and bite force. Actual aging begins at full growth. Weight stays unchanged.
 
 ## Combat and survival
 
@@ -50,7 +52,13 @@ Earlier dashboard and workbook audits describe historical releases. The executab
 
 The combat input capture covers the 24 playable species' equipped ability sets, the default PC key bindings, and the cooldown effects attached to those abilities. The capture tool follows Blueprint parent classes and reads constant effect durations. The guide labels these as base cooldowns, since animations, target state and charge time can further limit a move. Direct-damage results use the same event model as Combat Arena.
 
-Baryonyx has a 150 base bite, 175 directional bite, 200 swimming bite, 225 defensive strike, 175 defensive counter and two 300 lunges. In defensive stance on land, LMB strikes and RMB lunges. In water, RMB deals a direct hit without pinning. The attack assets set wound strength to 5× for the swimming bite and defensive lunge, 3× for the defensive strike and 2.5× for the water lunge. The defensive counter explicitly sets zero bleed chance. The guide describes claw sharpening at eligible trees. Damage assumes unsharpened claws because the bonus varies over time. Spearfishing and fish burrows were absent at launch.
+Baryonyx has a 150 base bite, 175 directional bite, 200 swimming bite, 200 underwater strike, 225 defensive strike, 175 defensive counter and two 300 lunges. In defensive stance on land, LMB strikes and RMB lunges. In water, RMB deals a direct hit without pinning. The attack assets set wound strength to 5× for both swimming attacks and the defensive lunge, 3× for the defensive strike and 2.5× for the water lunge. The defensive counter explicitly sets zero bleed chance. Spearfishing and fish burrows were absent at launch.
+
+### Baryonyx claw sharpening
+
+Build 27525491 uses the client defaults of 0.25 for `ClawSharpening.DamageBonus`, 10 for `ClawSharpening.SharpenSeconds` and 60 for `ClawSharpening.DullMinutes`. The exported Baryonyx balance table contains no overrides. The direct damage multiplier is 1 + 0.25 × sharpness, with sharpness clamped to 0–1. The default rate adds 1/10 per second while sharpening and loses 1/3,600 per second as the claws dull.
+
+Both swimming attacks use `Damage.DirectionalSwimming`. Only `GA_DirectionalBaryonyxBiteUnderwater` has the claw flag among the equipped Baryonyx attacks in this build. The surface attack uses `GA_DirectionalBaryonyxBiteSwimming`. The switch compares fixed sharpness of 0 and 1. At 75% growth the underwater strike goes from 200 to 250 HP, and at fresh 100% Prime it goes from 220 to 275 HP against a neutral target. The multiplier applies once and leaves bite force, bleed chance and wound strength unchanged. These are client defaults and can differ on a customised server.
 
 Herrerasaurus now equips its falling attack through `GA_Bite_Herrerasaurus`. The native class binds `Damage.DropKnockdown` and `Damage.DropStagger`. Its bleed getter at `0x5A7B7F0` selects the falling multiplier of 3× or the ordinary bite multiplier of 1×. The default input for both is LMB.
 

@@ -1,4 +1,5 @@
 import capture from '../data/raw/native-combat-inputs.json';
+import sharpening from '../data/raw/native-claw-sharpening.json';
 import { getSample } from '../data';
 import type { Sample, Species, State } from '../data';
 import { num } from './ui';
@@ -23,7 +24,8 @@ const entries: Entry[] = [
   {grant:'GA_ToggleDefensiveStance', name:'Defensive stance', control:`${key.Jump} on land`,
     summary:'Use LMB to strike or RMB to lunge. Press Space again, crouch or sprint to leave the stance.'},
   {grant:'GA_SharpenClaws', name:'Sharpen claws',
-    summary:'Sharpen your claws against a redwood, a kapok or the largest type of acacia. The damage bonus fades over time. The attack values below assume unsharpened claws.'},
+    summary:`Hold E at a redwood, a kapok or the largest type of acacia. The underwater strike gains up to ${sharpening.bonusFraction * 100}% damage. The bonus fades as the claws dull.`,
+    facts:[{label:'Time to sharpen', value:sharpening.sharpenSeconds+' s'}, {label:'Time to dull', value:sharpening.dullMinutes+' min'}]},
   {grant:'GA_AustroPounce', name:'Pounce and latch',
     summary:'Latch onto larger prey and shift position, or pin smaller prey.'},
   {grant:'GA_SpearAttack', name:'Spearing strike', control:'LMB in spearing stance',

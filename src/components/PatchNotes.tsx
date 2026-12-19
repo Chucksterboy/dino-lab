@@ -14,9 +14,20 @@ const pages = ['Dinosaur stats','Gameplay','Gateway'] as const;
 const baryonyx = getSpecies('baryonyx')!;
 const roster = snapshot.records.map(record => ({record, specimen: getSpecies(record.id)!}));
 
-function amount(value: number | null, stat: Stat, precise = false) {
+// Use the same precision at every growth so a small change never looks like a tie.
+function comparisonDigits(record: typeof snapshot.records[number], stat: Stat) {
+  const peak = record.previousPrimeMax?.[stat];
+  if (peak == null) return 2;
+  const samples = [...Object.values(record.Prime.current), ...Object.values(record.Frail.current)];
+  const values = samples.map(point => point[stat]).filter(value => Math.abs(value - peak) > 1e-8);
+  let digits = 2;
+  while (digits < 5 && values.some(value => value.toFixed(digits) === peak.toFixed(digits))) digits++;
+  return digits;
+}
+
+function amount(value: number | null, stat: Stat, digits = 2) {
   if (value == null) return '—';
-  return num(value, precise ? 5 : 2) + (stat === 'weight' ? ' kg' : stat === 'speed' ? ' km/h' : '');
+  return num(value, digits) + (stat === 'weight' ? ' kg' : stat === 'speed' ? ' km/h' : '');
 }
 
 function Change({value}: {value: number | null}) {
@@ -31,17 +42,20 @@ export function PatchNotes({onSelect,onMap}: {onSelect: (s:Species)=>void; onMap
   const [page,setPage] = useState<typeof pages[number]>('Dinosaur stats');
   const [state,setState] = useState<State>('Prime');
   const [stat,setStat] = useState<Stat>('weight');
-  const [stage,setStage] = useState<Stage>('87.5');
+  const [stage,setStage] = useState<Stage>('100');
   const [query,setQuery] = useState('');
   const [sort,setSort] = useState<{key:Column; direction:1|-1}>({key:'name',direction:1});
   const factors = agingFactors(state,1);
   const factor = stat==='speed' ? factors.SprintSpeed : stat==='bite' ? factors.Attack : 1;
+  const projected = stage !== '100' && factor !== 1;
+  const decayHint = projected
+    ? `Projected with the full ${state} decay applied at ${stage}% growth. In game, aging starts at 100%.`
+    : stat === 'weight' ? 'Aging does not change weight.' : `${state} at 100% growth after aging is complete`;
   const rows = roster.filter(({specimen})=>[specimen.name,...specimen.aliases].some(name=>name.toLowerCase().includes(query.trim().toLowerCase())))
     .map(({record,specimen})=>{
-      const {previous,current} = record[state];
-      const before = previous?.[stage][stat] ?? null;
-      const now = current[stage][stat];
-      return {specimen, name:specimen.name, before, now, aged:current['100'][stat]*factor,
+      const before = record.previousPrimeMax?.[stat] ?? null;
+      const now = record[state].current[stage][stat];
+      return {specimen, name:specimen.name, before, now, aged:now*factor, digits:comparisonDigits(record,stat),
         delta:before===null || before===0 ? null : (now-before)/before*100};
     }).sort((a,b)=>{
       if (sort.key==='name') return a.name.localeCompare(b.name)*sort.direction;
@@ -85,21 +99,20 @@ export function PatchNotes({onSelect,onMap}: {onSelect: (s:Species)=>void; onMap
         <table aria-label={state+' '+stats[stat].toLowerCase()+' changes'}>
           <thead><tr>
             {header('name','Dinosaur')}
-            {header('before','Before patch',snapshot.previousPatch+' at '+stage+'% growth')}
-            {header('now','After patch',snapshot.patch+' at '+stage+'% growth')}
-            {header('delta','Change (%)','Percentage change at '+stage+'% growth')}
-            {header('aged','At full decay','Current patch at 100% growth after aging is complete')}
+            {header('before','Before patch','Peak adult Prime '+stats[stat].toLowerCase()+' in '+snapshot.previousPatch)}
+            {header('now','After patch',snapshot.patch+' '+state+' at '+stage+'% growth')}
+            {header('delta','Change (%)','Change from the previous Prime peak')}
+            {header('aged','At full decay',decayHint)}
           </tr></thead>
-          <tbody>{rows.map(row=>{
-            const precise = row.before!==row.now && amount(row.before,stat)===amount(row.now,stat);
-            return <tr key={row.specimen.id}>
+          <tbody>{rows.map(row=>(
+            <tr key={row.specimen.id}>
               <th scope="row"><button onClick={()=>onSelect(row.specimen)}><img alt="" src={artFor(row.specimen)}/>{row.name}</button></th>
-              <td>{amount(row.before,stat,precise)}</td>
-              <td className="patch-current">{amount(row.now,stat,precise)}</td>
+              <td title={row.before===null ? 'New this patch' : 'Previous Prime peak at '+amount(row.before,stat,5)}>{amount(row.before,stat,row.digits)}</td>
+              <td className="patch-current" title={amount(row.now,stat,5)}>{amount(row.now,stat,row.digits)}</td>
               <td><Change value={row.delta}/></td>
-              <td>{amount(row.aged,stat)}</td>
-            </tr>;
-          })}</tbody>
+              <td title={decayHint}>{projected && '≈ '}{amount(row.aged,stat)}</td>
+            </tr>
+          ))}</tbody>
         </table>
         {!rows.length && <div className="empty-state">No matching dinosaurs.</div>}
       </div>
@@ -109,7 +122,7 @@ export function PatchNotes({onSelect,onMap}: {onSelect: (s:Species)=>void; onMap
         <div>
           <h2>Baryonyx</h2>
           <p>Press Space on land to brace. Left click to strike or right click to lunge. Space, crouching or sprinting ends the stance. In water, right click lunges without pinning.</p>
-          <p>Press E at a redwood, kapok or the largest acacia to sharpen your claws. The extra damage fades over time. Spearfishing and fish burrows are still to come.</p>
+          <p>Hold E at a redwood, kapok or the largest acacia for 10 seconds to sharpen your claws. The underwater strike gains up to 25% damage. The bonus fades over an hour.</p>
           <button className="text-button" onClick={()=>onSelect(baryonyx)}>View Baryonyx <ArrowRight size={15}/></button>
         </div>
         <div className="patch-portrait"><SpeciesArtwork specimen={baryonyx} eager/></div>
@@ -139,7 +152,7 @@ export function PatchNotes({onSelect,onMap}: {onSelect: (s:Species)=>void; onMap
           <dt>Carnotaurus</dt><dd>Stagger damage rises from 125 to 175 HP. Knockdown damage drops from 175 to 125 HP.</dd>
           <dt>Pteranodon</dt><dd>The evade strike deals 30 HP.</dd>
           <dt>Herrerasaurus</dt><dd>Drop attacks use the bite control and apply 3× wound strength. A grounded bite applies 1×.</dd>
-          <dt>Baryonyx</dt><dd>Bite deals 150 HP, directional bite 175 and swimming bite 200. Defensive strike deals 225, counter 175 and either lunge 300.</dd>
+          <dt>Baryonyx</dt><dd>Bite deals 150 HP, directional bite 175 and swimming bite 200. Underwater strike deals 200 HP with dull claws or 250 with fully sharpened claws. Defensive strike deals 225, counter 175 and either lunge 300.</dd>
         </dl>
       </section>
       <section className="panel">

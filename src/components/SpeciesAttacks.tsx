@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { Species, State } from '../data';
+import sharpening from '../data/raw/native-claw-sharpening.json';
 import { getSample } from '../data';
 import { agedSample } from '../lib/aging';
 import { num } from '../lib/ui';
@@ -9,6 +11,21 @@ import { BLEED_HP_FRACTION, MAX_BLOOD_LOSS_STAMINA_MULTIPLIER, MAX_WOUNDED_BLEED
 
 export function attackAmount(move: SpeciesAttack): string {
   return `${num(move.damage, 4)} HP per ${move.unit}`;
+}
+
+export function ClawToggle({attacks, checked, onChange, label='Sharpened claws'}: {
+  attacks: SpeciesAttack[]; checked: boolean; onChange: (value:boolean)=>void; label?: string;
+}) {
+  const strike = attacks.find(move => move.clawDamage);
+  if (!strike?.clawDamage) return null;
+  const {normal, sharpened} = strike.clawDamage;
+  return <label className="claw-toggle" title="Compare dull and fully sharpened claws before mutations. The bonus fades in game.">
+    <input type="checkbox" role="switch" aria-label={label} checked={checked} onChange={event=>onChange(event.target.checked)}/>
+    <span>Sharpened claws <b>+{sharpening.bonusFraction * 100}%</b></span>
+    <span className="claw-preview" aria-live="polite">{strike.name} <strong>{num(strike.damage,4)} HP</strong>
+      {checked && <b>(+{num(sharpened-normal,4)})</b>}
+    </span>
+  </label>;
 }
 
 export function AttackBleed({move}: {move: SpeciesAttack}) {
@@ -39,12 +56,14 @@ function MoveFacts({facts}: {facts?: {label:string; value:string}[]}) {
 }
 
 export function SpeciesAttacks({specimen, growth, state, bite, ageMinutes=0}: {specimen: Species; growth: number; state: State; bite: number | null; ageMinutes?:number}) {
+  const [sharpened,setSharpened] = useState(false);
   const base = getSample(specimen, growth, state);
   const sample = base && agedSample(specimen, base, ageMinutes);
-  const attacks = speciesAttacks(specimen, growth, bite, state, undefined, sample);
+  const attacks = speciesAttacks(specimen, growth, bite, state, undefined, sample, sharpened);
   const abilities = combatAbilities(specimen, growth, state, sample);
   return <section className="panel species-attacks" aria-label={specimen.name + ' capabilities'}>
     {specimen.kind === 'playable' && <BleedingGuide/>}
+    <ClawToggle attacks={attacks} checked={sharpened} onChange={setSharpened}/>
     {attacks.length || abilities.length ? <div className="species-attack-grid">
       {abilities.map(move => <article key={move.name} className="species-attack-card">
         <div className="species-attack-title"><h3>{move.name}</h3></div>

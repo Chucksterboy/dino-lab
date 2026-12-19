@@ -6,6 +6,11 @@
   "records": [
     {
       "id": "allosaurus",
+      "previousPrimeMax": {
+        "weight": 3672,
+        "speed": 39.817786785786076,
+        "bite": 138.01548272595613
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -81,6 +86,11 @@
     },
     {
       "id": "austroraptor",
+      "previousPrimeMax": {
+        "weight": 350,
+        "speed": 55.872253814053636,
+        "bite": 46.00320970909383
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -156,6 +166,7 @@
     },
     {
       "id": "baryonyx",
+      "previousPrimeMax": null,
       "Prime": {
         "previous": null,
         "current": {
@@ -199,6 +210,11 @@
     },
     {
       "id": "beipiosaurus",
+      "previousPrimeMax": {
+        "weight": 90,
+        "speed": 32.87724043864612,
+        "bite": 23.001604854546915
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -274,6 +290,11 @@
     },
     {
       "id": "carnotaurus",
+      "previousPrimeMax": {
+        "weight": 1800,
+        "speed": 55.63471587627594,
+        "bite": 172.66311229796915
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -349,6 +370,11 @@
     },
     {
       "id": "ceratosaurus",
+      "previousPrimeMax": {
+        "weight": 1950,
+        "speed": 40.335878480987176,
+        "bite": 172.74985427416715
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -424,6 +450,11 @@
     },
     {
       "id": "deinosuchus",
+      "previousPrimeMax": {
+        "weight": 13500,
+        "speed": 21.419999999999998,
+        "bite": 575.0401213636729
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -499,6 +530,11 @@
     },
     {
       "id": "diabloceratops",
+      "previousPrimeMax": {
+        "weight": 3875,
+        "speed": 37.8222313379622,
+        "bite": 316.27772750265694
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -574,6 +610,11 @@
     },
     {
       "id": "dilophosaurus",
+      "previousPrimeMax": {
+        "weight": 977.26,
+        "speed": 52.272,
+        "bite": 97.7568206318244
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -649,6 +690,11 @@
     },
     {
       "id": "dryosaurus",
+      "previousPrimeMax": {
+        "weight": 185,
+        "speed": 50.41412231498653,
+        "bite": 23.0111758106056
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -724,6 +770,11 @@
     },
     {
       "id": "gallimimus",
+      "previousPrimeMax": {
+        "weight": 560,
+        "speed": 54.069972412734835,
+        "bite": 28.779863471728866
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -799,6 +850,11 @@
     },
     {
       "id": "herrerasaurus",
+      "previousPrimeMax": {
+        "weight": 225,
+        "speed": 46.81420710431775,
+        "bite": 34.502407281820375
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -874,6 +930,11 @@
     },
     {
       "id": "hypsilophodon",
+      "previousPrimeMax": {
+        "weight": 23,
+        "speed": 39.94387551793221,
+        "bite": 2.3002854904981613
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -949,6 +1010,11 @@
     },
     {
       "id": "kentrosaurus",
+      "previousPrimeMax": {
+        "weight": 2250,
+        "speed": 39.62179783133333,
+        "bite": 34.502407281820375
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1024,6 +1090,11 @@
     },
     {
       "id": "maiasaura",
+      "previousPrimeMax": {
+        "weight": 5350,
+        "speed": 42.336,
+        "bite": 57.50401213636729
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1099,6 +1170,11 @@
     },
     {
       "id": "omniraptor",
+      "previousPrimeMax": {
+        "weight": 660,
+        "speed": 52.34434374026494,
+        "bite": 74.80265018937052
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1174,6 +1250,11 @@
     },
     {
       "id": "oviraptor",
+      "previousPrimeMax": {
+        "weight": 117,
+        "speed": 44.65981592154586,
+        "bite": 18.70036241682673
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1249,6 +1330,11 @@
     },
     {
       "id": "pachycephalosaurus",
+      "previousPrimeMax": {
+        "weight": 910,
+        "speed": 46.584891630632875,
+        "bite": 34.5314334404129
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1324,6 +1410,11 @@
     },
     {
       "id": "pteranodon",
+      "previousPrimeMax": {
+        "weight": 120,
+        "speed": 39.599999999999994,
+        "bite": 23.001604854546915
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1399,6 +1490,11 @@
     },
     {
       "id": "stegosaurus",
+      "previousPrimeMax": {
+        "weight": 9281,
+        "speed": 30.599999999999998,
+        "bite": 57.50401213636729
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1474,6 +1570,11 @@
     },
     {
       "id": "tenontosaurus",
+      "previousPrimeMax": {
+        "weight": 1829,
+        "speed": 43.199999999999996,
+        "bite": 40.2528084954571
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1549,6 +1650,11 @@
     },
     {
       "id": "triceratops",
+      "previousPrimeMax": {
+        "weight": 12500,
+        "speed": 25.216554434678844,
+        "bite": 1035.3074104912175
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1624,6 +1730,11 @@
     },
     {
       "id": "troodon",
+      "previousPrimeMax": {
+        "weight": 80,
+        "speed": 52.199999999999996,
+        "bite": 17.251203640910187
+      },
       "Prime": {
         "previous": {
           "75": {
@@ -1699,6 +1810,11 @@
     },
     {
       "id": "tyrannosaurus",
+      "previousPrimeMax": {
+        "weight": 12274,
+        "speed": 29.040479999999995,
+        "bite": 770.0000000000001
+      },
       "Prime": {
         "previous": {
           "75": {

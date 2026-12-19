@@ -1,4 +1,6 @@
 /** Player-facing descriptions for the balance rows and equipped abilities in build 27525491. */
+import sharpening from './raw/native-claw-sharpening.json';
+
 type Move = { name: string; summary: string; unit?: 'tick' | 'impact' };
 
 export const moves: Record<string, Move> = {
@@ -59,11 +61,11 @@ export const moves: Record<string, Move> = {
 };
 
 const hornStrike: Move = {name:'Directional horn strike', summary:'Strike with your horns where you aim.'};
-export const speciesMoves: Record<string, Record<string, Move>> = {
+export const speciesMoves: Record<string, Record<string, Move & {ability?: string}>> = {
   allosaurus: {'Damage.ClawSwipe': {name:'Claw swipe',summary:'Hold primary attack while running to step into a swipe with the foreclaws and open a bleeding wound.'}},
   austroraptor: {'Damage.AltBite': {name:'Directional strike', summary:'Aim a close-range strike on land.'}},
   baryonyx: {
-    'Damage.DirectionalSwimming': {name:'Swimming bite', summary:'Aim a bite at the surface or underwater.'},
+    'Damage.DirectionalSwimming': {name:'Swimming bite', summary:'Bite at the surface. Sharpening only affects the underwater strike.', ability:'GA_DirectionalBaryonyxBiteSwimming'},
     'Damage.DefensivePrimary': {name:'Defensive strike', summary:'Press LMB in defensive stance to strike where you aim.'},
     'Damage.DefensiveCounter': {name:'Defensive counter', summary:'Counter an incoming attack from defensive stance.'},
     'Damage.DefensiveLunge': {name:'Defensive lunge', summary:'Press RMB in defensive stance to lunge forward on land.'},
@@ -95,6 +97,9 @@ export const variants: Record<string, Variant[]> = {
   allosaurus: [
     {name:'Swimming directional bite', summary:'Turn and bite at the surface for the same damage as a directional bite on land.',ability:'GA_DirectionalAllosaurusBiteSwimming',row:'Damage.AltBite'},
     {name:'Muscle spasm bite', summary:'A muscle spasm triggers a bite with its own wound strength.',ability:'GA_Bite_AlloSpasm',row:'Damage.Bite'},
+  ],
+  baryonyx: [
+    {name:'Underwater strike', summary:'Strike while submerged. Sharpened claws boost direct damage while wound strength stays the same.', ability:sharpening.ability, row:'Damage.DirectionalSwimming'},
   ],
   beipiosaurus: [
     {name:'Swimming bite',summary:'Bite a nearby target while swimming.',ability:'GA_BiteBeipiSwimming',row:'Damage.Bite'},

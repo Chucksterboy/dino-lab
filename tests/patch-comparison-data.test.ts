@@ -40,6 +40,26 @@ test('current 75% and 100% values agree exactly with every species library sampl
   }
 });
 
+test('each previous Prime maximum includes the adult endpoints, fractional keys and peaks between keys', () => {
+  for (const {id, previousPrimeMax, Prime} of comparison.records) {
+    if (id === 'baryonyx') {
+      assert.equal(previousPrimeMax, null);
+      continue;
+    }
+    assert.ok(previousPrimeMax && Prime.previous, id);
+    for (const stat of ['weight', 'speed', 'bite'] as const) {
+      const max = previousPrimeMax[stat];
+      assert.ok(Number.isFinite(max) && max > 0, id);
+      for (const point of Object.values(Prime.previous)) assert.ok(max >= point[stat], id + ' ' + stat);
+    }
+  }
+  assert.equal(entry('deinosuchus').previousPrimeMax!.weight, 13500);
+  assert.equal(entry('hypsilophodon').previousPrimeMax!.weight, 23);
+  assert.ok(Math.abs(entry('pteranodon').previousPrimeMax!.speed - 39.6) < 1e-8);
+  assert.ok(Math.abs(entry('carnotaurus').previousPrimeMax!.speed - 55.634715876) < 1e-8);
+  assert.ok(Math.abs(entry('allosaurus').previousPrimeMax!.bite - 138.015482726) < 1e-8);
+});
+
 test('the previous Prime peak and the new fractional growth points use unrounded native values', () => {
   const trike = entry('triceratops');
   assert.deepEqual(trike.Prime.previous!['75'], {weight: 9500, speed: 23.4, bite: 900});

@@ -15,5 +15,21 @@
 .arena-damage-scope { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
 .bleeding-guide { margin: 12px 0; font-size: 13px; line-height: 1.55; }
 .species-attacks > .bleeding-guide { margin-top: 0; }
+.species-attacks .claw-toggle, .arena-attack-selectors .claw-toggle {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; padding: 10px 12px;
+  margin: 10px 0 12px; border: 1px solid var(--line, #354538); border-radius: 8px;
+  background: #14201a; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.claw-toggle:has(:checked) { border-color: #91be6370; background-color: #213220; }
+.claw-toggle input { appearance: none; width: 32px; height: 18px; margin: 0; padding: 3px; border: 0; border-radius: 12px; background: #47544e; cursor: pointer; }
+.claw-toggle input::before { content: ""; display: block; width: 12px; height: 12px; border-radius: 50%; background: #eff7ec; }
+.claw-toggle input:checked { background: var(--lime); }
+.claw-toggle input:checked::before { transform: translateX(14px); background: #162612; }
+.claw-toggle input:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.claw-toggle b { color: var(--lime); margin-left: 4px; }
+.claw-toggle:not(:has(:checked)) b { color: var(--muted); }
+.claw-preview { margin-left: auto; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.claw-preview strong { margin-left: 4px; color: var(--text); }
+.claw-preview strong, .claw-preview b { white-space: nowrap; }
 .bleeding-guide summary { color: #ffb7a8; cursor: pointer; width: fit-content; }
 .bleeding-guide p { margin: 6px 0; color: var(--muted); }
