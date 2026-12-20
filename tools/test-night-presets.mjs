@@ -28,6 +28,12 @@ async function open(previous) {
       transformCallback:()=>1,
       metadata:{currentWindow:{label:'main'},currentWebview:{label:'main'}},
       async invoke(cmd,args={}) {
+        if(cmd==='secret_preset_status') return {applied:!!globalThis.secret,canRemove:!!globalThis.secret};
+        if(cmd==='change_secret_preset') {
+          if(globalThis.running) throw 'Please close The Isle before applying or removing Secret Preset.';
+          globalThis.secret=args.apply;
+          return {applied:args.apply,canRemove:args.apply};
+        }
         if(cmd==='night_status') return status;
         if(cmd==='night_preview') return {...args.settings,gamma:181,brightness:24};
         if(cmd==='set_night_mode') {
@@ -77,6 +83,26 @@ async function apply(numbers) {
 }
 try {
   await open(previous);
+  const dialog=page.getByRole('dialog');
+  const confirm=name=>dialog.getByRole('button',{name,exact:true}).click();
+  await expect(button('Remove')).toBeDisabled();
+  await button('Apply').click();
+  await expect(dialog).toContainText('Please make sure The Isle is closed before applying.');
+  await confirm('Cancel');
+  await expect(button('Remove')).toBeDisabled();
+  for(const action of ['Apply','Remove']) {
+    await page.evaluate(()=>{globalThis.running=true;});
+    await button(action).click();
+    await confirm(action);
+    await expect(page.locator('.secret-preset [role=alert]')).toContainText('close The Isle');
+    await page.evaluate(()=>{globalThis.running=false;});
+    await button(action).click();
+    await page.screenshot({path:path.join(root,'secret-'+action+'.png')});
+    await confirm(action);
+    await expect(page.locator('.secret-preset [role=status]')).toContainText(action==='Apply'?'read-only':'writable');
+    await expect(button(action)).toBeDisabled();
+  }
+  expect(await commands()).toEqual([]);
   expect(await values()).toEqual([154,15,-6,3]);
   await expect(page.getByLabel('Manual shortcut function key')).toHaveValue('7');
   await expect(page.getByLabel('Adaptive shortcut function key')).toHaveValue('10');

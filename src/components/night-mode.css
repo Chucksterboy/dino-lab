@@ -89,3 +89,22 @@
   .night-actions{width:100%;justify-content:space-between}
   .night-actions button{min-width:0}
 }
+
+.secret-preset{margin-top:22px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;background:var(--panel);border:1px solid var(--border);border-radius:13px}
+.secret-preset>div:first-child{flex:1 1 390px}
+.secret-preset h2{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:650;letter-spacing:-.55px}
+.secret-preset h2 svg{color:#ffda73}
+.secret-preset p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.secret-preset [role=status]{color:var(--mint)}
+.secret-preset [role=status]:empty{display:none}
+.secret-preset [role=alert]{color:#ffa396}
+.secret-actions{display:flex;align-items:center;gap:10px}
+.secret-actions .btn{min-width:105px;justify-content:center;min-height:40px}
+.secret-actions .secret-apply{background:#ffda63;border-color:#ffda63;color:#2b2108}
+.secret-actions .secret-remove{background:#ff7b73;border-color:#ff7b73;color:#330e0c}
+.secret-actions .btn:not(:disabled):hover{filter:brightness(1.1)}
+.secret-actions .btn:disabled{opacity:.56;cursor:default}
+.secret-preset dialog{margin:auto;max-width:min(430px,90vw);border:1px solid #526453;border-radius:14px;padding:24px;color:var(--text);background:#19221f;box-shadow:0 24px 80px #0008}
+.secret-preset dialog::backdrop{background:#050908b8}
+.secret-preset dialog #secret-warning{color:var(--text);font-size:15px;margin-top:16px}
+.secret-preset dialog .secret-actions{justify-content:flex-end;margin-top:22px}

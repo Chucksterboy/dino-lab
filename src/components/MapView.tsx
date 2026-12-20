@@ -12,7 +12,8 @@ import {
 import type { MapCamera, MapPin, MapPoint, PinSet } from '../lib/gateway-map';
 import { GatewayCanvas } from './GatewayCanvas';
 import { GatewayLayers, persistLayers, readLayers, ZoneControls } from './GatewayLayers';
-import { SpawnControls } from './SpawnControls';
+import { aiSpawnsFor } from '../lib/gateway-ai';
+import { AiSpawnControls, SpawnControls } from './SpawnControls';
 import { fitSpawns, spawnsFor } from '../lib/gateway-spawns';
 import { loadTrees } from '../lib/gateway-trees';
 import './map.css';
@@ -150,6 +151,8 @@ export function MapView() {
   const [pins, setPins] = useState<PinSet>(loadPins);
   const [layers, setLayers] = useState(readLayers);
   const [spawnSpecies, setSpawnSpecies] = useState('');
+  const [ai, setAi] = useState({animal:'all',visible:false});
+  const aiAreas = useMemo(()=>aiSpawnsFor(ai.animal),[ai.animal]);
   const spawns = useMemo(()=>spawnsFor(spawnSpecies),[spawnSpecies]);
   useEffect(() => persistLayers(layers), [layers]);
   const [camera, setCamera] = useState<MapCamera>(islandView);
@@ -308,7 +311,8 @@ export function MapView() {
             view={{ camera, ...size, spawnSpecies, pixelRatio: Math.min(window.devicePixelRatio || 1, 3) }}
             onError={reportLayerError}
           />
-          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} spawns={spawns} trees={trees} />
+          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} spawns={spawns} trees={trees}
+            aiAreas={ai.visible ? aiAreas : undefined} numberAi={ai.animal !== 'all'} />
           {owners.map((owner) => {
             const p = pins[owner];
             if (!p) return null;
@@ -339,6 +343,12 @@ export function MapView() {
             choose={id=>{
               setSpawnSpecies(id);
               if(id) setCamera(fitSpawns(spawnsFor(id),size.width,size.height));
+            }}
+            focus={areas=>setCamera(fitSpawns(areas,size.width,size.height))} />
+          <AiSpawnControls animal={ai.animal} visible={ai.visible} areas={aiAreas}
+            choose={(animal,visible)=>{
+              setAi({animal,visible});
+              if(visible) setCamera(fitSpawns(aiSpawnsFor(animal),size.width,size.height));
             }}
             focus={areas=>setCamera(fitSpawns(areas,size.width,size.height))} />
         </div>

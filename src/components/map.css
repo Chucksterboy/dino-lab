@@ -414,3 +414,20 @@
     border-top: 1px solid #3f5148;
   }
 }
+
+/* Keep both spawn pickers reachable when the map is short or trees are enabled. */
+.gateway-map-options{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.gateway-map-options>*{flex-shrink:0}
+.gateway-map-options .gateway-spawns[open]{flex-shrink:1;min-height:144px;max-height:clamp(230px,43vh,450px)}
+.gateway-spawns summary svg{flex-shrink:0}
+.gateway-spawns .spawn-link span{flex-shrink:0}
+.ai-spawns,.gateway-zone.ai{--zone:#cda6ff}
+.gateway-zone.ai{fill-opacity:.24;stroke-width:2px}
+.ai-spawns summary,.ai-spawns .spawn-actions,.ai-spawns .spawn-link span{color:#dbbeff}
+.ai-spawns .spawn-link span{border-color:#cda6ff99}
+.ai-spawns .gateway-layer-switch{margin:4px 4px 0}
+.ai-spawns p{margin:4px 4px 7px;font:500 11px/1.35 'DM Sans Variable',sans-serif;color:#c2d8cf}
+.ai-spawns p.ai-approx{color:#ffc475}
+.ai-spawn-marker circle{fill:#251934;stroke:#d7b2ff;stroke-width:1.8px}
+.ai-spawn-marker[data-approximate=true] circle{fill:#3d2916;stroke:#ffb24c;stroke-width:2.4px}
+.ai-spawn-marker text{font:750 11px 'DM Sans Variable',sans-serif;fill:#fff}

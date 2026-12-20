@@ -16,7 +16,7 @@ export function spawnsFor(id: string) {
 }
 
 /** Allow for the open selector at left and the tool strip at right. */
-export function fitSpawns(areas: SpawnArea[], width: number, height: number) {
+export function fitSpawns(areas: Pick<SpawnArea,'corners'>[], width: number, height: number) {
   const reserved = Math.min(208,width*.3);
   const view = fitPoints(areas.flatMap(z=>z.corners),width-reserved,height);
   const scale = mapScale(width-reserved,height,view.zoom);

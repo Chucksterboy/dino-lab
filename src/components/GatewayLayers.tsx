@@ -2,6 +2,7 @@ import { memo } from 'react';
 import landmarks from '../data/gateway-landmarks.json';
 import zones from '../data/gateway-zones.json';
 import type { MapCamera, PinSet } from '../lib/gateway-map';
+import type { AiZone } from '../lib/gateway-ai';
 import type { SpawnArea } from '../lib/gateway-spawns';
 import { treeNames, treePaths } from '../lib/gateway-trees';
 
@@ -91,7 +92,14 @@ const TreeMarkers = memo(function TreeMarkers({ trees, x, y, halfWidth, halfHeig
   </g>;
 });
 
-export function GatewayLayers({ camera, scale, width, height, layers, pins, spawns=[], trees }: {
+const AiShapes = memo(function AiShapes({areas}: {areas:AiZone[]}) {
+  return <g className="gateway-zone ai" data-zone-layer="ai">
+    {areas.map(area=>area.path && <path key={area.id} data-ai-area={area.id} d={area.path} vectorEffect="non-scaling-stroke"/>)}
+  </g>;
+});
+
+export function GatewayLayers({ camera, scale, width, height, layers, pins, spawns=[], trees, aiAreas=[], numberAi=false }: {
+  aiAreas?: AiZone[]; numberAi?: boolean;
   camera: MapCamera; scale: number; width: number; height: number; layers: MapLayers; pins: PinSet;
   spawns?: SpawnArea[];
   trees?: DataView;
@@ -101,6 +109,20 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
     const pinned=Object.values(pins).some(pin=>pin && Math.hypot(area.x-pin.x,area.y-pin.y)*scale<32);
     return {area,index,x,y:y+(pinned?26:0)};
   });
+  const aiMarkers: {area:AiZone; index:number; x:number; y:number; dx:number; dy:number}[] = [];
+  aiAreas.forEach((area,index)=>{
+    if (!numberAi && area.path) return;
+    const x=width/2+(area.x-camera.x)*scale, y=height/2+(area.y-camera.y)*scale;
+    // Keep close neighbours legible in the coastal clusters. A leader connects
+    // each displaced number to its original position.
+    const occupied = [...markers,...aiMarkers];
+    const [dx,dy]=[[0,0],[0,24],[24,0],[-24,0],[0,-24],[17,17],[-17,17],[17,-17],[-17,-17]].find(([u,v])=>
+      !occupied.some(m=>Math.hypot(x+u-m.x,y+v-m.y)<22) &&
+      !Object.values(pins).some(pin=>pin && Math.hypot((area.x-pin.x)*scale+u,(area.y-pin.y)*scale+v)<23)
+    ) ?? [0,0];
+    aiMarkers.push({area,index,x:x+dx,y:y+dy,dx,dy});
+  });
+  const occupied = [...markers,...aiMarkers];
   const visible: { name: string; kind: string; x: number; y: number; width: number; top: number }[] = [];
   for (const p of landmarks) {
     if (camera.zoom < p.minZoom) continue;
@@ -111,7 +133,7 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
     const sharesPin = Object.values(pins).some((pin) => pin &&
       Math.abs(p.x-pin.x)*scale < labelWidth/2+45 && Math.abs(p.y-pin.y)*scale < 22);
     const top = sharesPin ? 7 : -22;
-    if (y+top+18>height || markers.some(m=>Math.abs(x-m.x)<labelWidth/2+15 && Math.abs(y+top+9-m.y)<24) || visible.some((q) =>
+    if (y+top+18>height || occupied.some(m=>Math.abs(x-m.x)<labelWidth/2+15 && Math.abs(y+top+9-m.y)<24) || visible.some((q) =>
       Math.abs(x-q.x) < (labelWidth+q.width)/2+4 && Math.abs(y+top-q.y-q.top) < 21)) continue;
     visible.push({ name: p.name, kind: p.kind, x, y, width: labelWidth, top });
   }
@@ -119,11 +141,12 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
   const cx = Math.round(camera.x * scale / pad) * pad / scale;
   const cy = Math.round(camera.y * scale / pad) * pad / scale;
   return (<>
-    {(spawns.length>0 || layers.sharpening || kinds.some((kind) => layers[kind])) && (
+    {(spawns.length>0 || aiAreas.length>0 || layers.sharpening || kinds.some((kind) => layers[kind])) && (
       <svg className="gateway-zone-plane" width={width+2*pad} height={height+2*pad} aria-hidden="true"
         style={{transform: `translate3d(${(cx-camera.x)*scale-pad}px,${(cy-camera.y)*scale-pad}px,0)`}}>
         <g transform={`translate(${width/2+pad} ${height/2+pad}) scale(${scale}) translate(${-cx} ${-cy})`}>
           <ZoneShapes layers={layers} x={cx} y={cy} halfWidth={(width/2+pad)/scale} halfHeight={(height/2+pad)/scale} />
+          {aiAreas.length>0 && <AiShapes areas={aiAreas}/>}
           {spawns.length>0 && <g className="gateway-zone spawn" data-zone-layer="spawn">
             {spawns.map(area=><polygon key={area.name} data-spawn={area.name}
               points={area.corners.map(p=>p.x+','+p.y).join(' ')} vectorEffect="non-scaling-stroke"/>)}
@@ -134,6 +157,14 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
       </svg>
     )}
     <svg className="gateway-overlays" width={width} height={height} aria-hidden="true">
+      {aiMarkers.map(({area,index,x,y,dx,dy})=>(
+        <g key={area.id} className="ai-spawn-marker" data-approximate={!area.path}
+          transform={`translate(${x} ${y})`}>
+          {(dx!==0 || dy!==0) && <line x2={-dx} y2={-dy} stroke={area.path?'#d7b2ff':'#ffb24c'} strokeWidth="1.5"/>}
+          <circle r={numberAi ? 10 : 7}/>
+          {numberAi && <text y="4" textAnchor="middle">{index+1}</text>}
+        </g>
+      ))}
       {markers.map(({area,index,x,y})=>(
         <g key={area.name} className="gateway-spawn-marker" transform={`translate(${x} ${y})`}>
           <circle r="11" />

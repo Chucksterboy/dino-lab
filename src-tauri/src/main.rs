@@ -2,6 +2,8 @@
 
 #[cfg(windows)]
 mod night;
+#[cfg(windows)]
+mod secret_preset;
 mod update_installer;
 mod updates;
 mod window_lifecycle;
@@ -80,6 +82,10 @@ fn main() {
             night::night_status,
             #[cfg(windows)]
             night::set_night_mode,
+            #[cfg(windows)]
+            secret_preset::secret_preset_status,
+            #[cfg(windows)]
+            secret_preset::change_secret_preset,
             updates::check_for_updates,
             updates::open_update_release,
             update_installer::install_update,

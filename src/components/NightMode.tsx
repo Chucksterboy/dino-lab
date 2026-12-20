@@ -4,6 +4,7 @@ import { isTauri, invoke } from '@tauri-apps/api/core';
 import { Check, Contrast, Power, RotateCcw, Save, SlidersHorizontal, Sun, SunDim, SunMoon, Thermometer } from 'lucide-react';
 import { configure, defaults, keys, levels, presetKey, presetsKey, readPreferences, saveSlot, selectedPreset, shades, slots, standardPreview } from '../lib/night-mode';
 import type { Controls, Levels, Mode, NightPreferences, Preset, Slot } from '../lib/night-mode';
+import { SecretPreset } from './SecretPreset';
 import './night-mode.css';
 
 const phases = {
@@ -281,5 +282,6 @@ export function NightMode() {
     <p className="night-note">{desktop?
       'Affects the whole SDR monitor while The Isle is in front. Pauses when you switch away.':
       'Both modes and their shortcuts are available in Dino Lab for Windows.'}</p>
+    <SecretPreset/>
   </div>;
 }
