@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { usePageState } from '../lib/navigation';
 import { Crosshair, Shield, Swords, Footprints } from 'lucide-react';
 import { minimumSampleGrowth, species } from '../data';
 import type { Sample, Species, State } from '../data';
@@ -48,7 +48,7 @@ export function CombatantCard({specimen,label,prefix,growth,state,onSpecies,onGr
      {wildlife?<span>Growth</span>:<label htmlFor={`${prefix}-growth`}>Growth</label>}
      <label className="arena-condition"><span>Condition</span><select id={`${prefix}-state`} aria-label={`${label} condition`} value={state} onChange={e=>onState(e.target.value as State)}><option>Prime</option><option>Frail</option></select></label>
     </div>
-    {wildlife?<div className="arena-fixed-growth">Fixed at 100%</div>:<div className="arena-growth-inputs"><input type="range" id={`${prefix}-growth`} aria-label={`${label} growth percentage`} min={minGrowth} max="100" step="1" value={growth} onChange={e=>onGrowth(+e.target.value)}/><label className="arena-growth-number"><input key={`${specimen.id}-${growth}`} type="number" aria-label={`${label} exact growth percentage`} min={minGrowth} max="100" step="any" defaultValue={growth} onBlur={e=>{const text=e.currentTarget.value;const next=text.trim()&&Number.isFinite(+text)?boundedGrowth(+text,specimen):growth;e.currentTarget.value=String(next);onGrowth(next);}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/><span>%</span></label></div>}
+    {wildlife?<div className="arena-fixed-growth">Fixed at 100%</div>:<div className="arena-growth-inputs"><input type="range" id={`${prefix}-growth`} aria-label={`${label} growth percentage`} min={minGrowth} max="100" step="1" value={growth} onChange={e=>onGrowth(+e.target.value)}/><label className="arena-growth-number"><input key={`${specimen.id}-${growth}`} type="number" aria-label={`${label} exact growth percentage`} min={minGrowth} max="100" step="any" defaultValue={growth} onBlur={e=>{const text=e.currentTarget.value;const next=text.trim()&&Number.isFinite(+text)?boundedGrowth(+text,specimen):growth;e.currentTarget.value=String(next);onGrowth(next);}}/><span>%</span></label></div>}
    </div>
    {!wildlife&&growth===100&&<AgeControl specimen={specimen} state={state} minutes={ageMinutes} onChange={onAgeChange}/>}
    <div className="arena-health"><label className="mutation-health" htmlFor={prefix+'-health'}><span>Starting health <strong>{health}%{maxHp!=null?' · '+num(maxHp*health/100,4)+' HP':''}</strong></span><input id={prefix+'-health'} aria-label={label+' starting health percentage'} type="range" min="1" max="100" value={health} style={{'--health-fill':health+'%'} as React.CSSProperties} onChange={e=>onHealth(+e.target.value)}/></label>
@@ -111,14 +111,14 @@ function defeatCount(direct:number|null, result:ReturnType<typeof woundForecast>
 }
 
 export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:initialGrowth=75,state:initialState='Prime'}:CombatArenaProps={}){
- const [yourId,setYourId]=useState(initialSpecimen.id),[growth,setGrowth]=useState(boundedGrowth(initialGrowth,initialSpecimen)),[state,setState]=useState<State>(initialState);
- const [targetId,setTargetId]=useState('triceratops'),[targetGrowth,setTargetGrowth]=useState(75),[targetState,setTargetState]=useState<State>('Prime');
- const [attackId,setAttackId]=useState('bite'),[incomingId,setIncomingId]=useState('bite');
- const [yourHealth,setYourHealth]=useState(100),[targetHealth,setTargetHealth]=useState(100);
- const [yourAge,setYourAge]=useState(0),[targetAge,setTargetAge]=useState(0);
- const [yourConditions,setYourConditions]=useState(initialConditions),[targetConditions,setTargetConditions]=useState(initialConditions);
- const [plan,setPlan]=useState(defaultPlan);
- const [yourMovement,setYourMovement]=useState<Movement>('Trotting'),[targetMovement,setTargetMovement]=useState<Movement>('Trotting');
+ const [yourId,setYourId]=usePageState('yourId', initialSpecimen.id),[growth,setGrowth]=usePageState('growth', boundedGrowth(initialGrowth,initialSpecimen)),[state,setState]=usePageState<State>('state', initialState);
+ const [targetId,setTargetId]=usePageState('targetId', 'triceratops'),[targetGrowth,setTargetGrowth]=usePageState('targetGrowth', 75),[targetState,setTargetState]=usePageState<State>('targetState', 'Prime');
+ const [attackId,setAttackId]=usePageState('attackId', 'bite'),[incomingId,setIncomingId]=usePageState('incomingId', 'bite');
+ const [yourHealth,setYourHealth]=usePageState('yourHealth', 100),[targetHealth,setTargetHealth]=usePageState('targetHealth', 100);
+ const [yourAge,setYourAge]=usePageState('yourAge', 0),[targetAge,setTargetAge]=usePageState('targetAge', 0);
+ const [yourConditions,setYourConditions]=usePageState('yourConditions', initialConditions),[targetConditions,setTargetConditions]=usePageState('targetConditions', initialConditions);
+ const [plan,setPlan]=usePageState('plan', defaultPlan);
+ const [yourMovement,setYourMovement]=usePageState<Movement>('yourMovement', 'Trotting'),[targetMovement,setTargetMovement]=usePageState<Movement>('targetMovement', 'Trotting');
  const specimen=combatSpecies.find(s=>s.id===yourId)??initialSpecimen,target=combatSpecies.find(s=>s.id===targetId)??combatSpecies[0];
  const yourSample=arenaSample(specimen,growth,state,yourAge),targetSample=arenaSample(target,targetGrowth,targetState,targetAge);
  const yours=profile(specimen,growth,state,attackId,yourHealth,yourConditions,yourSample,{specimen:target,sample:targetSample});

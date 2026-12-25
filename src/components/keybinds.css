@@ -1,0 +1,15 @@
+.modal.preferences { width:min(560px,94vw); display:flex; flex-direction:column; overflow:hidden }
+.preferences .panel-heading { flex-shrink:0; margin-bottom:14px }
+.preferences .preference-tabs { align-self:flex-start; margin-bottom:16px; flex-shrink:0 }
+.preferences .preference-tabs button { display:inline-flex; align-items:center; gap:7px; padding:7px 14px; font-size:14px }
+.library-search input { min-width:0 }
+.preferences-body { min-height:0; overflow:auto; margin-right:-14px; padding-right:14px; overscroll-behavior:contain }
+.binding-settings { font-size:14px; color:var(--text); padding:2px 2px 8px }
+.binding-settings section { border-top:1px solid #344339; padding:14px 0; margin-top:10px }
+.binding-settings h3 { color:var(--lime); font-size:15px; margin-bottom:7px }
+.binding-settings p { font-size:13px; line-height:1.55; margin:6px 0; color:var(--muted) }
+.binding-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; padding:5px 0; min-height:43px }
+.binding-buttons { display:inline-flex; align-items:center; gap:8px; font-size:13px }
+.binding-key, .binding-buttons select { padding:6px 12px; min-width:70px; min-height:33px; border:1px solid #43564c; background:#111b17; color:var(--text); border-radius:7px; font:inherit; font-weight:650; white-space:nowrap }
+.binding-key:hover, .binding-key[aria-pressed="true"] { color:var(--lime); background:#283625; border-color:var(--lime) }
+.binding-settings .binding-error { width:100%; color:#ffab8e; font-size:13px }

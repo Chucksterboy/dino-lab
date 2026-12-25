@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { usePageState } from '../lib/navigation';
 import { Droplets, Footprints, Heart, Utensils, Wind, Zap } from 'lucide-react';
 import { formatDuration, formatMetric, getSample, metrics } from '../data';
 import type { Species, State } from '../data';
@@ -15,9 +15,9 @@ const recoveryRows = [
 ];
 
 export function Survival({specimen, growth, state, ageMinutes=0}: {specimen: Species; growth: number; state: State; ageMinutes?: number}) {
-  const [food, setFood] = useState(100);
-  const [water, setWater] = useState(100);
-  const [bloodPercent, setBloodPercent] = useState(100);
+  const [food, setFood] = usePageState('food', 100);
+  const [water, setWater] = usePageState('water', 100);
+  const [bloodPercent, setBloodPercent] = usePageState('bloodPercent', 100);
   const base = getSample(specimen, growth, state);
   const sample = base && agedSample(specimen, base, ageMinutes);
   const values = sample?.values ?? {};

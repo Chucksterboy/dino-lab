@@ -1,3 +1,4 @@
+import { usePageState } from '../lib/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { isTauri, invoke } from '@tauri-apps/api/core';
@@ -22,11 +23,15 @@ const off: Status = { phase:'off', mode:'off', settings:null, message:null };
 
 // Order writes and reads even if the user changes tabs during a toggle.
 let pending: Promise<void> = Promise.resolve();
-function command(settings?: Controls | null, start: Mode | null = null) {
-  const result = pending.then(() => settings === undefined
-    ? invoke<Status>('night_status') : invoke<Status>('set_night_mode', {settings,start}));
+function enqueue(operation: () => Promise<Status>) {
+  const result = pending.then(operation);
   pending = result.then(() => {}, () => {});
   return result;
+}
+
+function command(settings?: Controls | null, start: Mode | null = null) {
+  return enqueue(() => settings === undefined
+    ? invoke<Status>('night_status') : invoke<Status>('set_night_mode', {settings,start}));
 }
 
 const sliders = [
@@ -47,12 +52,47 @@ function formatLevel(id: typeof sliders[number]['id'], n: number) {
   return n+'%';
 }
 
-export function NightMode() {
-  const desktop = isTauri();
+export function useNightPreferences() {
   const [preferences,setPreferences] = useState(load);
-  const [draft,setDraft] = useState<(Levels & {auto:boolean}) | null>(null);
-  const [notice,setNotice] = useState('');
   const [storageError,setStorageError] = useState(false);
+  const [shortcutError,setShortcutError] = useState('');
+
+  function persist(next: NightPreferences) {
+    setPreferences(next);
+    try {
+      localStorage.setItem(presetsKey,JSON.stringify(next));
+      setStorageError(false);
+    } catch {setStorageError(true);}
+  }
+
+  async function changeKeys(key: number, adaptiveKey: number) {
+    if (key === adaptiveKey || !keys.includes(key) || !keys.includes(adaptiveKey)) return;
+    setShortcutError('');
+    persist({...preferences,key,adaptiveKey});
+    if (!isTauri()) return;
+    try {
+      // Only rebind an existing session. Editing a shortcut must never arm it,
+      // switch modes, or send an unsaved slider draft to the display worker.
+      await enqueue(async () => {
+        const status = await invoke<Status>('night_status');
+        const {settings} = status;
+        if (!settings) return status;
+        return invoke<Status>('set_night_mode', {
+          settings: {...settings,preset:{...settings.preset,key,adaptiveKey}}, start:null,
+        });
+      });
+    } catch {setShortcutError('Open Night mode to reconnect the shortcuts.');}
+  }
+
+  return {preferences,persist,storageError,changeKeys,shortcutError};
+}
+export type NightSettings = ReturnType<typeof useNightPreferences>;
+
+export function NightMode({night}: {night: NightSettings}) {
+  const desktop = isTauri();
+  const {preferences,persist,storageError} = night;
+  const [draft,setDraft] = usePageState<(Levels & {auto:boolean}) | null>('draft', null);
+  const [notice,setNotice] = useState('');
   const fixed = useMemo(()=>selectedPreset(preferences),[preferences]);
   const choice = useMemo(()=>draft ? {...fixed,...draft} : fixed,[draft,fixed]);
   const [status,setStatus] = useState<Status>(off);
@@ -135,14 +175,6 @@ export function NightMode() {
       update({...current,preset:fixed,adaptiveWarmth:preferences.adaptiveWarmth});
     }
   },[status.settings,fixed,preferences.adaptiveWarmth,busy,error,update]);
-
-  function persist(next: NightPreferences) {
-    setPreferences(next);
-    try {
-      localStorage.setItem(presetsKey,JSON.stringify(next));
-      setStorageError(false);
-    } catch {setStorageError(true);}
-  }
 
   function edit(next:Preset, updateWarmth=false) {
     setNotice('');

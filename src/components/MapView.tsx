@@ -1,3 +1,5 @@
+import { usePageState } from '../lib/navigation';
+import { chord, defaults, keyLabel, shortcutFor, type Keybinds } from '../lib/keybinds';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, Crosshair, Expand, MapPin as PinIcon, Minus, Plus, X } from 'lucide-react';
 import {
@@ -147,15 +149,15 @@ function scaleBar(pixelsPerCm: number) {
   };
 }
 
-export function MapView() {
+export function MapView({ bindings = defaults }: { bindings?: Keybinds }) {
   const [pins, setPins] = useState<PinSet>(loadPins);
   const [layers, setLayers] = useState(readLayers);
-  const [spawnSpecies, setSpawnSpecies] = useState('');
-  const [ai, setAi] = useState({animal:'all',visible:false});
+  const [spawnSpecies, setSpawnSpecies] = usePageState('spawnSpecies', '');
+  const [ai, setAi] = usePageState('ai', {animal:'all',visible:false});
   const aiAreas = useMemo(()=>aiSpawnsFor(ai.animal),[ai.animal]);
   const spawns = useMemo(()=>spawnsFor(spawnSpecies),[spawnSpecies]);
   useEffect(() => persistLayers(layers), [layers]);
-  const [camera, setCamera] = useState<MapCamera>(islandView);
+  const [camera, setCamera] = usePageState<MapCamera>('camera', islandView);
   const [size, setSize] = useState({ width: 720, height: 520 });
   const [assetError, setAssetError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -256,7 +258,7 @@ export function MapView() {
           ref={viewport}
           tabIndex={0}
           role="region"
-          aria-label="Gateway map. Drag or use the arrow keys to pan. Use plus or minus to zoom."
+          aria-label={`Gateway map. Pan with ${[bindings.panLeft, bindings.panRight, bindings.panUp, bindings.panDown].map(keyLabel).join(', ')}. Zoom with ${keyLabel(bindings.zoomIn)} and ${keyLabel(bindings.zoomOut)}. Reset with ${keyLabel(bindings.resetMap)}.`}
           onDoubleClick={(e) => {
             const box = e.currentTarget.getBoundingClientRect();
             zoomAt(2, { x: e.clientX - box.left, y: e.clientY - box.top });
@@ -290,20 +292,18 @@ export function MapView() {
             } else zoomAt(1, undefined, { x: next.x - previous.x, y: next.y - previous.y });
           }}
           onKeyDown={(e) => {
+            const action = shortcutFor(bindings, 'Map', chord(e.nativeEvent));
+            if (!action) return;
             const delta: Record<string, MapPoint> = {
-              ArrowLeft: { x: 90, y: 0 },
-              ArrowRight: { x: -90, y: 0 },
-              ArrowUp: { x: 0, y: 90 },
-              ArrowDown: { x: 0, y: -90 },
+              panLeft: { x: 90, y: 0 },
+              panRight: { x: -90, y: 0 },
+              panUp: { x: 0, y: 90 },
+              panDown: { x: 0, y: -90 },
             };
-            if (delta[e.key]) {
-              e.preventDefault();
-              zoomAt(1, undefined, delta[e.key]);
-            } else if (['+', '=', '-', 'Home'].includes(e.key)) {
-              e.preventDefault();
-              if (e.key === 'Home') setCamera(islandView);
-              else zoomAt(e.key === '-' ? 0.5 : 2);
-            }
+            e.preventDefault();
+            if (delta[action]) zoomAt(1, undefined, delta[action]);
+            else if (action === 'resetMap') setCamera(islandView);
+            else zoomAt(action === 'zoomOut' ? 0.5 : 2);
           }}
         >
           <GatewayCanvas
@@ -355,7 +355,7 @@ export function MapView() {
         <div className="map-tools">
           <button
             aria-label="Zoom in"
-            title="Zoom in"
+            title={'Zoom in · '+keyLabel(bindings.zoomIn)}
             disabled={camera.zoom >= MAP_MAX_ZOOM}
             onClick={() => zoomAt(2)}
           >
@@ -363,7 +363,7 @@ export function MapView() {
           </button>
           <button
             aria-label="Zoom out"
-            title="Zoom out"
+            title={'Zoom out · '+keyLabel(bindings.zoomOut)}
             disabled={camera.zoom <= 1}
             onClick={() => zoomAt(0.5)}
           >
@@ -371,7 +371,7 @@ export function MapView() {
           </button>
           <button
             aria-label="Show whole island"
-            title="Show whole island"
+            title={'Show whole island · '+keyLabel(bindings.resetMap)}
             onClick={() => setCamera(islandView)}
           >
             <Expand size={17} />

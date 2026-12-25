@@ -57,7 +57,6 @@ export function UpdateStatus({reduceMotion=false}:{reduceMotion?:boolean}){
     if(!installingRef.current){setOpen(false);trigger.current?.focus();}
     return;
    }
-   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();event.stopImmediatePropagation();return;}
    if(event.key==='Tab'){
     const items=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')??[]);
     const first=items[0],last=items.at(-1);
@@ -97,7 +96,7 @@ export function UpdateStatus({reduceMotion=false}:{reduceMotion?:boolean}){
   {createPortal(<div className={reduceMotion?'updates-surface reduce-motion':'updates-surface'}>
    <AnimatePresence>{available&&dismissed!==result.latestVersion&&!open&&<motion.aside className="update-notice" role="status" aria-live="polite" initial={{opacity:0,x:-8}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-5}}><span className="update-notice-icon"><ArrowUpCircle size={22}/></span><div><strong>New version available</strong><span>Dino Lab {result.latestVersion}</span>{installable?<button className="btn btn-primary update-notice-install" disabled={checking||opening||installing} onClick={()=>void beginInstall()}><Download size={13}/>Update now</button>:<button className="text-button" onClick={()=>setOpen(true)}>View update <ExternalLink size={12}/></button>}</div><button className="btn-icon" aria-label="Dismiss update notice" onClick={()=>setDismissed(result.latestVersion)}><X size={15}/></button></motion.aside>}</AnimatePresence>
    {open&&<div className="modal-backdrop updates-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}><section ref={dialog} className="modal updates-dialog" role="dialog" aria-modal="true" aria-labelledby="updates-title" aria-busy={checking||installing} tabIndex={-1}>
-    <div className="panel-heading"><h2 id="updates-title"><RefreshCw size={20}/> Updates</h2><button ref={closeButton} className="btn-icon" aria-label="Close updates" disabled={installing} onClick={close}><X size={19}/></button></div>
+    <div className="panel-heading"><h2 id="updates-title"><RefreshCw size={20}/> Updates</h2><button ref={closeButton} className="btn-icon" aria-label="Close updates" data-history-dismiss disabled={installing} onClick={close}><X size={19}/></button></div>
     <div className={`update-status-reading ${available?'is-available':''}`} aria-live="polite"><span className="update-status-symbol">{checking||installing?<RefreshCw size={26} className="update-spinning"/>:available?<ArrowUpCircle size={29}/>:result?.status==='current'?<Check size={27}/>:result?.status==='offline'?<WifiOff size={27}/>:<CircleHelp size={27}/>}</span><h3>{copy.heading}</h3>{copy.description&&<p>{copy.description}</p>}</div>
     <div className="update-versions"><div><span>Installed</span><strong>{result?.currentVersion??APP_VERSION}</strong></div>
       {!checking && result?.latestVersion && result.latestVersion!==result.currentVersion && <div><span>Latest</span><strong>{result.latestVersion}</strong></div>}

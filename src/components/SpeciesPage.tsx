@@ -1,3 +1,4 @@
+import { usePageSection, usePageState } from '../lib/navigation';
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Star, Weight, Crosshair, Zap, Footprints, Droplets, Wind, Plus, Utensils, Heart } from 'lucide-react';
@@ -13,7 +14,7 @@ import { SpeciesAttacks } from './SpeciesAttacks';
 import { AgeControl, AgingDetails } from './AgeControl';
 import { agedSample } from '../lib/aging';
 
-const tabs=['Overview','Movement','Survival','Capabilities'];
+const tabs=['Overview','Movement','Survival','Capabilities'] as const;
 const stats = [
  {key:'weight', label:'Weight', unit:'kg', icon:Weight, color:'lime'},
  {key:'hp', label:'Health', unit:'HP', icon:Heart, color:'mint'},
@@ -24,14 +25,14 @@ function GrowthNumber({value,min,onCommit}:{value:number,min:number,onCommit:(n:
  const [text,setText]=useState(String(value));const [editing,setEditing]=useState(false);
  useEffect(()=>{if(!editing)setText(String(value));},[value,editing]);
  const commit=()=>{const n=Number(text);onCommit(text.trim()&&Number.isFinite(n)?Math.max(min,Math.min(100,Math.round(n))):value);setEditing(false);};
- return <label className="growth-number"><input aria-label="Exact growth percentage" type="number" min={min} max="100" step="1" value={text} onFocus={()=>setEditing(true)} onChange={e=>setText(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/><span>%</span></label>;
+ return <label className="growth-number"><input aria-label="Exact growth percentage" type="number" min={min} max="100" step="1" value={text} onFocus={()=>setEditing(true)} onChange={e=>setText(e.target.value)} onBlur={commit}/><span>%</span></label>;
 }
 export function SpeciesPage({specimen,onBack,onSelect,favorite,onFavorite,onCompare}:{specimen:Species,onBack:()=>void,onSelect:(s:Species)=>void,favorite:boolean,onFavorite:()=>void,onCompare:()=>void}){
- const [growth,updateGrowth]=useState(75),[state,setState]=useState<State>('Prime'),[tab,setTab]=useState('Overview'),[metric,setMetric]=useState('weight');
- const [ageMinutes,setAgeMinutes]=useState(0);
+ const [growth,updateGrowth]=usePageState('growth', 75),[state,setState]=usePageState<State>('state', 'Prime'),[tab,setTab]=usePageSection(tabs),[metric,setMetric]=usePageState('metric', 'weight');
+ const [ageMinutes,setAgeMinutes]=usePageState('ageMinutes', 0);
  const setGrowth=(next:number)=>{updateGrowth(next);setAgeMinutes(0);};
- const [gait,setGait]=useState('sprint');
- const [showOther,setShowOther]=useState(true),[showMechanics,setShowMechanics]=useState(true),[showWildlife,setShowWildlife]=useState(false);
+ const [gait,setGait]=usePageState('gait', 'sprint');
+ const [showOther,setShowOther]=usePageState('showOther', true),[showMechanics,setShowMechanics]=usePageState('showMechanics', true),[showWildlife,setShowWildlife]=usePageState('showWildlife', false);
  const base=getSample(specimen,growth,state);
  const sample=base && agedSample(specimen,base,ageMinutes);
  const actualGrowth=sample?.growth??growth;

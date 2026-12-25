@@ -1,3 +1,4 @@
+import { usePageState } from '../lib/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowDownUp, ArrowUp, Check, Plus, RotateCcw, Search, Settings2, X } from 'lucide-react';
 import { minimumSampleGrowth, dataset, formatDuration, formatMetric, getSample, getSpecies, isRemovedSpeciesId, metricByKey, metrics, species } from '../data';
@@ -88,7 +89,7 @@ function GrowthNumber({ growth, minimum, onGrowth, label }: { growth: number; mi
   const [draft, setDraft] = useState(String(growth));
   const focused = useRef(false);
   useEffect(() => { if (!focused.current) setDraft(String(growth)); }, [growth]);
-  return <input type="number" aria-label={label} min={minimum} max="100" step="1" inputMode="numeric" value={draft} onFocus={() => { focused.current = true; }} onChange={event => setDraft(event.target.value)} onBlur={() => { focused.current = false; const value = draft.trim() === '' ? NaN : Number(draft); if (Number.isFinite(value)) { const next = Math.round(Math.max(minimum, Math.min(100, value))); setDraft(String(next)); onGrowth(next); } else setDraft(String(growth)); }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); if (event.key === 'Escape') { setDraft(String(growth)); focused.current = false; event.currentTarget.blur(); } }} />;
+  return <input type="number" aria-label={label} min={minimum} max="100" step="1" inputMode="numeric" value={draft} onFocus={() => { focused.current = true; }} onChange={event => setDraft(event.target.value)} onBlur={() => { focused.current = false; const value = draft.trim() === '' ? NaN : Number(draft); if (Number.isFinite(value)) { const next = Math.round(Math.max(minimum, Math.min(100, value))); setDraft(String(next)); onGrowth(next); } else setDraft(String(growth)); }} onKeyDown={event => { if (event.key === 'Escape') { setDraft(String(growth)); focused.current = false; event.currentTarget.blur(); } }} />;
 }
 
 function SelectionControls({ value, onChange }: { value: Selection; onChange: (patch: Partial<Selection>) => void }) {
@@ -141,10 +142,10 @@ function serializeSlots(slots: Slot[]) {
 
 export function CompareView({ onSelect, notify }: ViewProps) {
   const [slots, setSlots] = useState<Slot[]>(loadSlots);
-  const [addSpecies, setAddSpecies] = useState('tyrannosaurus');
-  const [chartMetric, setChartMetric] = useState('weight');
-  const [log, setLog] = useState(false);
-  const [allMetrics, setAllMetrics] = useState(false);
+  const [addSpecies, setAddSpecies] = usePageState('addSpecies', 'tyrannosaurus');
+  const [chartMetric, setChartMetric] = usePageState('chartMetric', 'weight');
+  const [log, setLog] = usePageState('log', false);
+  const [allMetrics, setAllMetrics] = usePageState('allMetrics', false);
   const pendingConsumed = useRef(false);
   useEffect(() => {
     if (pendingConsumed.current) return;
@@ -224,7 +225,7 @@ export function CompareView({ onSelect, notify }: ViewProps) {
             Include survival & recovery
           </label>
         </div>
-        <div className="table-wrap">
+        <div data-history-scroll className="table-wrap">
           <table className="comparison-table">
             <thead><tr>
               <th>Metric</th>
@@ -302,19 +303,19 @@ const TABLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
 
 export function TableView({ onSelect, notify }: ViewProps) {
   const [rows, setRows] = useState<RowConfig>(loadRows);
-  const [bloodPercent, setBloodPercent] = useState(100);
-  const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<'all' | 'playable' | 'wildlife'>('playable');
-  const [group, setGroup] = useState('core');
-  const [sort, setSort] = useState<{ key: string; direction: 1 | -1 }>({ key: 'weight', direction: -1 });
-  const [bulkOpen, setBulkOpen] = useState(false);
-  const [bulkGrowth, setBulkGrowth] = useState(75);
-  const [bulkState, setBulkState] = useState<State>('Prime');
-  const [showScatter, setShowScatter] = useState(false);
-  const [scatterPeak, setScatterPeak] = useState(false);
-  const [scatterState, setScatterState] = useState<State>('Prime');
-  const [scatterGrowth, setScatterGrowth] = useState(100);
-  const [scatterLog, setScatterLog] = useState(true);
+  const [bloodPercent, setBloodPercent] = usePageState('bloodPercent', 100);
+  const [query, setQuery] = usePageState('query', '');
+  const [kind, setKind] = usePageState<'all' | 'playable' | 'wildlife'>('kind', 'playable');
+  const [group, setGroup] = usePageState('group', 'core');
+  const [sort, setSort] = usePageState<{ key: string; direction: 1 | -1 }>('sort', { key: 'weight', direction: -1 });
+  const [bulkOpen, setBulkOpen] = usePageState('bulkOpen', false);
+  const [bulkGrowth, setBulkGrowth] = usePageState('bulkGrowth', 75);
+  const [bulkState, setBulkState] = usePageState<State>('bulkState', 'Prime');
+  const [showScatter, setShowScatter] = usePageState('showScatter', false);
+  const [scatterPeak, setScatterPeak] = usePageState('scatterPeak', false);
+  const [scatterState, setScatterState] = usePageState<State>('scatterState', 'Prime');
+  const [scatterGrowth, setScatterGrowth] = usePageState('scatterGrowth', 100);
+  const [scatterLog, setScatterLog] = usePageState('scatterLog', true);
   useEffect(() => { try { localStorage.setItem(TABLE_KEY, JSON.stringify(rows)); } catch { /* Storage can be disabled. */ } }, [rows]);
   const visibleMetrics: Metric[] = group === 'aging' ? ageMetrics : (TABLE_GROUPS.find(item => item.id === group)?.keys ?? CORE_KEYS).map(key => metricByKey[key]).filter(Boolean);
   const filtered = useMemo(() => species.filter(specimen => (kind === 'all' || specimen.kind === kind) && [specimen.name, ...specimen.aliases].some(name => name.toLowerCase().includes(query.trim().toLowerCase()))), [kind, query]);
@@ -385,7 +386,7 @@ export function TableView({ onSelect, notify }: ViewProps) {
     <div className="panel species-table-capture">
       {group==='survival' && kind!=='wildlife' && <BloodControl percent={bloodPercent} label="Blood remaining for survival table" onChange={setBloodPercent}/>}
       {group==='aging' && <p className="muted">Times start at 100% growth. The game checks age about once per minute. Servers can override these defaults.</p>}
-      <div className="table-wrap">
+      <div data-history-scroll className="table-wrap">
         <table className="species-data-table">
           <thead><tr>
             <th aria-sort={sortOrder('name')}><button onClick={() => sortBy('name')}>Species {sortIcon('name')}</button></th>

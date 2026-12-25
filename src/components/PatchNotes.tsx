@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { usePageSection, usePageState } from '../lib/navigation';
 import { ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Compass, Search, X } from 'lucide-react';
 import { getSpecies, type Species, type State } from '../data';
 import snapshot from '../data/patch-comparison.json';
@@ -39,12 +39,12 @@ function Change({value}: {value: number | null}) {
 }
 
 export function PatchNotes({onSelect,onMap}: {onSelect: (s:Species)=>void; onMap:()=>void}) {
-  const [page,setPage] = useState<typeof pages[number]>('Dinosaur stats');
-  const [state,setState] = useState<State>('Prime');
-  const [stat,setStat] = useState<Stat>('weight');
-  const [stage,setStage] = useState<Stage>('100');
-  const [query,setQuery] = useState('');
-  const [sort,setSort] = useState<{key:Column; direction:1|-1}>({key:'name',direction:1});
+  const [page,setPage] = usePageSection(pages);
+  const [state,setState] = usePageState<State>('state', 'Prime');
+  const [stat,setStat] = usePageState<Stat>('stat', 'weight');
+  const [stage,setStage] = usePageState<Stage>('stage', '100');
+  const [query,setQuery] = usePageState('query', '');
+  const [sort,setSort] = usePageState<{key:Column; direction:1|-1}>('sort', {key:'name',direction:1});
   const factors = agingFactors(state,1);
   const factor = stat==='speed' ? factors.SprintSpeed : stat==='bite' ? factors.Attack : 1;
   const projected = stage !== '100' && factor !== 1;
@@ -95,7 +95,7 @@ export function PatchNotes({onSelect,onMap}: {onSelect: (s:Species)=>void; onMap
           {query&&<button aria-label="Clear search" onClick={()=>setQuery('')}><X size={15}/></button>}
         </div>
       </div>
-      <div className="patch-scroll" key={stat+stage+state+query}>
+      <div data-history-scroll className="patch-scroll" key={stat+stage+state+query}>
         <table aria-label={state+' '+stats[stat].toLowerCase()+' changes'}>
           <thead><tr>
             {header('name','Dinosaur')}

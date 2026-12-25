@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { usePageState } from '../lib/navigation';
 import type { Species, State } from '../data';
 import sharpening from '../data/raw/native-claw-sharpening.json';
 import { getSample } from '../data';
@@ -60,7 +60,7 @@ function MoveFacts({facts}: {facts?: {label:string; value:string}[]}) {
 }
 
 export function SpeciesAttacks({specimen, growth, state, bite, ageMinutes=0}: {specimen: Species; growth: number; state: State; bite: number | null; ageMinutes?:number}) {
-  const [sharpened,setSharpened] = useState(false);
+  const [sharpened,setSharpened] = usePageState('sharpened', false);
   const base = getSample(specimen, growth, state);
   const sample = base && agedSample(specimen, base, ageMinutes);
   const attacks = speciesAttacks(specimen, growth, bite, state, undefined, sample, sharpened);

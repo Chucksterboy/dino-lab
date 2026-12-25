@@ -4,10 +4,10 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.49](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.49)** for Windows.
+Download **[Dino Lab 0.1.50](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.50)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.49/Dino-Lab-0.1.49-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.49/Dino-Lab-0.1.49-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.50/Dino-Lab-0.1.50-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.50/Dino-Lab-0.1.50-Windows-Portable.exe)**
 
 ## Features
 
@@ -24,7 +24,11 @@ Download **[Dino Lab 0.1.49](https://github.com/Chucksterboy/dino-lab/releases/t
 - Switch Migration Zones, Patrol Zones and Sanctuaries on individually on the left of the map. Zoom in to see named lakes, bridges and tunnel entrances.
 - Open **Spawn locations** below the zone switches and choose a dinosaur. Click a numbered area to zoom in or collapse the panel to keep the outlines visible. Baryonyx has eight spawn areas and an optional layer for possible claw sharpening trees.
 
-**Ctrl K** opens species search. By default, closing the window minimizes Dino Lab to the tray. Click the tray icon to restore the app or choose **Exit Dino Lab** to quit.
+Use the side buttons on your mouse or **Alt + Left** and **Alt + Right** to go back and forward between tabs, species profiles and sections. **Ctrl + K** opens species search.
+
+Open **Preferences → Keybinds** to change navigation, number entry, slider, map and Night mode shortcuts. Click a binding and press the new keys. **Esc** cancels recording. Slider and map shortcuts work when the corresponding control has focus. Your choices are saved on this device.
+
+By default, closing the window minimizes Dino Lab to the tray. Click the tray icon to restore the app or choose **Exit Dino Lab** to quit.
 
 ## Night mode (Windows preview)
 

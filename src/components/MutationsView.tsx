@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { usePageState } from '../lib/navigation';
 import type { CSSProperties } from 'react';
 import { Dna, Drumstick, Globe2, Leaf, LockKeyhole, Search, X } from 'lucide-react';
 import { getSpecies } from '../data';
@@ -79,8 +79,8 @@ export function MutationCard({ mutation }: { mutation: Mutation }) {
 }
 
 export function MutationsView() {
-  const [query, setQuery] = useState('');
-  const [group, setGroup] = useState<'All' | MutationGroup>('All');
+  const [query, setQuery] = usePageState('query', '');
+  const [group, setGroup] = usePageState<'All' | MutationGroup>('group', 'All');
   const visible = filterMutations(mutationCatalog, query, group);
   const reset = () => { setQuery(''); setGroup('All'); };
   return <div className="mutations-view full-page">
