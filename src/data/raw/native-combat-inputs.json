@@ -8,9 +8,11 @@
     "PickupBody": "G",
     "PrimaryAttack": "LMB",
     "PrimaryAttackB": "Alt + LMB",
+    "Reload": "R",
     "Scent": "Q",
     "SecondaryAttack": "RMB",
     "SecondaryAttackB": "Alt + RMB",
+    "TogglePrints": "F8",
     "Use": "E",
     "Vocalize": "F",
     "VoiceBroadcast": "1",
@@ -125,13 +127,19 @@
       "PrimaryAttackB": ["GA_DirectionalAllosaurusBiteSwimming", "GA_DirectionalAllosaurusBite", "GA_AllosaurusSwipe", "GA_Bite_Allosaurus"],
       "SecondaryAttack": ["GA_Ambush"],
       "Buck": ["GA_PounceStruggleAllosaurus"],
-      "None": ["GA_Bite_AlloSpasm"]
+      "None": ["GA_Bite_AlloSpasm"],
+      "Reload": ["GA_CancelSecondary"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "austroraptor": {
-      "PrimaryAttack": ["GA_SpearAttack", "GA_DirectionalAustroraptorAttackPrimary", "GA_DirectionalAustroraptorAttackSwimmingPrimary", "GA_DirectionalAustroraptorAttackUnderwaterPrimary", "GA_Bite"],
+      "PrimaryAttack": ["GA_ClamBreak", "GA_SpearAttack", "GA_DirectionalAustroraptorAttackPrimary", "GA_DirectionalAustroraptorAttackSwimmingPrimary", "GA_DirectionalAustroraptorAttackUnderwaterPrimary", "GA_Bite"],
       "PrimaryAttackB": ["GA_DirectionalAustroraptorAttack", "GA_DirectionalAustroraptorAttackSwimming", "GA_DirectionalAustroraptorAttackUnderwater", "GA_Bite"],
       "SecondaryAttack": ["GA_AustroPounce"],
-      "Buck": ["GA_PounceStruggleAustroraptor"]
+      "Buck": ["GA_PounceStruggleAustroraptor"],
+      "PickupBody": ["GA_Spear"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "baryonyx": {
       "PrimaryAttack": ["GA_DirectionalBaryonyxBitePrimary", "GA_Bite_Baryonyx", "GA_DirectionalBaryonyxDefensivePrimary"],
@@ -142,7 +150,9 @@
       "Jump": ["GA_ApexAmbush", "GA_ToggleDefensiveStance"],
       "None": ["GA_BaryonyxDefensiveCounter", "GA_BaryonyxDefensiveCounterLeft", "GA_BaryonyxDefensiveCounterRight", "GA_ToggleDefensiveStanceOff"],
       "Use": ["GA_SharpenClaws"],
-      "Crouch": ["GA_ToggleDefensiveStanceOff"]
+      "Crouch": ["GA_ToggleDefensiveStanceOff"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "beipiosaurus": {
       "PrimaryAttack": ["GA_DirectionalBeipiaosaurusClawPrimary", "GA_DirectionalBeipiaosaurusClawSwimmingPrimary", "GA_BeipiaosaurusClawGround", "GA_BeipiaosaurusClawSwimming"],
@@ -150,14 +160,19 @@
       "SecondaryAttack": ["GA_BiteBeipiGround", "GA_BiteBeipiSwimming"],
       "SecondaryAttackB": ["GA_BiteBeipiGround", "GA_BiteBeipiSwimming"],
       "Crouch": ["TIGameplayAbilityTryWaterLatch"],
-      "Buck": ["GA_PounceStruggleBeipiaosaurus"]
+      "Buck": ["GA_PounceStruggleBeipiaosaurus"],
+      "Use": ["GA_BeipiForage"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "carnotaurus": {
       "PrimaryAttack": ["GA_ChargeHeadbutt", "GA_DirectionalCarnotaurusBitePrimary", "GA_Bite_Carno"],
       "PrimaryAttackB": ["GA_DirectionalCarnotaurusBite", "GA_Bite_Carno"],
       "SecondaryAttack": ["GA_Charge"],
       "SecondaryAttackB": ["GA_Charge"],
-      "Buck": ["GA_PounceStruggleCarnotaurus"]
+      "Buck": ["GA_PounceStruggleCarnotaurus"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "ceratosaurus": {
       "PrimaryAttack": ["GA_DirectionalCeratosaurusBitePrimary", "GA_DirectionalCeratosaurusBiteSwimmingPrimary", "GA_BiteCerato"],
@@ -165,14 +180,17 @@
       "SecondaryAttack": ["GA_CeratoMouth"],
       "SecondaryAttackB": ["GA_CeratoMouth"],
       "Buck": ["GA_PounceStruggleCeratosaurus"],
-      "VoiceThreaten": ["GA_VocalThreatenCerato", "GA_VocalThreatenCeratoAuto"]
+      "VoiceThreaten": ["GA_VocalThreatenCerato", "GA_VocalThreatenCeratoAuto"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "deinosuchus": {
       "PrimaryAttack": ["GA_DirectionalDeinosuchusBitePrimary", "GA_BiteDeino"],
       "PrimaryAttackB": ["GA_DirectionalDeinosuchusBite", "GA_BiteDeino"],
       "SecondaryAttack": ["GA_Lunge"],
       "Buck": ["GA_PounceStruggleDeinosuchus"],
-      "Scent": ["GA_WaterSense"]
+      "Scent": ["GA_WaterSense", "GA_FootprintScent"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"]
     },
     "diabloceratops": {
       "PrimaryAttack": ["GA_SparringFlipDiabloceratops", "GA_SparPushCancel", "GA_ThrashDiabloceratops", "GA_DirectionalDiabloceratopsAttackPrimary", "GA_CeratopsianSprintingFlipDiabloceratops", "GA_Bite_Diablo", "GA_SparEngageDiabloceratops", "GA_CeratopsianFlipDiabloceratops"],
@@ -182,21 +200,27 @@
       "Buck": ["GA_PounceStruggleDiabloceratops"],
       "Crouch": ["GA_ToggleSpar"],
       "Jump": ["TIGameplayAbilitySparringSidestep"],
-      "None": ["GA_ImpalePickUp"]
+      "None": ["GA_ImpalePickUp"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "dilophosaurus": {
       "PrimaryAttack": ["GA_DirectionalDilophosaurusBitePrimary", "GA_BiteDilo"],
       "PrimaryAttackB": ["GA_DirectionalDilophosaurusBite", "GA_BiteDilo"],
       "SecondaryAttack": ["GA_HallucinationSpawn"],
       "SecondaryAttackB": ["GA_HallucinationSpawn"],
-      "Buck": ["GA_PounceStruggleDilophosaurus"]
+      "Buck": ["GA_PounceStruggleDilophosaurus"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "dryosaurus": {
       "PrimaryAttack": ["GA_DirectionalDryosaurusBitePrimary", "GA_Bite_NoBleed"],
       "PrimaryAttackB": ["GA_DirectionalDryosaurusBite", "GA_Bite_NoBleed"],
       "SecondaryAttack": ["GA_DryosaurusEvade"],
       "SecondaryAttackB": ["GA_DryosaurusEvade"],
-      "Buck": ["GA_PounceStruggleDryosaurus"]
+      "Buck": ["GA_PounceStruggleDryosaurus"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "gallimimus": {
       "PrimaryAttack": ["GA_DirectionalGallimimusKickPrimary", "GA_GallimimusKickLeft"],
@@ -204,8 +228,11 @@
       "SecondaryAttack": ["GA_GallimimusKickRight", "GA_Bite_NoBleed"],
       "SecondaryAttackB": ["GA_GallimimusKickRight", "GA_Bite_NoBleed"],
       "Buck": ["GA_PounceStruggleGallimimus"],
+      "Use": ["GA_Forage"],
       "Vocalize": ["GA_VocalGenericGallimimus"],
-      "VoiceBroadcast": ["GA_VocalBroadcastGallimimus"]
+      "VoiceBroadcast": ["GA_VocalBroadcastGallimimus"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "herrerasaurus": {
       "PrimaryAttack": ["GA_DirectionalHerrerasaurusBitePrimary", "GA_Bite_Herrerasaurus"],
@@ -213,15 +240,20 @@
       "SecondaryAttack": ["GA_ClimberAim", "TIGameplayAbilityTryLatch"],
       "SecondaryAttackB": ["GA_ClimberAim", "TIGameplayAbilityTryLatch"],
       "Buck": ["GA_PounceStruggleHerrerasaurus"],
-      "Jump": ["GA_ClimberJump"]
+      "Jump": ["GA_ClimberJump"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "hypsilophodon": {
       "PrimaryAttack": ["GA_Bite_Hypsilophodon", "GA_DirectionalHypsilophodonSpit"],
       "PrimaryAttackB": ["GA_Bite_Hypsilophodon", "GA_DirectionalHypsilophodonSpit"],
       "SecondaryAttack": ["GA_ClimberAim", "TIGameplayAbilityTryLatch"],
       "Buck": ["GA_PounceStruggleHypsilophodon"],
+      "Reload": ["GA_CancelSecondary"],
       "Jump": ["GA_ClimberJumpRelease"],
-      "Crouch": ["TIGameplayAbilityReleaseLatch"]
+      "Crouch": ["TIGameplayAbilityReleaseLatch"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "kentrosaurus": {
       "PrimaryAttack": ["GA_PowerSwingKentrosaurus", "GA_PowerSwingComboHelperPrimary", "GA_DirectionalKentrosaurusTailPrimary", "GA_KentrosaurusShoulderCheck", "GA_Bite_Kentrosaurus", "GA_DefensiveStanceAttack"],
@@ -230,42 +262,55 @@
       "SecondaryAttackB": ["GA_PowerSwingChargeTail"],
       "Buck": ["GA_PounceStruggleStegosaurus"],
       "None": ["GA_ImpalePickUp"],
-      "Crouch": ["GA_DefenseStance"]
+      "Crouch": ["GA_DefenseStance"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "maiasaura": {
       "PrimaryAttack": ["GA_DirectionalMaiasauraAttackPrimary", "GA_DirectionalMaiasauraBipedAttackPrimary", "GA_MaiasauraBox", "GA_MaiasauraStamp", "GA_MaiasauraStomp", "GA_Bite_NoBleed_Maiasaura"],
       "PrimaryAttackB": ["GA_DirectionalMaiasauraAttack", "GA_DirectionalMaiasauraBipedAttack", "GA_MaiasauraBox", "GA_MaiasauraStamp", "GA_Bite_NoBleed_Maiasaura"],
       "SecondaryAttack": ["GA_MaiasauraShove", "GA_Bite_Crouched_NoBleed"],
       "SecondaryAttackB": ["GA_MaiasauraShove", "GA_Bite_Crouched_NoBleed"],
-      "Buck": ["GA_PounceStruggleMaiasaura"]
+      "Buck": ["GA_PounceStruggleMaiasaura"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "omniraptor": {
       "PrimaryAttack": ["GA_DirectionalOmniraptorBitePrimary", "GA_BiteClaw", "GA_PounceLatchAttack1"],
       "PrimaryAttackB": ["GA_DirectionalOmniraptorBite", "GA_BiteClaw"],
       "SecondaryAttack": ["GA_Pounce", "GA_PounceLatchAttack2"],
-      "Buck": ["GA_PounceStruggleOmniraptor"]
+      "Buck": ["GA_PounceStruggleOmniraptor"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "oviraptor": {
-      "PrimaryAttack": ["GA_DirectionalOviraptorBitePrimary", "GA_OviraptorBiteClaw"],
+      "PrimaryAttack": ["GA_EggBreak", "GA_DirectionalOviraptorBitePrimary", "GA_OviraptorBiteClaw"],
       "PrimaryAttackB": ["GA_DirectionalOviraptorBite", "GA_OviraptorBiteClaw"],
       "SecondaryAttack": ["GA_OviraptorEvade"],
       "SecondaryAttackB": ["GA_OviraptorEvade"],
-      "Buck": ["GA_PounceStruggleOviraptor"]
+      "Buck": ["GA_PounceStruggleOviraptor"],
+      "Use": ["GA_Forage"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "pachycephalosaurus": {
       "PrimaryAttack": ["GA_DirectionalPachycephalosaurusHeadbuttPrimary", "GA_Bite_NoBleed"],
       "PrimaryAttackB": ["GA_DirectionalPachycephalosaurusHeadbutt", "GA_Bite_NoBleed"],
       "SecondaryAttack": ["GA_HeadButt"],
-      "Buck": ["GA_PounceStrugglePachycephalosaurus"]
+      "Buck": ["GA_PounceStrugglePachycephalosaurus"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "pteranodon": {
-      "PrimaryAttack": ["GA_SpearAttack", "GA_DirectionalPteranodonBitePrimary", "GA_Bite_NoBleed", "GA_BiteFlying_NoBleed", "GA_PteranodonEvadeAttack"],
+      "PrimaryAttack": ["GA_ClamBreak", "GA_SpearAttack", "GA_DirectionalPteranodonBitePrimary", "GA_Bite_NoBleed", "GA_BiteFlying_NoBleed", "GA_PteranodonEvadeAttack"],
       "PrimaryAttackB": ["GA_DirectionalPteranodonBite", "GA_Bite_NoBleed", "GA_BiteFlying_NoBleed"],
       "SecondaryAttack": ["GA_Skim", "TIGameplayAbilityTryLatch", "GA_PteranodonEvade"],
       "SecondaryAttackB": ["GA_Skim", "TIGameplayAbilityTryLatch"],
-      "PickupBody": ["TIGameplayAbilityHelixFlight"],
+      "PickupBody": ["TIGameplayAbilityHelixFlight", "GA_Spear"],
       "Buck": ["GA_PounceStrugglePteranodon"],
-      "Jump": ["GA_StartFlight"]
+      "Jump": ["GA_StartFlight"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "stegosaurus": {
       "PrimaryAttack": ["GA_PowerSwingStegosaurus", "GA_PowerSwingComboHelperPrimary", "GA_DirectionalStegosaurusTailPrimary", "GA_Bite_NoBleedStego"],
@@ -273,14 +318,18 @@
       "SecondaryAttack": ["GA_PowerSwingChargeTail"],
       "SecondaryAttackB": ["GA_PowerSwingChargeTail"],
       "Buck": ["GA_PounceStruggleStegosaurus"],
-      "None": ["GA_ImpalePickUp"]
+      "None": ["GA_ImpalePickUp"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "tenontosaurus": {
       "PrimaryAttack": ["GA_DirectionalTenontosaurusClawPrimary", "GA_Bite_NoBleed"],
       "PrimaryAttackB": ["GA_DirectionalTenontosaurusClaw", "GA_Bite_NoBleed"],
       "SecondaryAttack": ["GA_TenontoKick", "GA_TenontoTail"],
       "SecondaryAttackB": ["GA_TenontoTail"],
-      "Buck": ["GA_PounceStruggleTenontosaurus"]
+      "Buck": ["GA_PounceStruggleTenontosaurus"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "triceratops": {
       "PrimaryAttack": ["GA_SparringFlipTriceratops", "GA_SparPushCancel", "GA_ThrashTriceratops", "GA_DirectionalTriceratopsAttackPrimary", "GA_CeratopsianSprintingFlipTriceratops", "GA_Bite_Triceratops", "GA_SparEngageTriceratops", "GA_CeratopsianFlipTriceratops"],
@@ -289,22 +338,524 @@
       "SecondaryAttackB": ["GA_Block"],
       "Buck": ["GA_PounceStruggleTriceratops"],
       "Jump": ["TIGameplayAbilitySparringSidestep"],
-      "Crouch": ["GA_ToggleSpar"]
+      "Crouch": ["GA_ToggleSpar"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "troodon": {
       "PrimaryAttack": ["GA_DirectionalTroodonBitePrimary", "GA_Bite"],
       "PrimaryAttackB": ["GA_DirectionalTroodonBite", "GA_Bite"],
       "SecondaryAttack": ["GA_PounceVenom"],
-      "Buck": ["GA_PounceStruggleTroodon"]
+      "Buck": ["GA_PounceStruggleTroodon"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
+      "Scent": ["GA_FootprintScent"]
     },
     "tyrannosaurus": {
       "PrimaryAttack": ["GA_SparringFlip_Tyrannosaurus", "GA_DirectionalTyrannosaurusBiteSwimmingPrimary", "GA_DirectionalTyrannosaurusBitePrimary", "GA_BiteTyrannosaurus", "GA_Crush"],
       "PrimaryAttackB": ["GA_SparringFlip_Tyrannosaurus", "GA_DirectionalTyrannosaurusBiteSwimming", "GA_DirectionalTyrannosaurusBite", "GA_BiteTyrannosaurus", "GA_Crush"],
       "SecondaryAttack": ["GA_Block_LockedOnly", "GA_TyrannosaurusFlip", "GA_TyrannosaurusMuzzleSwingTap", "GA_TyrannosaurusMuzzleSwingHold", "GA_Throw"],
       "SecondaryAttackB": ["GA_Block_LockedOnly", "GA_TyrannosaurusFlip", "GA_DirectionalTyrannosaurusMuzzleSwing"],
+      "TogglePrints": ["TIGameplayAbilityToggleFootprintScent"],
       "Buck": ["GA_PounceStruggleTyranosaurus"],
       "Jump": ["GA_ApexAmbush", "TIGameplayAbilitySparringSidestep"],
-      "None": ["GA_BiteTyrannosaurus_Spasm"]
+      "None": ["GA_BiteTyrannosaurus_Spasm"],
+      "Reload": ["GA_CancelSecondary"],
+      "Scent": ["GA_FootprintScent"]
+    }
+  },
+  "zeroStamina": ["GA_Bite_AlloSpasm", "GA_Bite", "GA_Bite_Baryonyx", "GA_BaryonyxDefensiveCounter", "GA_BaryonyxDefensiveCounterLeft", "GA_BaryonyxDefensiveCounterRight", "GA_BeipiaosaurusClawGround", "GA_BeipiaosaurusClawSwimming", "GA_BiteBeipiGround", "GA_BiteBeipiSwimming", "GA_Bite_Carno", "GA_BiteDeino", "GA_Bite_Diablo", "GA_BiteDilo", "GA_Bite_NoBleed", "GA_GallimimusKickLeft", "GA_GallimimusKickRight", "GA_Bite_Herrerasaurus", "GA_Bite_Hypsilophodon", "GA_Bite_NoBleed_Maiasaura", "GA_Bite_Crouched_NoBleed", "GA_BiteClaw", "GA_OviraptorBiteClaw", "GA_BiteFlying_NoBleed", "GA_Bite_NoBleedStego", "GA_Bite_Triceratops", "GA_BiteTyrannosaurus", "GA_BiteTyrannosaurus_Spasm"],
+  "needsHealthyLegs": ["GA_DirectionalAllosaurusBiteSwimmingPrimary", "GA_DirectionalAllosaurusBitePrimary", "GA_DirectionalAllosaurusBiteSwimming", "GA_DirectionalAllosaurusBite", "GA_DirectionalAustroraptorAttackPrimary", "GA_DirectionalAustroraptorAttack", "GA_DirectionalBaryonyxBitePrimary", "GA_DirectionalBaryonyxDefensivePrimary", "GA_DirectionalBaryonyxBite", "GA_DirectionalBeipiaosaurusClawPrimary", "GA_DirectionalBeipiaosaurusClaw", "GA_DirectionalCarnotaurusBitePrimary", "GA_DirectionalCarnotaurusBite", "GA_DirectionalDiabloceratopsAttackPrimary", "GA_DirectionalDiabloceratopsAttack", "GA_DirectionalDilophosaurusBitePrimary", "GA_DirectionalDilophosaurusBite", "GA_DirectionalDryosaurusBitePrimary", "GA_DirectionalDryosaurusBite", "GA_DryosaurusEvade", "GA_DirectionalHerrerasaurusBitePrimary", "GA_DirectionalHerrerasaurusBite", "GA_DirectionalMaiasauraAttackPrimary", "GA_DirectionalMaiasauraBipedAttackPrimary", "GA_DirectionalMaiasauraAttack", "GA_DirectionalMaiasauraBipedAttack", "GA_OviraptorEvade", "GA_DirectionalPachycephalosaurusHeadbuttPrimary", "GA_DirectionalPachycephalosaurusHeadbutt", "GA_DirectionalPteranodonBitePrimary", "GA_DirectionalPteranodonBite", "GA_DirectionalTriceratopsAttackPrimary", "GA_DirectionalTriceratopsAttack", "GA_DirectionalTroodonBitePrimary", "GA_DirectionalTroodonBite", "GA_DirectionalTyrannosaurusBiteSwimmingPrimary", "GA_DirectionalTyrannosaurusBitePrimary", "GA_DirectionalTyrannosaurusBiteSwimming", "GA_DirectionalTyrannosaurusBite", "GA_DirectionalTyrannosaurusMuzzleSwing"],
+  "buckTimes": {
+    "GA_PounceStruggleAllosaurus": [1, 1.5, 4, 4.5],
+    "GA_PounceStruggleAustroraptor": [0.5, 0.75, 1, 1.5],
+    "GA_PounceStruggleBaryonyx": [1, 1.5, 4, 4.5],
+    "GA_PounceStruggleBeipiaosaurus": [0.5, 1.5, 2.5, 3.5],
+    "GA_PounceStruggleCarnotaurus": [1, 1.5, 4, 4.5],
+    "GA_PounceStruggleCeratosaurus": [1, 1.5, 4, 4.5],
+    "GA_PounceStruggleDeinosuchus": [0.5, 1.25, 2.25],
+    "GA_PounceStruggleDiabloceratops": [0.1, 1, 2, 3],
+    "GA_PounceStruggleDilophosaurus": [0.5, 0.75, 1, 1.5],
+    "GA_PounceStruggleDryosaurus": [1, 1.5, 2, 2.5],
+    "GA_PounceStruggleGallimimus": [1, 1.5, 2, 2.5],
+    "GA_PounceStruggleHerrerasaurus": [0.5, 0.75, 1, 1.5],
+    "GA_PounceStruggleHypsilophodon": [0.5, 1.5, 2.5, 3.5],
+    "GA_PounceStruggleStegosaurus": [0.5, 1.5, 3.75, 5.5, 7.25],
+    "GA_PounceStruggleMaiasaura": [0.7, 1.4, 2],
+    "GA_PounceStruggleOmniraptor": [0.5, 0.75, 1, 1.5],
+    "GA_PounceStruggleOviraptor": [0.5, 0.75, 1, 1.5],
+    "GA_PounceStrugglePachycephalosaurus": [1, 1.5, 2, 2.5, 3, 3.5, 4],
+    "GA_PounceStrugglePteranodon": [0.5, 1, 1.5],
+    "GA_PounceStruggleTenontosaurus": [0.7, 1.4, 2],
+    "GA_PounceStruggleTriceratops": [1, 1.5, 2, 2.5],
+    "GA_PounceStruggleTroodon": [0.4, 0.65, 0.9, 1.35],
+    "GA_PounceStruggleTyranosaurus": [1, 1.5, 4, 4.5]
+  },
+  "hitChecks": {
+    "GA_DirectionalAllosaurusBiteSwimmingPrimary": {
+      "45": [0.18, 0.42],
+      "90": [0.36, 0.6],
+      "135": [0.48, 0.72],
+      "180": [0.48, 0.72],
+      "F": [0.18, 0.42]
+    },
+    "GA_DirectionalAllosaurusBitePrimary": {
+      "45": [0.12, 0.42],
+      "90": [0.12, 0.48],
+      "135": [0.24, 0.6],
+      "180": [0.36, 0.66],
+      "F": [0.12, 0.36]
+    },
+    "GA_AllosaurusSwipe": {
+      "hit": [0.3, 0.6]
+    },
+    "GA_DirectionalAllosaurusBiteSwimming": {
+      "45": [0.18, 0.42],
+      "90": [0.36, 0.6],
+      "135": [0.48, 0.72],
+      "180": [0.48, 0.72],
+      "F": [0.18, 0.42]
+    },
+    "GA_DirectionalAllosaurusBite": {
+      "45": [0.12, 0.42],
+      "90": [0.12, 0.48],
+      "135": [0.24, 0.6],
+      "180": [0.36, 0.66],
+      "F": [0.12, 0.36]
+    },
+    "GA_DirectionalAustroraptorAttackPrimary": {
+      "45": [0.18, 0.54],
+      "90": [0.18, 0.54],
+      "135": [0.18, 0.54],
+      "180": [0.18, 0.54],
+      "F": [0.27, 0.6]
+    },
+    "GA_DirectionalAustroraptorAttackSwimmingPrimary": {
+      "45": [0.3, 0.54],
+      "90": [0.42, 0.6],
+      "135": [0.48, 0.72],
+      "180": [0.54, 0.78],
+      "F": [0.3, 0.54]
+    },
+    "GA_DirectionalAustroraptorAttackUnderwaterPrimary": {
+      "45": [0.42, 0.72],
+      "90": [0.24, 0.54],
+      "135": [0.48, 0.78],
+      "180": [0.48, 0.84],
+      "F": [0.42, 0.72]
+    },
+    "GA_DirectionalAustroraptorAttack": {
+      "45": [0.18, 0.54],
+      "90": [0.18, 0.54],
+      "135": [0.18, 0.54],
+      "180": [0.18, 0.54],
+      "F": [0.27, 0.6]
+    },
+    "GA_DirectionalAustroraptorAttackSwimming": {
+      "45": [0.3, 0.54],
+      "90": [0.42, 0.6],
+      "135": [0.48, 0.72],
+      "180": [0.54, 0.78],
+      "F": [0.3, 0.54]
+    },
+    "GA_DirectionalAustroraptorAttackUnderwater": {
+      "45": [0.42, 0.72],
+      "90": [0.24, 0.54],
+      "135": [0.48, 0.78],
+      "180": [0.48, 0.84],
+      "F": [0.42, 0.72]
+    },
+    "GA_DirectionalBaryonyxBitePrimary": {
+      "45": [0.48, 0.6],
+      "90": [0.24, 0.42],
+      "135": [0.36, 0.54],
+      "180": [0.36, 0.54],
+      "F": [0.3, 0.48]
+    },
+    "GA_DirectionalBaryonyxDefensivePrimary": {
+      "45": [0.36, 0.48],
+      "90": [0.24, 0.54],
+      "135": [0.24, 0.54],
+      "180": [0.24, 0.54],
+      "F": [0.24, 0.54]
+    },
+    "GA_DirectionalBaryonyxBiteSwimming": {
+      "45": [0.24, 0.36],
+      "90": [0.36, 0.54],
+      "135": [0.42, 0.6],
+      "180": [0.42, 0.6],
+      "F": [0.42, 0.6]
+    },
+    "GA_DirectionalBaryonyxBiteUnderwater": {
+      "45": [0.36, 0.48],
+      "90": [0.42, 0.66],
+      "135": [0.48, 0.72],
+      "180": [0.54, 0.84],
+      "F": [0.36, 0.48]
+    },
+    "GA_DirectionalBaryonyxBite": {
+      "45": [0.48, 0.6],
+      "90": [0.24, 0.42],
+      "135": [0.36, 0.54],
+      "180": [0.36, 0.54],
+      "F": [0.3, 0.48]
+    },
+    "GA_BaryonyxDefensiveLunge": {
+      "hit": [0.12, 0.36]
+    },
+    "GA_BaryonyxDefensiveCounter": {
+      "hit": [0.12, 0.24]
+    },
+    "GA_BaryonyxDefensiveCounterLeft": {
+      "hit": [0.12, 0.24]
+    },
+    "GA_BaryonyxDefensiveCounterRight": {
+      "hit": [0.12, 0.24]
+    },
+    "GA_DirectionalBeipiaosaurusClawPrimary": {
+      "45": [0.4, 1],
+      "90": [0.5, 1.1],
+      "135": [0.6, 1.2],
+      "180": [0.75, 1.4],
+      "F": [0.3, 0.9]
+    },
+    "GA_DirectionalBeipiaosaurusClawSwimmingPrimary": {
+      "45": [0.2, 0.2],
+      "90": [0.3, 0.3],
+      "135": [0.4, 0.4],
+      "180": [0.5, 0.5],
+      "F": [0.1, 0.1]
+    },
+    "GA_DirectionalBeipiaosaurusClaw": {
+      "45": [0.4, 1],
+      "90": [0.5, 1.1],
+      "135": [0.6, 1.2],
+      "180": [0.75, 1.4],
+      "F": [0.3, 0.9]
+    },
+    "GA_DirectionalBeipiaosaurusClawSwimming": {
+      "45": [0.2, 0.2],
+      "90": [0.3, 0.3],
+      "135": [0.4, 0.4],
+      "180": [0.5, 0.5],
+      "F": [0.1, 0.1]
+    },
+    "GA_ChargeHeadbutt": {
+      "hit": [0.12, 0.48],
+      "Forward": [0.12, 0.48],
+      "Side": [0.12, 0.3]
+    },
+    "GA_DirectionalCarnotaurusBitePrimary": {
+      "45": [0.3, 0.42],
+      "90": [0.3, 0.48],
+      "135": [0.3, 0.48],
+      "180": [0.48, 0.6],
+      "F": [0.18, 0.36]
+    },
+    "GA_DirectionalCarnotaurusBite": {
+      "45": [0.3, 0.42],
+      "90": [0.3, 0.48],
+      "135": [0.3, 0.48],
+      "180": [0.48, 0.6],
+      "F": [0.18, 0.36]
+    },
+    "GA_DirectionalCeratosaurusBitePrimary": {
+      "45": [0.15, 0.24],
+      "90": [0.21, 0.3],
+      "135": [0.24, 0.39],
+      "180": [0.3, 0.48],
+      "F": [0.15, 0.24]
+    },
+    "GA_DirectionalCeratosaurusBiteSwimmingPrimary": {
+      "45": [0.3, 0.3],
+      "90": [0.42, 0.6],
+      "135": [0.42, 0.6],
+      "180": [0.78, 0.96],
+      "F": [0.3, 0.3]
+    },
+    "GA_DirectionalCeratosaurusBite": {
+      "45": [0.15, 0.24],
+      "90": [0.21, 0.3],
+      "135": [0.24, 0.39],
+      "180": [0.3, 0.48],
+      "F": [0.15, 0.24]
+    },
+    "GA_DirectionalCeratosaurusBiteSwimming": {
+      "45": [0.24, 0.42],
+      "90": [0.42, 0.6],
+      "135": [0.42, 0.6],
+      "180": [0.78, 0.96],
+      "F": [0.24, 0.42]
+    },
+    "GA_DirectionalDeinosuchusBitePrimary": {
+      "45": [0.18, 0.3],
+      "90": [0.18, 0.42],
+      "135": [0.18, 0.48],
+      "180": [0.18, 0.57],
+      "F": [0.12, 0.3]
+    },
+    "GA_DirectionalDeinosuchusBite": {
+      "45": [0.18, 0.3],
+      "90": [0.18, 0.42],
+      "135": [0.18, 0.48],
+      "180": [0.18, 0.57],
+      "F": [0.12, 0.3]
+    },
+    "GA_ThrashDiabloceratops": {
+      "hit": [0.4, 0.8]
+    },
+    "GA_DirectionalDiabloceratopsAttackPrimary": {
+      "45": [0.18, 0.48],
+      "90": [0.18, 0.48],
+      "135": [0.18, 0.48],
+      "180": [0.18, 0.6],
+      "F": [0.18, 0.48]
+    },
+    "GA_SparEngageDiabloceratops": {
+      "hit": [0.24, 0.36]
+    },
+    "GA_CeratopsianFlipDiabloceratops": {
+      "hit": [0.18, 0.48]
+    },
+    "GA_DirectionalDiabloceratopsAttack": {
+      "45": [0.18, 0.48],
+      "90": [0.18, 0.48],
+      "135": [0.18, 0.48],
+      "180": [0.18, 0.6],
+      "F": [0.18, 0.48]
+    },
+    "GA_DirectionalDilophosaurusBitePrimary": {
+      "45": [0.24, 0.36],
+      "90": [0.24, 0.44],
+      "135": [0.42, 0.54],
+      "180": [0.48, 0.66],
+      "F": [0.18, 0.27]
+    },
+    "GA_DirectionalDilophosaurusBite": {
+      "45": [0.24, 0.36],
+      "90": [0.24, 0.44],
+      "135": [0.42, 0.54],
+      "180": [0.48, 0.66],
+      "F": [0.18, 0.27]
+    },
+    "GA_DirectionalDryosaurusBitePrimary": {
+      "45": [0.18, 0.35],
+      "90": [0.21, 0.42],
+      "135": [0.24, 0.48],
+      "180": [0.45, 0.7],
+      "F": [0.14, 0.29]
+    },
+    "GA_DirectionalDryosaurusBite": {
+      "45": [0.18, 0.3],
+      "90": [0.12, 0.3],
+      "135": [0.12, 0.3],
+      "180": [0.12, 0.3],
+      "F": [0.3, 0.8]
+    },
+    "GA_DirectionalGallimimusKickPrimary": {
+      "45": [0.09, 0.15],
+      "90": [0.09, 0.15],
+      "135": [0.12, 0.15],
+      "180": [0.12, 0.15],
+      "F": [0.09, 0.15]
+    },
+    "GA_DirectionalGallimimusKick": {
+      "45": [0.09, 0.15],
+      "90": [0.09, 0.15],
+      "135": [0.12, 0.15],
+      "180": [0.12, 0.15],
+      "F": [0.09, 0.15]
+    },
+    "GA_DirectionalHerrerasaurusBitePrimary": {
+      "45": [0.24, 0.3],
+      "90": [0.3, 0.42],
+      "135": [0.36, 0.54],
+      "180": [0.48, 0.66],
+      "F": [0.12, 0.18]
+    },
+    "GA_DirectionalHerrerasaurusBite": {
+      "45": [0.24, 0.3],
+      "90": [0.3, 0.42],
+      "135": [0.36, 0.54],
+      "180": [0.48, 0.66],
+      "F": [0.12, 0.18]
+    },
+    "GA_DirectionalHypsilophodonSpit": {
+      "45": [0.13, 0.13],
+      "90": [0.13, 0.13],
+      "135": [0.14, 0.14],
+      "180": [0.16, 0.16],
+      "F": [0.12, 0.12]
+    },
+    "GA_DirectionalMaiasauraAttackPrimary": {
+      "45": [0.24, 0.54],
+      "90": [0.18, 0.24],
+      "135": [0.6, 0.66],
+      "180": [0.54, 1.32],
+      "F": [0.36, 0.6]
+    },
+    "GA_DirectionalMaiasauraBipedAttackPrimary": {
+      "45": [0.42, 0.6],
+      "90": [0.42, 0.9],
+      "135": [0.3, 0.72],
+      "180": [0.42, 0.78],
+      "F": [0.36, 0.54]
+    },
+    "GA_DirectionalMaiasauraAttack": {
+      "45": [0.24, 0.54],
+      "90": [0.18, 0.24],
+      "135": [0.6, 0.66],
+      "180": [0.54, 1.32],
+      "F": [0.36, 0.6]
+    },
+    "GA_DirectionalMaiasauraBipedAttack": {
+      "45": [0.42, 0.6],
+      "90": [0.42, 0.9],
+      "135": [0.3, 0.72],
+      "180": [0.42, 0.78],
+      "F": [0.36, 0.54]
+    },
+    "GA_DirectionalPachycephalosaurusHeadbuttPrimary": {
+      "45": [0.18, 0.66],
+      "90": [0.18, 0.72],
+      "135": [0.36, 0.84],
+      "180": [0.48, 0.96],
+      "F": [0.18, 0.66]
+    },
+    "GA_DirectionalPachycephalosaurusHeadbutt": {
+      "45": [0.18, 0.66],
+      "90": [0.18, 0.72],
+      "135": [0.36, 0.84],
+      "180": [0.48, 0.96],
+      "F": [0.18, 0.66]
+    },
+    "GA_DirectionalPteranodonBitePrimary": {
+      "45": [0.12, 0.3],
+      "90": [0.12, 0.48],
+      "135": [0.3, 0.42],
+      "180": [0.3, 0.48],
+      "F": [0.12, 0.36]
+    },
+    "GA_BiteFlying_NoBleed": {
+      "hit": [0.42, 0.6]
+    },
+    "GA_DirectionalPteranodonBite": {
+      "45": [0.12, 0.3],
+      "90": [0.12, 0.48],
+      "135": [0.3, 0.42],
+      "180": [0.3, 0.48],
+      "F": [0.12, 0.36]
+    },
+    "GA_DirectionalStegosaurusTailPrimary": {
+      "45": [0.42, 0.66],
+      "90": [0.42, 0.66],
+      "135": [0.54, 0.84],
+      "180": [0.72, 1.14],
+      "F": [0.42, 0.96]
+    },
+    "GA_DirectionalStegosaurusTail": {
+      "45": [0.42, 0.66],
+      "90": [0.42, 0.66],
+      "135": [0.54, 0.84],
+      "180": [0.72, 1.14],
+      "F": [0.42, 0.96]
+    },
+    "GA_DirectionalTenontosaurusClawPrimary": {
+      "45": [0.24, 0.48],
+      "90": [0.3, 0.6],
+      "135": [0.3, 0.66],
+      "180": [0.42, 0.78],
+      "F": [0.18, 0.36]
+    },
+    "GA_DirectionalTenontosaurusClaw": {
+      "45": [0.24, 0.48],
+      "90": [0.3, 0.6],
+      "135": [0.3, 0.66],
+      "180": [0.42, 0.78],
+      "F": [0.18, 0.36]
+    },
+    "GA_TenontoKick": {
+      "hit": [0.36, 0.54]
+    },
+    "GA_TenontoTail": {
+      "hit": [0.42, 0.6]
+    },
+    "GA_DirectionalTriceratopsAttackPrimary": {
+      "45": [0.24, 0.54],
+      "90": [0.3, 0.72],
+      "135": [0.36, 0.72],
+      "180": [0.42, 0.84],
+      "F": [0.6, 0.96]
+    },
+    "GA_SparEngageTriceratops": {
+      "hit": [0.36, 0.6]
+    },
+    "GA_CeratopsianFlipTriceratops": {
+      "hit": [0.18, 0.48]
+    },
+    "GA_DirectionalTriceratopsAttack": {
+      "45": [0.24, 0.54],
+      "90": [0.3, 0.72],
+      "135": [0.36, 0.72],
+      "180": [0.42, 0.84],
+      "F": [0.6, 0.96]
+    },
+    "GA_DirectionalTroodonBitePrimary": {
+      "45": [0.12, 0.54],
+      "90": [0.24, 0.66],
+      "135": [0.3, 0.72],
+      "180": [0.42, 0.84],
+      "F": [0.12, 0.48]
+    },
+    "GA_DirectionalTroodonBite": {
+      "45": [0.12, 0.54],
+      "90": [0.24, 0.66],
+      "135": [0.3, 0.72],
+      "180": [0.42, 0.84],
+      "F": [0.12, 0.48]
+    },
+    "GA_DirectionalTyrannosaurusBiteSwimmingPrimary": {
+      "45": [0.18, 0.36],
+      "90": [0.24, 0.54],
+      "135": [0.24, 0.54],
+      "180": [0.24, 0.54],
+      "F": [0.24, 0.54]
+    },
+    "GA_DirectionalTyrannosaurusBitePrimary": {
+      "45": [0.18, 0.3],
+      "90": [0.12, 0.3],
+      "135": [0.12, 0.3],
+      "180": [0.12, 0.48],
+      "F": [0.18, 0.42]
+    },
+    "GA_DirectionalTyrannosaurusBiteSwimming": {
+      "45": [0.18, 0.36],
+      "90": [0.24, 0.54],
+      "135": [0.24, 0.54],
+      "180": [0.24, 0.54],
+      "F": [0.24, 0.54]
+    },
+    "GA_DirectionalTyrannosaurusBite": {
+      "45": [0.18, 0.3],
+      "90": [0.12, 0.3],
+      "135": [0.12, 0.3],
+      "180": [0.12, 0.48],
+      "F": [0.18, 0.42]
+    },
+    "GA_TyrannosaurusFlip": {
+      "hit": [0.9, 1.6]
+    },
+    "GA_TyrannosaurusMuzzleSwingTap": {
+      "hit": [0.66, 1.02]
+    },
+    "GA_TyrannosaurusMuzzleSwingHold": {
+      "hit": [0.3, 0.6]
+    },
+    "GA_DirectionalTyrannosaurusMuzzleSwing": {
+      "45": [0.3, 0.48],
+      "90": [0.24, 0.6],
+      "135": [0.3, 0.9],
+      "180": [0.3, 0.9],
+      "F": [0.6, 0.9]
     }
   }
 }

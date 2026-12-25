@@ -62,7 +62,10 @@ export const moves: Record<string, Move> = {
 
 const hornStrike: Move = {name:'Directional horn strike', summary:'Strike with your horns where you aim.'};
 export const speciesMoves: Record<string, Record<string, Move & {ability?: string}>> = {
-  allosaurus: {'Damage.ClawSwipe': {name:'Claw swipe',summary:'Hold primary attack while running to step into a swipe with the foreclaws and open a bleeding wound.'}},
+  allosaurus: {
+    'Damage.AltBite': {name:'Directional bite',summary:'Turn and bite where you aim on land.',ability:'GA_DirectionalAllosaurusBite'},
+    'Damage.ClawSwipe': {name:'Claw swipe',summary:'Hold primary attack for 0.2 seconds while running to step into a swipe with the foreclaws and open a bleeding wound.'},
+  },
   austroraptor: {'Damage.AltBite': {name:'Directional strike', summary:'Aim a close-range strike on land.'}},
   baryonyx: {
     'Damage.DirectionalSwimming': {name:'Swimming bite', summary:'Bite at the surface. Sharpening only affects the underwater strike.', ability:'GA_DirectionalBaryonyxBiteSwimming'},
@@ -70,6 +73,10 @@ export const speciesMoves: Record<string, Record<string, Move & {ability?: strin
     'Damage.DefensiveCounter': {name:'Defensive counter', summary:'Counter an incoming attack from defensive stance.'},
     'Damage.DefensiveLunge': {name:'Defensive lunge', summary:'Press RMB in defensive stance to lunge forward on land.'},
     'Damage.Lunge': {name:'Water lunge', summary:'Press RMB in water to surge forward and hit prey without pinning it.'},
+  },
+  ceratosaurus: {
+    'Damage.Bite': {name:'Bite', summary:'Bite at close range. With bile available, the bite transfers bacteria that can make prey vomit.'},
+    'Damage.AltBite': {name:'Directional bite', summary:'Turn and bite where you aim. This transfers bacteria without the charge bonus.',ability:'GA_DirectionalCeratosaurusBite'},
   },
   diabloceratops: {'Damage.AltBite': hornStrike},
   dilophosaurus: {
@@ -79,10 +86,18 @@ export const speciesMoves: Record<string, Record<string, Move & {ability?: strin
     'Damage.AltBite': {name:'Directional kick', summary:'Kick where you aim.'},
     'Damage.Kick': {name:'Left kick', summary:'Strike with your left leg.'},
   },
-  kentrosaurus: {'Damage.Tail':{name:'Directional tail strike', summary:'Aim the spiked tail toward an opponent for a single strike.'}},
+  kentrosaurus: {
+    'Damage.Tail':{name:'Directional tail strike', summary:'Aim the spiked tail toward an opponent for a single strike.'},
+    'Damage.ShoulderCheck':{name:'Shoulder check',summary:'Hit with your shoulder to interrupt a nearby target. The base stamina cost is 2%.'},
+  },
+  oviraptor: {'Damage.AltBite': {name:'Directional bite',summary:'Turn and bite where you aim.',ability:'GA_DirectionalOviraptorBite'}},
   pachycephalosaurus: {'Damage.AltBite':{name:'Directional headbutt', summary:'Swing your domed head at a nearby target.'}},
   pteranodon: {'Damage.EvadeAttack':{name:'Evasive strike', summary:'Use LMB during an evasive maneuver to strike your target.'}},
-  tenontosaurus: {'Damage.Tail':{name:'Tail slam',summary:'Bring the tail down on a target behind you.'}, 'Damage.Claw':{name:'Directional claw strike',summary:'Aim a foreclaw strike at a nearby target.'}},
+  tenontosaurus: {
+    'Damage.Kick':{name:'Kick',summary:'Kick behind you with your hind legs. A kick can cause a fracture. A tail slam has a longer cooldown and can knock down heavier targets.'},
+    'Damage.Tail':{name:'Tail slam',summary:'Bring your tail down behind you from a standstill. Use Alt + RMB to select the tail directly.'},
+    'Damage.Claw':{name:'Directional claw strike',summary:'Aim a foreclaw strike at a nearby target.'},
+  },
   triceratops: {'Damage.AltBite': hornStrike},
   troodon: {'Damage.Pounce.PinLoop':{name:'Pinned venom pounce', summary:'Deal repeated damage while holding prey down. Venom buildup is separate.',unit:'tick'}},
   tyrannosaurus: {

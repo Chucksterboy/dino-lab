@@ -74,16 +74,31 @@ export function SpeciesAttacks({specimen, growth, state, bite, ageMinutes=0}: {s
         {move.control && <span className="capability-control">{move.control}</span>}
         <p>{move.summary}</p>
         <MoveFacts facts={move.facts}/>
+        {move.details && <details>
+          <summary>{move.details.title}</summary>
+          {move.details.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        </details>}
       </article>)}
       {attacks.map(move => {
-        const {control, facts} = attackInputs(specimen.id, move);
+        const {control, facts, timing, limits, conditions} = attackInputs(specimen.id, move, sample?.values.weight);
         return <article key={move.id} className="species-attack-card" data-move-type="damage">
         <div className="species-attack-title"><h3>{move.name}</h3><strong>{attackAmount(move)}</strong></div>
         {control && <span className="capability-control">{control}</span>}
         <p>{move.summary}</p>
         <AttackBleed move={move}/>
         <MoveFacts facts={facts}/>
-        <details><summary>Damage details</summary>
+        <details><summary>{timing ? 'Damage and timing' : limits ? 'Damage and weight limits' : 'Damage details'}</summary>
+          {timing && <>
+            <p>{move.abilities?.includes('GA_DirectionalHypsilophodonSpit')
+              ? 'Time from the start of the animation to the spit release. Travel time depends on distance.'
+              : 'Times show when the attack checks for contact after the animation starts. A range can still deal just one hit.'}</p>
+            <MoveFacts facts={timing}/>
+          </>}
+          {limits && <>
+            <p>Base target weight limits at your current weight. Resistance and the way you land the hit can change the outcome.</p>
+            <MoveFacts facts={limits}/>
+          </>}
+          {!!conditions?.length && <p>{conditions.join(' ')}</p>}
           <p>{move.detail ? move.detail+' Assumes a target defense power of 1.' : move.biteRatio == null ? 'Damage is fixed.'
             : move.biteRatio===1 ? 'Damage equals bite force at full health.'
             : `Each ${move.unit} deals ${num(move.biteRatio, 4)}× your bite force at full health.`}</p>

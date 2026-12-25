@@ -63,7 +63,7 @@ function venomAttacks(specimen: Species, growth: number, sample: Sample | undefi
     if (otherTroodon && stage > 0) return [];
     const progression = otherTroodon ? 'Another Troodon is immune to venom buildup.'
       : growth < 50 ? 'Below 50% growth, a pounce can use venom already on the target. It cannot advance the stage.'
-      : stage === 3 ? 'A pounce at this stage refreshes full envenomation.'
+      : stage === 3 ? 'Each venom pounce adds 1 second to the remaining stage 3 timer.'
       : 'A well-timed pounce advances venom after 5 seconds. During buildup, venom can deal 2 HP per tick for up to five ticks.';
     return [{
       id:'venom-pounce-'+stage, name:`Venom pounce (${label})`, unit:'hit' as const,

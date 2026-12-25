@@ -1,0 +1,36 @@
+{
+  "build": 27525491,
+  "species": "ceratosaurus",
+  "mouthAbility": "GA_CeratoMouth",
+  "biteAbility": "GA_BiteCerato",
+  "holdThresholdSeconds": 0.2,
+  "fullChargeSeconds": 4,
+  "fullDamageMultiplier": 2.3,
+  "speedMultiplier": 0.9,
+  "extraStaminaAfterSeconds": 6,
+  "hatchlingEndPercent": 25,
+  "bile": {
+    "maxFoodPercentToRefill": 99,
+    "looseMeatRotThresholdPercent": 95,
+    "refillPoints": 30,
+    "costPoints": 10,
+    "baseTransfer": 0.5,
+    "minimumTransfer": 0.03
+  },
+  "sickness": {
+    "seconds": 300,
+    "repeatSecondsPerPriorVomit": 60,
+    "cooldownSeconds": [15, 45],
+    "maxStatMultiplier": 0.8,
+    "foodAndWaterCapFraction": 0.25,
+    "nutrientLossFraction": 0.2
+  },
+  "manual": {
+    "taps": 3,
+    "minimumFoodUnits": 200,
+    "windowSeconds": 8,
+    "delaySeconds": 0.5,
+    "cooldownSeconds": 60,
+    "foodAndWaterCostFraction": 0.2
+  }
+}

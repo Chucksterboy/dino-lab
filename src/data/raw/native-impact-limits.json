@@ -1,0 +1,17 @@
+{
+  "build": 27525491,
+  "limits": {
+    "GA_ChargeHeadbutt": { "knockdown": 0.9, "stagger": 1.5 },
+    "GA_GallimimusKickLeft": { "knockdown": 0.6 },
+    "GA_GallimimusKickRight": { "knockdown": 0.6 },
+    "GA_KentrosaurusShoulderCheck": { "knockdown": 1, "stagger": 1.55 },
+    "GA_MaiasauraStomp": { "knockdown": 0.267, "stagger": 0.534 },
+    "GA_PowerSwingKentrosaurus": { "knockdown": 0.75, "stagger": 1.25 },
+    "GA_PowerSwingStegosaurus": { "knockdown": 0.75, "stagger": 1.25 },
+    "GA_TenontoKick": { "knockdown": 0.75, "stagger": 1.25 },
+    "GA_TenontoTail": { "knockdown": 1, "stagger": 1.5 },
+    "GA_TyrannosaurusFlip": { "knockdown": 0.75, "stagger": 1.25 },
+    "GA_TyrannosaurusMuzzleSwingHold": { "knockdown": 0.75, "stagger": 1 },
+    "GA_TyrannosaurusMuzzleSwingTap": { "knockdown": 0.25, "stagger": 0.45 }
+  }
+}
