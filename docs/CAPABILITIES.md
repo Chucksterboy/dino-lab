@@ -40,6 +40,88 @@ The final column gives the times in seconds when the game schedules each attempt
 - **Stamina costs** are the base costs. Blood loss and other modifiers can raise them. The guide keeps the delay before an action, the duration of its effect and the time until you can use it again separate.
 - **Combat Arena** still compares repeated contacts for the selected situation. Choosing a venom stage holds it fixed. The new timing notes do not simulate a sequence of inputs or a changing venom meter.
 
+## Attack coverage in Dino Lab 0.1.51
+
+I checked all 24 species against their assigned abilities, input bindings, inherited defaults, animation contact checks and balance rows. The installed Steam build and depot manifest match the saved EVRIMA exports for build 27525491. The archive reader failed to initialise for a fresh export, so this review uses those saved files. It does not establish the behaviour of unexported animations, server overrides or live combat.
+
+The species files assign 596 nonempty bindings across 257 distinct classes before shared abilities. These include voice calls, courtship, nesting and duplicate bindings. The combat guide groups related actions and separates outcomes that change damage. It also covers abilities without direct damage, such as scent, bucking and evasive movement.
+
+At 100% Prime before decay, the library has **136 damage options**. These include alternate attacks, impact outcomes, stages and damage ticks. Each column counts options with that detail. A zero means the guide lacks a confirmed value for that field. It never means the move happens instantly or costs nothing.
+
+| Species | Options | Stamina cost | Contact | End delay | Directional movement | Cooldown | Normal bite cost | Base buck strength |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Allosaurus | 9 | 5 | 3 | 2 | 2 | 2 | 1% | 50 |
+| Austroraptor | 6 | 4 | 3 | 3 | 1 | 3 | 0.75% | 20 |
+| Baryonyx | 8 | 7 | 6 | 4 | 4 | 5 | 1% | 50 |
+| Beipiosaurus | 6 | 6 | 2 | 0 | 0 | 5 | 0.25% | 40 |
+| Carnotaurus | 4 | 4 | 3 | 0 | 0 | 2 | 1% | 50 |
+| Ceratosaurus | 4 | 4 | 2 | 0 | 0 | 2 | 1% | 56 |
+| Deinosuchus | 3 | 3 | 1 | 0 | 0 | 3 | 2% | 40 |
+| Diabloceratops | 9 | 8 | 6 | 9 | 1 | 1 | 1% | 50 |
+| Dilophosaurus | 3 | 2 | 1 | 0 | 0 | 3 | 0.75% | 46 |
+| Dryosaurus | 3 | 3 | 2 | 0 | 0 | 3 | 0.5% | 66 |
+| Gallimimus | 4 | 4 | 1 | 0 | 0 | 4 | 0.75% | 30 |
+| Herrerasaurus | 4 | 4 | 1 | 0 | 0 | 4 | 0.5% | 26 |
+| Hypsilophodon | 2 | 1 | 1 | 0 | 0 | 0 | 0.25% | 40 |
+| Kentrosaurus | 6 | 6 | 0 | 0 | 0 | 0 | 1% | 50 |
+| Maiasaura | 16 | 14 | 5 | 5 | 5 | 4 | 1.5% | 70 |
+| Omniraptor | 6 | 4 | 0 | 0 | 0 | 3 | 0.75% | 60 |
+| Oviraptor | 3 | 2 | 0 | 0 | 0 | 1 | 0.25% | 60 |
+| Pachycephalosaurus | 2 | 2 | 1 | 0 | 0 | 2 | 0.75% | 20 |
+| Pteranodon | 4 | 3 | 2 | 0 | 1 | 1 | 0.5% | 40 |
+| Stegosaurus | 4 | 4 | 1 | 0 | 0 | 1 | 1.5% | 50 |
+| Tenontosaurus | 4 | 2 | 3 | 0 | 0 | 4 | 1% | 70 |
+| Triceratops | 9 | 8 | 4 | 3 | 1 | 1 | 2% | 50 |
+| Troodon | 7 | 2 | 1 | 0 | 0 | 2 | 0.25% | 70 |
+| Tyrannosaurus | 10 | 8 | 6 | 3 | 3 | 5 | 2% | 50 |
+| **Total options** | **136** | **110** | **55** | **29** | **18** | **61** | | |
+
+### What the extra numbers mean
+
+- **Stamina** shows the base cost for the action. A stamp and a stomp use different values. The two contacts of one Maiasaura stomp share one 5% cost. A passive latch tick does not repeat the cost of a latch bite. Some attacks still work with no stamina. The individual restrictions appear in attack details.
+- **Contact** measures the first and last trace from animation start, or the release time for a projectile. **Movement** measures how long the move displaces the dinosaur. **End delay** is the ability's own timer. Adding these timers together would overstate the duration. **Cooldown** is the separate effect timer where one was available.
+- **Bucking** uses each assigned struggle class's `StaminaDamage` and `PounceStruggleTimes`. The base strength is useful for comparison. The amount actually lost at one or more attempts needs further evidence. Kentrosaurus and Stegosaurus share one class.
+- **Fractures** use the qualifying attack's base fracture multiplier. The Rex tap and hold values are 0.1 and 0.5. The bites and directional muzzle swing use 0.35. They also refer to `LC_FractureDamageMultiplier`. The guide keeps these separate from HP damage and the probability of breaking a bone.
+- **Scent** has a 10-second ramp to full range and a 20-second linger on the equipped classes. The latter overrides the native 3-second default. Standing and moving radii are 400 m and 150 m. Footprint tracking and Deinosuchus water sense have separate detection rules.
+- **Ceratosaurus** can select a fully charged bite in either Arena slot from 25% growth. Its damage uses the same adjusted bite, target defense and wound settings as the normal bite, with the full 2.3 multiplier applied once. Time to peak is 4 seconds from mouth opening, about 4.2 seconds from pressing RMB.
+
+### Where the files stop short
+
+These options have no reliable first and last contact checks in the current export. Some are repeated effects or follow-up events without a separate button press. Their charge, duration or cooldown can still be known. For instance, the Stegosaurus tail charge takes 0.5 seconds even though the precise impact window for its power swing remains unresolved.
+
+| Species | Options without a confirmed contact or release window |
+| --- | --- |
+| Allosaurus | Bite, Pounce dismount, Latched pounce, Pinned pounce, Pounce grapple, Muscle spasm bite |
+| Austroraptor | Bite, Pinned pounce, Latched pounce |
+| Baryonyx | Bite, Water lunge |
+| Beipiosaurus | Bite, Claw strike, Swimming bite, Swimming claw attack |
+| Carnotaurus | Bite |
+| Ceratosaurus | Bite, Fully charged bite |
+| Deinosuchus | Bite, Lunge |
+| Diabloceratops | Bite, Sprinting flip, Sprinting flip with knockdown |
+| Dilophosaurus | Bite, Hallucination clone bite |
+| Dryosaurus | Bite |
+| Gallimimus | Bite, Left kick, Right kick |
+| Herrerasaurus | Bite, Staggering drop, Knockdown drop |
+| Hypsilophodon | Bite |
+| Kentrosaurus | Bite, Directional tail strike, Power swing, Running power swing, Defensive stance strike, Shoulder check |
+| Maiasaura | Bite, First stomp impact, Second stomp impact, Box, Shove, Sprinting shove, Standing stamp, Walking stamp, Trotting stamp, Sprinting stamp, Crouched bite |
+| Omniraptor | Bite, Directional bite, Pinned pounce, Latched pounce, Pounce bite (hold LMB), Pounce bleed (hold RMB) |
+| Oviraptor | Bite, Directional bite, Evasive strike |
+| Pachycephalosaurus | Bite |
+| Pteranodon | Bite, Evasive strike |
+| Stegosaurus | Bite, Power swing, Running power swing |
+| Tenontosaurus | Bite |
+| Triceratops | Bite, Horn thrash, Sprinting flip, Sprinting flip with knockdown, Horn thrash with knockdown |
+| Troodon | Bite, Pinned venom pounce, Venom pounce (all stages) |
+| Tyrannosaurus | Bite, Crush, Crush and pin, Muscle spasm bite |
+
+Some nonzero balance rows have no verified playable attack to go with them. Allosaurus has generic knockdown and stagger rows. Baryonyx also has those rows plus ambush and pounce entries without corresponding equipped attacks. Diabloceratops has a spar turn row without a granted turn attack. Carnotaurus has a self-stagger amount that would be misleading as damage to an opponent. The guide leaves these out. Pachycephalosaurus has known tap and hold impact values in Capabilities, but I could not verify the full target and wound calculation for a separate Arena ram.
+
+### Evidence for future updates
+
+Use the species `DA_*GameplayAbilities` exports and the shared dinosaur grants, then resolve parent classes, effects and the per-species balance file. The capture tool expects `capabilities-audit/ability-row-names.json` inside the combat export and a sibling `core/exports` directory. Check references in the [input snapshot](../src/data/raw/native-combat-inputs.json) against the granted class. Exclude ambiguous stamina rows and continuous drains from fixed percentage costs. The native defaults used for clam handling, stationary kicks, the stationary stamp, defensive lunge, held muzzle swing and stagger release come from the same build's ability fields.
+
 ## Updating the evidence
 
 Use the same installed build for the playable ability sets, balance rows, native defaults, effects and input mappings. Run `node tools/game-files/capture-combat-inputs.mjs <combat-export-directory>` to regenerate [the input and timing snapshot](../src/data/raw/native-combat-inputs.json). It follows the parent ability when a subclass omits a value. Kentrosaurus equips the Stegosaurus buck. The game spells the Rex buck class `GA_PounceStruggleTyranosaurus`.

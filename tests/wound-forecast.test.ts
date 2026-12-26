@@ -27,7 +27,7 @@ function close(actual:number|null,expected:number) {
   assert.ok(actual!=null && Math.abs(actual-expected)<1e-7, String(actual)+' should equal '+expected);
 }
 
-test('all 24 playables and their 135 attacks distinguish wounds, zero chance and unverified specials',()=>{
+test('all 24 playables distinguish wounds, zero chance and unverified specials',()=>{
   const unresolved = new Set<string>();
   let count=0, zero=0, eligible=0;
   assert.equal(playableSpecies.length,24);
@@ -59,7 +59,7 @@ test('all 24 playables and their 135 attacks distinguish wounds, zero chance and
       }
     }
   }
-  assert.deepEqual([count,eligible,zero],[135,84,45]);
+  assert.deepEqual([count,eligible,zero],[136,85,45]);
   assert.deepEqual([...unresolved].sort(),['allosaurus-damage-pounce-latchdismount','hallucination-clone',
     'venom-pounce-0','venom-pounce-1','venom-pounce-2','venom-pounce-3']);
 });

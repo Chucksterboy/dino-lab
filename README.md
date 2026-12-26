@@ -4,15 +4,15 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.50](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.50)** for Windows.
+Download **[Dino Lab 0.1.52](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.52)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.50/Dino-Lab-0.1.50-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.50/Dino-Lab-0.1.50-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.52/Dino-Lab-0.1.52-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.52/Dino-Lab-0.1.52-Windows-Portable.exe)**
 
 ## Features
 
 - Browse 24 playable species and eight wildlife entries. Follow weight, HP, bite force and movement from 0–100% growth for each playable species in Prime or Frail condition.
-- Open **Capabilities** for [species-specific mechanics](docs/CAPABILITIES.md), including buck timing, attack windows, cooldowns and [Ceratosaurus bile and sickness](docs/CERATOSAURUS.md).
+- Open **Capabilities** for [species-specific mechanics](docs/CAPABILITIES.md), including buck strength, attack timing, stamina costs and cooldowns. The [Ceratosaurus guide](docs/CERATOSAURUS.md) also shows how much food you need to vomit at your current growth and condition.
 - Open **Patch notes** above Updates to compare weight, sprint speed and bite force against each dinosaur’s previous Prime peaks. Growth and condition change the current values. The tab also covers gameplay and Gateway changes.
 - In Baryonyx’s **Capabilities** or **Combat Arena**, switch on **Sharpened claws** to see how the underwater strike changes. Each fighter has a separate switch.
 - At 100% growth, adjust time to explore [aging for each species](docs/AGING.md). The data table lists hold and decay times for both conditions.

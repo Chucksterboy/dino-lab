@@ -8,6 +8,14 @@
 .attack-bleed { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; color: var(--muted); font-size: 12px; }
 .attack-bleed b { color: var(--text); font-variant-numeric: tabular-nums; }
 .species-attack-card details { margin-top: 10px; }
+.arena-attack-guide { margin: 10px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.arena-attack-guide summary { cursor: pointer; width: fit-content; color: var(--mint); }
+.arena-attack-guide p { margin: 9px 0; }
+.attack-times { max-width: 100%; overflow-x: auto; margin-top: 10px; }
+.attack-times table { border-collapse: collapse; min-width: 100%; width: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.attack-times :is(th,td) { position: static; padding: 5px 4px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.attack-times th { color: var(--muted); font-weight: 500; }
+.attack-times tr > :first-child { text-align: left; padding-left: 0; }
 .capability-control { display: inline-block; margin-top: 6px; color: var(--mint); font-size: 12px; }
 .capability-facts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 0; }
 .capability-facts dt { color: var(--muted); font-size: 12px; }

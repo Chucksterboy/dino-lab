@@ -28,6 +28,7 @@
   "manual": {
     "taps": 3,
     "minimumFoodUnits": 200,
+    "foodUnitsPerKg": 0.33,
     "windowSeconds": 8,
     "delaySeconds": 0.5,
     "cooldownSeconds": 60,

@@ -13,7 +13,7 @@ const grantsBySpecies: Record<string, Grants | undefined> = capture.species;
 const key = capture.keys;
 
 type Fact = {label: string; value: string};
-type Ability = { name: string; summary: string; control?: string; facts?: Fact[]; details?: { title: string; paragraphs: string[] } };
+type Ability = { name: string; attackId?: string; summary: string; control?: string; facts?: Fact[]; details?: { title: string; paragraphs: string[] } };
 type Entry = Ability & { grant: string };
 
 function evadeCharges(): Fact[] {
@@ -31,10 +31,12 @@ const entries: Entry[] = [
       'While latched, you deal damage repeatedly. A grapple and a pin each use their own damage values.',
       'Letting go has a separate dismount hit. Count it once when you detach.',
     ]}},
+  {grant:'GA_CorpseShake', name:'Shake a carcass', control:'LMB while holding a carcass',
+    summary:'Shaking interrupts calls and keeps you from attacking or using scent until you finish. You can’t start a shake while pounced or grabbed.'},
   {grant:'GA_ToggleDefensiveStance', name:'Defensive stance', control:`${key.Jump} on land`,
     summary:'Use LMB to strike or RMB to lunge. You can counter an incoming attack even at zero stamina. Press Space again, crouch or sprint to leave the stance.',
     details:{title:'Countering and lunging', paragraphs:[
-      'Your counter checks for contact from 0.12 to 0.24 seconds into the move. A defensive lunge checks from 0.12 to 0.36 seconds.',
+      'Your counter checks for contact from 0.12 to 0.24 seconds into the move. A defensive lunge moves you for 0.5 seconds and checks for contact from 0.12 to 0.36 seconds.',
       'In water, RMB gives you a separate lunge that hits without pinning prey. Sharpening your claws boosts the underwater strike only.',
     ]}},
   {grant:'GA_SharpenClaws', name:'Sharpen claws',
@@ -50,7 +52,7 @@ const entries: Entry[] = [
     ]}},
   {grant:'GA_ClamBreak', name:'Crack a clam', control:'LMB with a clam',
     summary:'Drop a clam and strike it to break the shell. It can take several attempts.',
-    facts:[{label:'Break chance per attempt',value:'25%'}]},
+    facts:[{label:'Drop delay',value:'0.2 s'}, {label:'Break delay',value:'0.25 s'}, {label:'Break chance per attempt',value:'25%'}]},
   {grant:'GA_BeipiForage', name:'Underwater foraging',
     summary:'Use scent to find a foraging spot underwater. Swim to it and use E to search for food. A spot needs suitable terrain to appear.',
     facts:[{label:'Spawn distance',value:'10–30 m'}, {label:'Spawn interval',value:'1 min'}]},
@@ -71,7 +73,7 @@ const entries: Entry[] = [
     summary:'From 50% growth, wait for the venom to build before pouncing again. The stage already on the target determines the damage of each pounce.',
     facts:[{label:'Buildup',value:'5 s'}, {label:'Stages 1 and 2',value:'25 s each'}, {label:'Stage 3',value:'45 s'}],
     details:{title:'Timing the next pounce', paragraphs:[
-      'During buildup, venom can deal 2 HP once a second for up to five ticks. Let the stage change before trying to advance it again.',
+      'During buildup, venom can deal 2 HP once a second for up to five ticks. Listen for the distinct calls at stage 1, stage 2 and full envenomation before pouncing again.',
       'Stage 3 starts with 45 seconds. Each qualifying pounce adds 1 second to the time left. For example, a hit with 10 seconds left gives you 11 seconds.',
       'Below 50% growth you can benefit from venom already on prey, but you can’t raise the stage. Other Troodons are immune.',
     ]}},
@@ -128,19 +130,21 @@ const entries: Entry[] = [
     summary:'Use crouch near a suitable underwater surface to cling in place and interrupt your swim.'},
   {grant:'GA_ClimberAim', name:'Climbing leap', control:`Aim with ${key.SecondaryAttack}, jump with ${key.Jump}`,
     summary:'Aim for a climbable surface to latch on. From a perch you can aim another leap to move between surfaces.'},
+  {grant:'GA_Signal', name:'Signal', control:`Hold ${key.Vocalize} and press ${key.SecondaryAttack}`,
+    summary:'Holding the vocal key changes what your secondary attack does. Finish signalling before you bite, aim a leap or use scent.'},
   {grant:'GA_Bite_Herrerasaurus', name:'Drop attack', control:'LMB while dropping onto prey',
     summary:'Drop onto prey from a height to stagger it or knock it down. The size difference affects the result. The drop opens a stronger wound than a normal bite.',
     facts:[{label:'Drop wound strength',value:'3×'}]},
   {grant:'TIGameplayAbilityReleaseLatch', name:'Drop from perch',
     summary:'Release your grip to drop without aiming a leap. Jumping away from a perch costs 6% stamina before other modifiers.'},
-  {grant:'GA_DirectionalHypsilophodonSpit', name:'Blinding a target', control:'LMB to spit',
-    summary:'Aim for the face. A successful hit obscures the target’s vision for up to 15 seconds. The target can use E to clear its eyes or go underwater to wash the spit off.',
+  {grant:'GA_DirectionalHypsilophodonSpit', name:'Blinding a target', control:'Release LMB to spit',
+    summary:'You can spit while sprinting. Aim for the face to obscure vision. The target can use E to clear its eyes or go underwater to wash the spit off.',
     facts:[{label:'Food cost',value:'10%'}, {label:'Blind duration',value:'15 s'}]},
   {grant:'GA_StartFlight', name:'Aerial evasion', control:`Double-tap ${key.Crouch}, brake with ${key.AirBrake}`,
     summary:'Tap crouch twice within 0.4 seconds to roll into a dive. Brake while steering for a tighter turn.',
     facts:[{label:'Dive roll',value:'0.8–2.5 s'}, {label:'Roll cooldown',value:'1 s'}],
     details:{title:'Taking off and recovering', paragraphs:[
-      'Taking off from a perch has a 0.35-second launch delay. A crash landing lasts 3 seconds. Recovering in the air takes 1.5 seconds.',
+      'Use RMB to latch onto a suitable surface in flight. Taking off from a perch has a 0.35-second launch delay. A crash landing lasts 3 seconds. Recovering in the air takes 1.5 seconds.',
       'Rain cuts flight speed by 10%. In a thunderstorm the reduction is 20%.',
     ]}},
   {grant:'GA_Skim', name:'Skim for fish', control:'Hold RMB over water',
@@ -178,6 +182,7 @@ const entries: Entry[] = [
     details:{title:'How the grab works', paragraphs:[
       'Only one of those resources needs to be low. Size and the way you make contact still determine whether you can grab the target in the first place.',
       'The crush launch lasts up to 0.6 seconds. Attaching a pin takes 0.7 seconds. A pinned target takes separate damage from the initial crush.',
+      'The stagger release timer is 5.3 seconds. This timer only applies to the staggered release, so it doesn’t tell you how long every pin will last.',
     ]}},
 ];
 
@@ -185,10 +190,21 @@ const entries: Entry[] = [
 // cooldown belong to the target. A quick tap uses a separate self-vomit effect.
 function ceratoAbilities(growth: number, sample: Sample | undefined): Ability[] {
   const { bile, sickness, manual, fullChargeSeconds, holdThresholdSeconds, hatchlingEndPercent } = cerato;
-  const { bite, speed } = sample?.values ?? {};
+  const { bite, speed, weight } = sample?.values ?? {};
   const pct = (fraction: number) => num(fraction * 100, 2) + '%';
   const mouth = key.SecondaryAttack;
   const unlock = growth < hatchlingEndPercent ? `Available at ${hatchlingEndPercent}% growth` : undefined;
+  // The manual action checks current hunger in units. The capacity changes
+  // with weight, including the different Prime and Frail weight curves.
+  const capacity = weight == null ? null : weight * manual.foodUnitsPerKg;
+  const tooSmall = capacity != null && capacity < manual.minimumFoodUnits;
+  const minimumWeight = manual.minimumFoodUnits / manual.foodUnitsPerKg;
+  // Round up so the displayed minimum never recommends too little food.
+  const minimumFood = capacity != null && capacity >= manual.minimumFoodUnits
+    ? num(Math.ceil(1000 * manual.minimumFoodUnits / capacity) / 10, 1) + '%'
+    : `${manual.minimumFoodUnits} units`;
+  // Both weight curves cross the minimum at 50.202% growth in this build.
+  const sizeRequirement = `With a full stomach, you can first vomit at about ${num(minimumWeight, 1)} kg (50.2% growth).`;
   return [
     {
       name: 'Bile and bacterial bite', control: 'Bites and directional bites',
@@ -218,21 +234,28 @@ function ceratoAbilities(growth: number, sample: Sample | undefined): Ability[] 
       ]},
     },
     {
-      name:'Charged bite', control:unlock ?? `Hold ${mouth}, then release`,
+      name:'Charged bite', attackId:'cerato-charged-bite', control:unlock ?? `Hold ${mouth}, then release`,
       summary:`Hold ${mouth} for about ${num(fullChargeSeconds + holdThresholdSeconds, 1)} seconds from the first press. Your jaws open after ${holdThresholdSeconds} s, slowing you by ${pct(1 - cerato.speedMultiplier)} until you release. Damage and bacteria peak ${fullChargeSeconds} s after opening. Holding past ${cerato.extraStaminaAfterSeconds} s costs extra stamina.`,
       facts:[
-        {label:'Full charge', value:`${fullChargeSeconds} s`},
+        {label:'From first press', value:`${num(fullChargeSeconds + holdThresholdSeconds, 1)} s`},
+        {label:'Once jaws open', value:`${fullChargeSeconds} s`},
         {label:'Full damage', value:`${cerato.fullDamageMultiplier}×${bite == null ? '' : ' · ' + num(bite * cerato.fullDamageMultiplier, 4) + ' HP'}`},
         ...(speed == null ? [] : [{label:'Sprint while charging', value:num(speed * cerato.speedMultiplier, 2) + ' km/h'}]),
       ],
     },
     {
-      name:'Manual vomit', control:unlock ?? 'Near a carcass',
-      summary:`Aim at a fresh carcass to speed up decay. Tap ${mouth} ${manual.taps} times within ${manual.windowSeconds} s, each tap under ${holdThresholdSeconds} s. You vomit ${manual.delaySeconds} s after the third tap and lose ${pct(manual.foodAndWaterCostFraction)} of your current food and water without getting vomit sickness.`,
+      name:'Manual vomit', control:tooSmall ? 'Too small at this growth' : 'Near a carcass',
+      summary:(tooSmall ? sizeRequirement + ' ' : '') +
+        `Aim at a fresh carcass to speed up decay. Tap ${mouth} ${manual.taps} times within ${manual.windowSeconds} s, each tap under ${holdThresholdSeconds} s. You vomit ${manual.delaySeconds} s after the third tap and lose ${pct(manual.foodAndWaterCostFraction)} of your current food and water without getting vomit sickness.`,
       facts:[
-        {label:'Minimum food', value:`${manual.minimumFoodUnits} units`},
+        tooSmall ? {label:'Minimum weight', value:num(minimumWeight, 1) + ' kg'} : {label:'Minimum food', value:minimumFood},
         {label:'Cooldown', value:`${manual.cooldownSeconds} s`},
       ],
+      details:{title:'How much food do I need?', paragraphs:[
+        `You need at least ${manual.minimumFoodUnits} food units. Your stomach holds ${manual.foodUnitsPerKg} units per kilogram, so the percentage you need drops as you grow.`,
+        ...(capacity == null ? [] : [`At ${num(weight, 2)} kg, a full stomach holds ${num(capacity, 2)} units.`]),
+        ...(tooSmall ? [] : [sizeRequirement]),
+      ]},
     },
   ];
 }
@@ -321,31 +344,91 @@ export function combatAbilities(specimen: Species, growth: number, state: State,
       summary:'Bites, lunges, crushes and pounces to the head reflect damage. Blocking in a spar reflects the full hit. Other ceratopsians and a Tyrannosaurus entering a spar are immune.',
       facts:[{label:'Reflection while blocking', value:'1×'}]});
   }
-  if ([...equipped].some(name => name.startsWith('GA_SparringFlip'))) {
-    abilities.push({name:'Sparring flip', control:key.PrimaryAttack, summary:'Attempt to flip your opponent while you are locked together in a spar.'});
+  const flip = [...equipped].find(name => name.startsWith('GA_SparringFlip'));
+  if (flip) {
+    abilities.push({name:'Sparring flip', control:key.PrimaryAttack,
+      summary:'Attempt to flip your opponent while locked together in a spar. If you’re pushing, wait at least 2 seconds before trying to flip.',
+      facts:endTiming(flip)});
   }
-  if (grants.Buck?.some(name => name.startsWith('GA_PounceStruggle'))) {
+  const buck = grants.Buck?.find(name => name.startsWith('GA_PounceStruggle'));
+  if (buck) {
     const schedules: Record<string, number[] | undefined> = capture.buckTimes;
-    const times = schedules[grants.Buck[0]];
+    const damage: Record<string, number | undefined> = capture.buckDamage;
+    const times = schedules[buck];
     abilities.push({name:'Buck off a pouncer', control:key.Buck,
       summary:'When a pouncer latches onto you, buck to wear down its stamina and shake it loose.',
-      facts:cooldownFacts(grants.Buck),
+      facts:[...cooldownFacts([buck]), {label:'Base stamina damage',value:num(damage[buck], 2)}],
       details:times && {title:'When does each buck take effect?', paragraphs:[
         `From the start of the animation, ${specimen.name} makes ${times.length} attempts at ${times.map(t => num(t, 2) + ' s').join(', ')}. The last attempt is separate from the cooldown. Detaching early ends the sequence.`,
+        'Base stamina damage lets you compare buck strength between species. Multiplying it by the number of attempts won’t tell you how much stamina the pouncer loses.',
       ]},
     });
   }
-  if (equipped.has('GA_FootprintScent') && equipped.has('TIGameplayAbilityToggleFootprintScent')) {
-    abilities.push({name:'Track footprints', control:`${key.Scent} to scent, ${key.TogglePrints} to toggle tracks`,
-      summary:'Stand still to pick up tracks from farther away. Moving shortens your search range.',
-      facts:[{label:'Standing still',value:'20 m'}, {label:'Moving',value:'15 m'}, {label:'Refresh',value:'0.2 s'}]});
+  const scents: Record<string, {linger:number; swimming:boolean} | undefined> = capture.scent;
+  const scent = grants.Scent?.map(name => scents[name]).find(Boolean);
+  if (scent) {
+    const footprints = equipped.has('GA_FootprintScent') && equipped.has('TIGameplayAbilityToggleFootprintScent');
+    abilities.push({name:'Scent', control:`Hold ${key.Scent}`,
+      summary:'Stand still to pick up scents from farther away. Hold until you reach full range.' +
+        (scent.swimming ? ' You can also scent while swimming.' : ''),
+      facts:[{label:'Full range after',value:'10 s'}, {label:'Scents linger for',value:num(scent.linger, 2) + ' s'},
+        {label:'Standing still',value:'400 m'}, {label:'Moving',value:'150 m'}],
+      details:footprints ? {title:'Track footprints', paragraphs:[
+        `Press ${key.TogglePrints} to toggle tracks. Footprints have a shorter detection range of 20 m while standing still and 15 m while moving. The search refreshes every 0.2 seconds.`,
+      ]} : undefined});
   }
   return abilities;
 }
 
-type AttackGuide = {control?: string; facts: Fact[]; timing?: Fact[]; limits?: Fact[]; conditions?: string[]};
+type AttackGuide = {control?: string; facts: Fact[]; timing?: Fact[]; end?: Fact[]; movement?: Fact[]; limits?: Fact[]; conditions?: string[]};
 const windows: Record<string, Record<string, number[]> | undefined> = capture.hitChecks;
+const endDelays: Record<string, Record<string, number> | undefined> = capture.delays;
+const durations: Record<string, Record<string, number> | undefined> = capture.movement;
+const costs: Record<string, string[] | undefined> = capture.attackCosts;
+const stamina: Record<string, Record<string, number> | undefined> = capture.stamina;
+const fractures: Record<string, {base?:number;curve?:string} | undefined> = capture.fractures;
 const ratios: Record<string, {knockdown:number; stagger?:number} | undefined> = impact.limits;
+
+// One ability can spend different amounts depending on which attack was
+// triggered. A scheduled damage tick must never inherit a new activation cost.
+function staminaFacts(id:string, name:string, move:SpeciesAttack): Fact[] {
+  const pool = stamina[id];
+  if (!pool || move.unit === 'tick') return [];
+  if (name === 'GA_Lunge') return [
+    {label:'Land launch',value:'15% stamina'}, {label:'Water launch',value:'5% stamina'},
+  ];
+  const row = move.row;
+  let [cost, swim] = costs[name] ?? [];
+  if (name === 'GA_Bite_Herrerasaurus' && row?.startsWith('Damage.Drop')) cost = 'Drop';
+  if (row === 'Damage.PowerSwing') cost = 'PowerSwing';
+  if (row === 'Damage.PowerSwingRunning') cost = 'PowerSwingSprinting';
+  if (name === 'GA_PounceLatchAttack1') cost = 'Bite.Latch.Primary';
+  if (name === 'GA_PounceLatchAttack2') cost = 'Bite.Latch.Secondary';
+  if (name === 'GA_TyrannosaurusMuzzleSwingHold') cost = 'MuzzleSwingHold';
+  if (pool[cost] == null) return [];
+  const fact = (label:string, key:string) => ({label, value:num(pool[key], 2) + '%'});
+  if (pool[swim] != null) return [fact('Stamina on land',cost),fact('Stamina in water',swim)];
+  const label = cost === 'Stomp' ? 'Stamina for both impacts' :
+    cost === 'KickStationary' ? 'Stamina standing still' : 'Base stamina cost';
+  return [fact(label, cost)];
+}
+
+function actionTiming(id:string, name:string, move:SpeciesAttack): Fact[] {
+  if (move.id === 'cerato-charged-bite') return [{label:'Full charge from press', value:num(cerato.holdThresholdSeconds + cerato.fullChargeSeconds, 2) + ' s'}];
+  if (name === 'GA_ChargeHeadbutt') return [{label:'Time to prime',value:'2.5 s'}];
+  if (move.row === 'Damage.PowerSwing' || move.row === 'Damage.PowerSwingRunning')
+    return [{label:'Charge time',value:id === 'stegosaurus' ? '0.5 s' : '1 s'}];
+  if (name === 'GA_MaiasauraStamp' && move.row === 'Damage.StampStationary')
+    return [{label:'Movement duration', value:'0.4 s'}];
+  if (name === 'GA_TyrannosaurusMuzzleSwingHold') return [{label:'Movement duration',value:'1.15 s'}];
+  if (name === 'GA_BaryonyxDefensiveLunge') return [{label:'Lunge movement',value:'0.5 s'}];
+  if (name === 'GA_GallimimusKickLeft' || name === 'GA_GallimimusKickRight')
+    return [{label:'Movement delay',value:'0.5 s'}];
+  if (name === 'GA_AllosaurusSwipe') return [{label:'Hold while running',value:'0.2 s'}];
+  if (name === 'GA_DirectionalHypsilophodonSpit') return [{label:'Food cost',value:'10%'},{label:'Blindness',value:'Up to 15 s'}];
+  if (name === 'GA_Lunge') return [{label:'Launch time',value:'0.9 s'}];
+  return [];
+}
 
 function targetWeights(ability: string, weight: number | null | undefined): Fact[] | undefined {
   const ratio = ratios[ability];
@@ -359,6 +442,17 @@ function targetWeights(ability: string, weight: number | null | undefined): Fact
 const directions = [
   ['F','Forward'], ['45','45°'], ['90','Side'], ['135','135°'], ['180','Behind'],
 ] as const;
+
+function directionTimes(values?:Record<string,number>) {
+  if (!values) return;
+  return directions.flatMap(([key,label]) => values[key] ? [{label,value:num(values[key], 4) + ' s'}] : []);
+}
+
+function endTiming(name:string): Fact[] | undefined {
+  const delays = endDelays[name];
+  if (delays?.all) return [{label:'End delay',value:num(delays.all, 3) + ' s'}];
+  return directionTimes(delays);
+}
 
 function hitTiming(name: string): Fact[] | undefined {
   const checks = windows[name];
@@ -388,9 +482,34 @@ export function attackInputs(id: string, move: SpeciesAttack, weight?: number | 
   const conditions: string[] = [];
   if (abilities.every(name => capture.zeroStamina.includes(name))) conditions.push('You can use this attack at zero stamina.');
   if (abilities.every(name => capture.needsHealthyLegs.includes(name))) conditions.push('A leg fracture prevents this attack.');
-  const control = move.abilities.includes('GA_Charge') ? 'LMB while charging' : boundControl(grants, abilities);
+  let control = move.abilities.includes('GA_Charge') ? 'LMB while charging' : boundControl(grants, abilities);
   const single = abilities.length === 1 ? abilities[0] : undefined;
-  return {control, facts:cooldownFacts(abilities), conditions,
+  if (move.id === 'cerato-charged-bite') {
+    control = 'Hold RMB, then release';
+    conditions.push('Opening your jaws slows you by 10%. Holding them open beyond 6 seconds costs extra stamina.');
+  }
+  if (single === 'GA_DirectionalHypsilophodonSpit') control = 'Release LMB to spit';
+  if (single === 'GA_DirectionalStegosaurusTail') conditions.push('This strike ignores reflected damage.');
+  if (single === 'GA_Bite_Diablo' || single === 'GA_DirectionalDiabloceratopsAttack') conditions.push('This attack can impale prey.');
+  if (single === 'GA_DirectionalBaryonyxBiteSwimming' || single === 'GA_DirectionalBaryonyxBiteUnderwater')
+    conditions.push('You can use this strike at a sprint in water.');
+  if (single === 'GA_BiteTyrannosaurus') conditions.push('You can’t use this bite in mud.');
+  if (equipped.has('GA_SignalHoldVocalKey_Tyranossaurus') && control)
+    conditions.push('Release the vocal key before using a primary or secondary attack.');
+  if (move.row === 'Damage.PowerSwing' || move.row === 'Damage.PowerSwingRunning') control = 'Hold RMB, then press LMB';
+  if (single === 'GA_MaiasauraStomp') conditions.push('One stomp can hit twice. The stamina cost covers both impacts.');
+  const facts = single ? [...actionTiming(id, single, move), ...staminaFacts(id, single, move)] : [];
+  const fracture = single && fractures[single];
+  if (fracture) {
+    conditions.push('This attack can cause a fracture on a qualifying hit.');
+    if (fracture.base != null) {
+      facts.push({label:'Base fracture strength',value:num(fracture.base, 2) + '×'});
+      if (fracture.curve) conditions.push('The game scales fracture strength further. The multiplier describes the strength of the effect, not the odds of a fracture.');
+    }
+  }
+  return {control, facts:[...cooldownFacts(abilities), ...facts], conditions,
     timing:single ? hitTiming(single) : undefined,
+    end:single ? endTiming(single) : undefined,
+    movement:single ? directionTimes(durations[single]) : undefined,
     limits:single ? targetWeights(single, weight) : undefined};
 }

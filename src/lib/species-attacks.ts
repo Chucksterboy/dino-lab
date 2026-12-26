@@ -2,6 +2,7 @@ import { getSample } from '../data';
 import type { Sample, Species, State } from '../data/types';
 import { moves, speciesMoves, variants } from '../data/attack-guide';
 import effectsCapture from '../data/raw/native-attack-effects.json';
+import cerato from '../data/raw/native-ceratosaurus.json';
 import sharpening from '../data/raw/native-claw-sharpening.json';
 import { mechanicDamage } from './calculations';
 import { incomingDamageMultiplier } from './nativeCombat';
@@ -19,6 +20,7 @@ const biteAbilities: Record<string, string | undefined> = effectsCapture.baseBit
 
 export type SpeciesAttack = {
   id: string;
+  row?: string;
   name: string;
   summary: string;
   unit: 'hit' | 'tick' | 'impact';
@@ -112,7 +114,7 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
     const move = specific ?? moves[row];
     if (specific?.ability) abilities = [specific.ability];
     const entry: SpeciesAttack = {
-      id, name: move?.name ?? name, summary: move?.summary ?? 'One contact with the selected attack.',
+      id, row, name: move?.name ?? name, summary: move?.summary ?? 'One contact with the selected attack.',
       damage: damage * defense, unit: move?.unit ?? 'hit', directional: abilities.some(ability => ability.startsWith('GA_Directional')), biteRatio, abilities,
       bleed: sharedBleed(abilities, row),
     };
@@ -122,6 +124,14 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
 
   const primary = biteAbilities[specimen.id];
   addRow('bite', 'Damage.Bite', 'Bite', bite, primary ? [primary] : [], specimen.kind === 'playable' ? 1 : undefined);
+  // Charging modifies the existing bite. Reuse its wound and adjusted damage
+  // so the target's defense and the attacker's injuries are applied only once.
+  const normal = byRow.get('Damage.Bite');
+  if (normal && specimen.id === cerato.species && primary === cerato.biteAbility && growth >= cerato.hatchlingEndPercent) {
+    options.push({...normal, id:'cerato-charged-bite', name:'Fully charged bite',
+      damage:normal.damage * cerato.fullDamageMultiplier, biteRatio:cerato.fullDamageMultiplier,
+      summary:`Hold RMB for about ${cerato.holdThresholdSeconds + cerato.fullChargeSeconds} seconds, then release. Each hit assumes a full charge. Bacteria and vomiting are separate from HP damage.`});
+  }
   for (const mechanic of specimen.mechanics) {
     const row = mechanic.raw['Balance row'];
     if (!row || byRow.has(row) || mechanic.minGrowth > growth) continue;
@@ -137,7 +147,7 @@ export function speciesAttacks(specimen: Species, growth: number, bite: number |
       ? {normal:shared.damage, sharpened:shared.damage * (1 + sharpening.bonusFraction)} : undefined;
     const multiplier = sharpenedClaws && clawDamage ? 1 + sharpening.bonusFraction : 1;
     options.push({
-      id: variant.ability, name: variant.name, summary: variant.summary, unit: variant.unit ?? 'hit',
+      id: variant.ability, row:variant.row, name: variant.name, summary: variant.summary, unit: variant.unit ?? 'hit',
       damage: shared.damage * multiplier, clawDamage,
       biteRatio: shared.biteRatio == null ? undefined : shared.biteRatio * multiplier,
       abilities:[variant.ability],

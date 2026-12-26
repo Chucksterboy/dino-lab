@@ -5,7 +5,7 @@ import type { Sample, Species, State } from '../data';
 import { dietOf, num } from '../lib/ui';
 import { biteStrengthMultiplier } from '../lib/calculations';
 import { speciesAttacks } from '../lib/species-attacks';
-import { AttackBleed, attackAmount, BleedingGuide, ClawToggle } from './SpeciesAttacks';
+import { ArenaAttackGuide, AttackBleed, attackAmount, BleedingGuide, ClawToggle } from './SpeciesAttacks';
 import { healthAfterBleeding, LOCKED_BLEED_FRACTION } from '../lib/bleeding';
 import { AgeControl } from './AgeControl';
 import { arenaSample, combatEstimate, initialConditions } from '../lib/nativeCombat';
@@ -84,16 +84,16 @@ function profile(specimen:Species,growth:number,state:State,selected:string,heal
 
 const ceratopsians=new Set(['triceratops','diabloceratops']);
 
-function AttackSelector({label,id,options,selected,onSelect,attacker,target,targetHealth,defeated,children}:{
+function AttackSelector({label,id,options,selected,onSelect,attacker,weight,target,targetHealth,defeated,children}:{
  label:string;id:string;options:ReturnType<typeof profile>['options'];selected?:string;onSelect:(id:string)=>void;
- attacker:Species;target:Species;targetHealth:number;defeated:boolean;children?:React.ReactNode;
+ attacker:Species;weight?:number|null;target:Species;targetHealth:number;defeated:boolean;children?:React.ReactNode;
 }){
  const move=options.find(option=>option.id===selected);
  const canReflect=move&&ceratopsians.has(target.id)&&!ceratopsians.has(attacker.id)
   &&!move.bypassCombatMutations&&move.unit==='hit'&&/bite|lunge|crush|pounce/i.test(move.name);
  return <div><label htmlFor={id}>{label}</label><select id={id} disabled={defeated} title="Damage reflects growth, injuries and age, before mutations." value={selected??''} onChange={e=>onSelect(e.target.value)}>
   {options.length?options.map(a=><option key={a.id} value={a.id}>{a.name} · {attackAmount(a)}</option>):<option value="">{defeated?'No health left':'No attack data'}</option>}
- </select>{children}{move&&<><p className="arena-move-summary">{move.summary}</p><AttackBleed move={move} targetHealth={targetHealth}/></>}
+ </select>{children}{move&&<><p className="arena-move-summary">{move.summary}</p><AttackBleed move={move} targetHealth={targetHealth}/><ArenaAttackGuide id={attacker.id} move={move} weight={weight}/></>}
  {canReflect&&<p className="arena-blood-hint">{target.name} reflects hits to the head, up to 1× when blocking in a spar.
    {attacker.id==='tyrannosaurus'&&' Tyrannosaurus ignores reflection when entering a spar.'} Estimates assume body hits.</p>}
  </div>;
@@ -155,11 +155,11 @@ export function CombatArena({specimen:initialSpecimen=combatSpecies[0],growth:in
    {(yourAge>0||targetAge>0)&&<p className="arena-mutation-note">Damage accounts for attack power and the opponent’s defense at the selected age.</p>}
    {(outgoing.modeled||incoming.modeled)&&<p className="arena-mutation-note">The menus show damage before mutations. The results include their effects.</p>}
    <div className="arena-attack-selectors">
-    <AttackSelector label="Your attack" id="attack" options={yours.options} selected={yours.attack?.id} onSelect={setAttackId} attacker={specimen} target={target} targetHealth={theirs.remaining.percent} defeated={yours.remaining.hp===0}>
+    <AttackSelector label="Your attack" id="attack" weight={yours.weight} options={yours.options} selected={yours.attack?.id} onSelect={setAttackId} attacker={specimen} target={target} targetHealth={theirs.remaining.percent} defeated={yours.remaining.hp===0}>
       <ClawToggle label="Your sharpened claws" attacks={yours.options} checked={yourConditions.sharpenedClaws}
         onChange={sharpenedClaws=>setYourConditions({...yourConditions,sharpenedClaws})}/>
     </AttackSelector>
-    <AttackSelector label="Their attack" id="incoming-attack" options={theirs.options} selected={theirs.attack?.id} onSelect={setIncomingId} attacker={target} target={specimen} targetHealth={yours.remaining.percent} defeated={theirs.remaining.hp===0}>
+    <AttackSelector label="Their attack" id="incoming-attack" weight={theirs.weight} options={theirs.options} selected={theirs.attack?.id} onSelect={setIncomingId} attacker={target} target={specimen} targetHealth={yours.remaining.percent} defeated={theirs.remaining.hp===0}>
       <ClawToggle label="Target sharpened claws" attacks={theirs.options} checked={targetConditions.sharpenedClaws}
         onChange={sharpenedClaws=>setTargetConditions({...targetConditions,sharpenedClaws})}/>
     </AttackSelector>

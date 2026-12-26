@@ -59,12 +59,62 @@ function MoveFacts({facts}: {facts?: {label:string; value:string}[]}) {
   )}</dl>;
 }
 
+function AttackDetails({move,guide}: {move:SpeciesAttack;guide:ReturnType<typeof attackInputs>}) {
+  const {timing,movement,end,limits,conditions} = guide;
+  const columns = [
+    {label:'Contact', facts:timing}, {label:'Movement', facts:movement}, {label:'End delay', facts:end},
+  ].filter(column => column.facts?.length);
+  const angles = [...new Set(columns.flatMap(column => column.facts?.map(fact => fact.label) ?? []))];
+  const compare = columns.length > 1 && angles.length > 1 && end?.[0].label !== 'End delay';
+  return <>
+    {timing && <>
+      <p>{move.abilities?.includes('GA_DirectionalHypsilophodonSpit')
+        ? 'Time from the start of the animation to release. Travel time depends on distance.'
+        : 'When the attack checks for contact after the animation starts. A range can still deal just one hit.'}</p>
+      {!compare && <MoveFacts facts={timing}/>}
+    </>}
+    {movement && <>
+      <p>Movement shows how long the attack moves your dinosaur.</p>
+      {!compare && <MoveFacts facts={movement}/>}
+    </>}
+    {end && <p>The end delay is separate from the cooldown. Don’t add it to the contact time.</p>}
+    {end && !compare && <MoveFacts facts={end}/>}
+    {compare && <div className="attack-times">
+      <table aria-label={move.name + ' timing by direction'}>
+        <thead><tr><th scope="col">Aim</th>{columns.map(c => <th key={c.label} scope="col">{c.label}</th>)}</tr></thead>
+        <tbody>{angles.map(angle => <tr key={angle}>
+          <th scope="row">{angle}</th>
+          {columns.map(c => <td key={c.label}>{c.facts?.find(fact => fact.label === angle)?.value ?? '—'}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>}
+    {limits && <>
+      <p>Base target weight limits at your current weight. Resistance and the way you land the hit can change the outcome.</p>
+      <MoveFacts facts={limits}/>
+    </>}
+    {!!conditions?.length && <p>{conditions.join(' ')}</p>}
+  </>;
+}
+
+export function ArenaAttackGuide({id,move,weight}: {id:string; move:SpeciesAttack; weight?:number|null}) {
+  const guide = attackInputs(id,move,weight);
+  const {control,facts,timing,end,movement,limits,conditions} = guide;
+  if (!facts.length && !timing && !end && !movement && !limits && !conditions?.length) return null;
+  return <details className="arena-attack-guide">
+    <summary>Attack details</summary>
+    {control && <span className="capability-control">{control}</span>}
+    <MoveFacts facts={facts}/>
+    <AttackDetails move={move} guide={guide}/>
+  </details>;
+}
+
 export function SpeciesAttacks({specimen, growth, state, bite, ageMinutes=0}: {specimen: Species; growth: number; state: State; bite: number | null; ageMinutes?:number}) {
   const [sharpened,setSharpened] = usePageState('sharpened', false);
   const base = getSample(specimen, growth, state);
   const sample = base && agedSample(specimen, base, ageMinutes);
   const attacks = speciesAttacks(specimen, growth, bite, state, undefined, sample, sharpened);
   const abilities = combatAbilities(specimen, growth, state, sample);
+  const linked = new Map(attacks.filter(m => abilities.some(a => a.attackId === m.id)).map(m => [m.id,m]));
   return <section className="panel species-attacks" aria-label={specimen.name + ' capabilities'}>
     {specimen.kind === 'playable' && <BleedingGuide/>}
     <ClawToggle attacks={attacks} checked={sharpened} onChange={setSharpened}/>
@@ -73,32 +123,24 @@ export function SpeciesAttacks({specimen, growth, state, bite, ageMinutes=0}: {s
         <div className="species-attack-title"><h3>{move.name}</h3></div>
         {move.control && <span className="capability-control">{move.control}</span>}
         <p>{move.summary}</p>
+        {move.attackId && linked.has(move.attackId) && <AttackBleed move={linked.get(move.attackId)!}/>}
         <MoveFacts facts={move.facts}/>
         {move.details && <details>
           <summary>{move.details.title}</summary>
           {move.details.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         </details>}
       </article>)}
-      {attacks.map(move => {
-        const {control, facts, timing, limits, conditions} = attackInputs(specimen.id, move, sample?.values.weight);
+      {attacks.filter(move => !linked.has(move.id)).map(move => {
+        const guide = attackInputs(specimen.id, move, sample?.values.weight);
+        const {control, facts, timing, end, movement, limits} = guide;
         return <article key={move.id} className="species-attack-card" data-move-type="damage">
         <div className="species-attack-title"><h3>{move.name}</h3><strong>{attackAmount(move)}</strong></div>
         {control && <span className="capability-control">{control}</span>}
         <p>{move.summary}</p>
         <AttackBleed move={move}/>
         <MoveFacts facts={facts}/>
-        <details><summary>{timing ? 'Damage and timing' : limits ? 'Damage and weight limits' : 'Damage details'}</summary>
-          {timing && <>
-            <p>{move.abilities?.includes('GA_DirectionalHypsilophodonSpit')
-              ? 'Time from the start of the animation to the spit release. Travel time depends on distance.'
-              : 'Times show when the attack checks for contact after the animation starts. A range can still deal just one hit.'}</p>
-            <MoveFacts facts={timing}/>
-          </>}
-          {limits && <>
-            <p>Base target weight limits at your current weight. Resistance and the way you land the hit can change the outcome.</p>
-            <MoveFacts facts={limits}/>
-          </>}
-          {!!conditions?.length && <p>{conditions.join(' ')}</p>}
+        <details><summary>{timing || end || movement ? 'Damage and timing' : limits ? 'Damage and weight limits' : 'Damage details'}</summary>
+          <AttackDetails move={move} guide={guide}/>
           <p>{move.detail ? move.detail+' Assumes a target defense power of 1.' : move.biteRatio == null ? 'Damage is fixed.'
             : move.biteRatio===1 ? 'Damage equals bite force at full health.'
             : `Each ${move.unit} deals ${num(move.biteRatio, 4)}× your bite force at full health.`}</p>
