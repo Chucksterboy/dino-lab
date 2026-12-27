@@ -95,6 +95,14 @@ Generate an original material atlas for a high-resolution hand-built digital isl
 
 </details>
 
+## Gastroliths
+
+In build 27525491, grazing checks the physical surface under the dinosaur. `PM_Gravel` maps to surface 19. Each landscape collision section has a local table of physical materials and a 254 × 254 grid of indices. Only 258 of the 1,024 sections use gravel. The resulting 1,122,985 cells are ground samples, not separate pickups.
+
+Run `CaptureGastroliths(provider, captureDirectory)` from `capture-gastroliths.csx` in the survey host, then run `python tools/map/gastroliths.py <capture> public/map` after generating the shoreline and both surface rasters. The generator checks each cell centre for dry land and uses the rock and structure rasters to exclude covered ground. This is a visibility estimate. Overhangs can hide usable ground, and the in-game interaction prompt determines whether a spot works.
+
+The detailed layer follows 511,355 exposed 1.5 m cells. The two smaller scales group nearby cells for visibility. All three use the same atlas origin, include the 32-cell margin, and preserve holes in the highlighted areas. The map loads these outlines only when the layer is enabled.
+
 ## AI spawn areas
 
 The AI Spawns filter uses a separate survey of the 53 Gateway `BP_AIZoneManager_C` actors in build 27525491. The map pairs each manager with its own scene root and referenced `ZoneBoundarySpline`. Match each entry in `SpawnerSetup` to the character package and class by their name-map indices. Check that the class agrees with the package name. The generic reader in this build reports incorrect object references for soft class paths. The 100 entries have empty targeted-location arrays. Deduplicate repeated species within a zone, including the duplicate goat configuration. Group the three Psittacosaurus variants under one filter.

@@ -4,10 +4,10 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.52](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.52)** for Windows.
+Download **[Dino Lab 0.1.53](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.53)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.52/Dino-Lab-0.1.52-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.52/Dino-Lab-0.1.52-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.53/Dino-Lab-0.1.53-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.53/Dino-Lab-0.1.53-Windows-Portable.exe)**
 
 ## Features
 
@@ -22,6 +22,7 @@ Download **[Dino Lab 0.1.52](https://github.com/Chucksterboy/dino-lab/releases/t
 - See a unique idle animation for each playable species in the library, profiles and Combat Arena. Reduced Motion keeps portraits still. Save favorites and comparison setups locally.
 - Explore Gateway offline in **Map**. The whole-island view shows the surveyed forests, rocks, buildings and waterways as soon as the map opens. Paste Asset Location coordinates for yourself and a friend to place two saved pins, measure their distance and zoom in to inspect the scenery.
 - Switch Migration Zones, Patrol Zones and Sanctuaries on individually on the left of the map. Zoom in to see named lakes, bridges and tunnel entrances.
+- Turn on **Gastroliths** to find exposed gravel across Gateway. Zoom in for a closer look and check for the forage prompt in game.
 - Open **Spawn locations** below the zone switches and choose a dinosaur. Click a numbered area to zoom in or collapse the panel to keep the outlines visible. Baryonyx has eight spawn areas and an optional layer for possible claw sharpening trees.
 
 Use the side buttons on your mouse or **Alt + Left** and **Alt + Right** to go back and forward between tabs, species profiles and sections. **Ctrl + K** opens species search.

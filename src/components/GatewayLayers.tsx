@@ -1,14 +1,15 @@
 import { memo } from 'react';
 import landmarks from '../data/gateway-landmarks.json';
 import zones from '../data/gateway-zones.json';
-import type { MapCamera, PinSet } from '../lib/gateway-map';
+import { MAP_EDGE, type MapCamera, type PinSet } from '../lib/gateway-map';
+import { GRAVEL_CELL_CM, gravelPath, type GravelSurvey } from '../lib/gateway-gastroliths';
 import type { AiZone } from '../lib/gateway-ai';
 import type { SpawnArea } from '../lib/gateway-spawns';
 import { treeNames, treePaths } from '../lib/gateway-trees';
 
 const titles = { migration: 'Migration zones', patrol: 'Patrol zones', sanctuary: 'Sanctuaries' };
 type Layer = keyof typeof titles;
-export type MapLayers = Record<Layer, boolean> & { sharpening?: boolean };
+export type MapLayers = Record<Layer, boolean> & { sharpening?: boolean; gastroliths?: boolean };
 const kinds = Object.keys(titles) as Layer[];
 const key = 'dinolab-gateway-zones-v1';
 
@@ -22,6 +23,7 @@ export function readLayers(): MapLayers {
     patrol: saved?.patrol === true,
     sanctuary: saved?.sanctuary === true,
     sharpening: saved?.sharpening === true,
+    gastroliths: saved?.gastroliths === true,
   };
 }
 
@@ -39,6 +41,14 @@ export function ZoneControls({ layers, toggle }: { layers: MapLayers; toggle: (k
           {titles[kind]}
         </label>
       ))}
+      <label className="gateway-layer-switch gastroliths" title="Exposed gravel where you can forage for gastroliths">
+        <input type="checkbox" checked={!!layers.gastroliths} onChange={() => toggle('gastroliths')} />
+        <span className="gateway-switch-track" aria-hidden="true" />
+        Gastroliths
+      </label>
+      {layers.gastroliths && <small className="gateway-gravel-tip">
+        Forage on the highlighted gravel. Move at least 10 m between bites.
+      </small>}
       <label className="gateway-layer-switch sharpening" title="Possible trees for Baryonyx to sharpen its claws">
         <input type="checkbox" checked={!!layers.sharpening} onChange={() => toggle('sharpening')} />
         <span className="gateway-switch-track" aria-hidden="true" />
@@ -78,6 +88,21 @@ const ZoneShapes = memo(function ZoneShapes({ layers, x, y, halfWidth, halfHeigh
   ));
 });
 
+const GravelAreas = memo(function GravelAreas({ survey, x, y, halfWidth, halfHeight, scale }: {
+  survey: GravelSurvey; x: number; y: number; halfWidth: number; halfHeight: number; scale: number;
+}) {
+  const d = gravelPath(survey, x, y, halfWidth, halfHeight, scale);
+  if (!d) return null;
+  const overview = scale * GRAVEL_CELL_CM < .65;
+  return <g data-zone-layer="gastroliths" className="gateway-gravel"
+    transform={`translate(${-MAP_EDGE} ${-MAP_EDGE}) scale(${GRAVEL_CELL_CM})`} strokeLinejoin="round">
+    <path d={d} fill="none" stroke="#351920" strokeOpacity=".85" strokeWidth={overview ? 3.5 : 2.8}
+      vectorEffect="non-scaling-stroke" />
+    <path d={d} fillRule="evenodd" fill="currentColor" fillOpacity={overview ? .9 : .38}
+      stroke="currentColor" strokeWidth={overview ? 2 : 1.5} vectorEffect="non-scaling-stroke" />
+  </g>;
+});
+
 const TreeMarkers = memo(function TreeMarkers({ trees, x, y, halfWidth, halfHeight, scale }: {
   trees: DataView; x: number; y: number; halfWidth: number; halfHeight: number; scale: number;
 }) {
@@ -98,11 +123,12 @@ const AiShapes = memo(function AiShapes({areas}: {areas:AiZone[]}) {
   </g>;
 });
 
-export function GatewayLayers({ camera, scale, width, height, layers, pins, spawns=[], trees, aiAreas=[], numberAi=false }: {
+export function GatewayLayers({ camera, scale, width, height, layers, pins, spawns=[], trees, gravel, aiAreas=[], numberAi=false }: {
   aiAreas?: AiZone[]; numberAi?: boolean;
   camera: MapCamera; scale: number; width: number; height: number; layers: MapLayers; pins: PinSet;
   spawns?: SpawnArea[];
   trees?: DataView;
+  gravel?: GravelSurvey;
 }) {
   const markers = spawns.map((area,index)=>{
     const x=width/2+(area.x-camera.x)*scale, y=height/2+(area.y-camera.y)*scale;
@@ -141,7 +167,7 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
   const cx = Math.round(camera.x * scale / pad) * pad / scale;
   const cy = Math.round(camera.y * scale / pad) * pad / scale;
   return (<>
-    {(spawns.length>0 || aiAreas.length>0 || layers.sharpening || kinds.some((kind) => layers[kind])) && (
+    {(spawns.length>0 || aiAreas.length>0 || layers.sharpening || layers.gastroliths || kinds.some((kind) => layers[kind])) && (
       <svg className="gateway-zone-plane" width={width+2*pad} height={height+2*pad} aria-hidden="true"
         style={{transform: `translate3d(${(cx-camera.x)*scale-pad}px,${(cy-camera.y)*scale-pad}px,0)`}}>
         <g transform={`translate(${width/2+pad} ${height/2+pad}) scale(${scale}) translate(${-cx} ${-cy})`}>
@@ -151,6 +177,8 @@ export function GatewayLayers({ camera, scale, width, height, layers, pins, spaw
             {spawns.map(area=><polygon key={area.name} data-spawn={area.name}
               points={area.corners.map(p=>p.x+','+p.y).join(' ')} vectorEffect="non-scaling-stroke"/>)}
           </g>}
+          {layers.gastroliths && gravel && <GravelAreas survey={gravel} scale={scale} x={cx} y={cy}
+            halfWidth={(width/2+pad)/scale} halfHeight={(height/2+pad)/scale} />}
           {layers.sharpening && trees && <TreeMarkers trees={trees} scale={scale} x={cx} y={cy}
             halfWidth={(width/2+pad)/scale} halfHeight={(height/2+pad)/scale} />}
         </g>

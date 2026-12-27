@@ -18,6 +18,7 @@ import { aiSpawnsFor } from '../lib/gateway-ai';
 import { AiSpawnControls, SpawnControls } from './SpawnControls';
 import { fitSpawns, spawnsFor } from '../lib/gateway-spawns';
 import { loadTrees } from '../lib/gateway-trees';
+import { loadGastroliths } from '../lib/gateway-gastroliths';
 import './map.css';
 
 const PIN_KEY = 'dinolab-gateway-pins-v1';
@@ -149,6 +150,21 @@ function scaleBar(pixelsPerCm: number) {
   };
 }
 
+function useMapLayer<T>(enabled: boolean | undefined, load: (signal: AbortSignal) => Promise<T>, retry: number, onError: () => void) {
+  const [data, setData] = useState<T>();
+  useEffect(() => {
+    if (!enabled || data !== undefined) return;
+    const controller = new AbortController();
+    void load(controller.signal).then(value => {
+      if (!controller.signal.aborted) setData(value);
+    }).catch(() => {
+      if (!controller.signal.aborted) onError();
+    });
+    return () => controller.abort();
+  }, [enabled, data, load, retry, onError]);
+  return data;
+}
+
 export function MapView({ bindings = defaults }: { bindings?: Keybinds }) {
   const [pins, setPins] = useState<PinSet>(loadPins);
   const [layers, setLayers] = useState(readLayers);
@@ -166,15 +182,8 @@ export function MapView({ bindings = defaults }: { bindings?: Keybinds }) {
   live.current = { camera, size };
   const contacts = useRef(new Map<number, MapPoint>());
   const reportLayerError = useCallback(() => setAssetError(true), []);
-  const [trees, setTrees] = useState<DataView>();
-  useEffect(() => {
-    if (!layers.sharpening || trees) return;
-    const controller = new AbortController();
-    void loadTrees(controller.signal).then(setTrees).catch(() => {
-      if (!controller.signal.aborted) reportLayerError();
-    });
-    return () => controller.abort();
-  }, [layers.sharpening, trees, retry, reportLayerError]);
+  const trees = useMapLayer(layers.sharpening, loadTrees, retry, reportLayerError);
+  const gravel = useMapLayer(layers.gastroliths, loadGastroliths, retry, reportLayerError);
   useEffect(() => {
     const host = viewport.current;
     if (!host) return;
@@ -311,7 +320,7 @@ export function MapView({ bindings = defaults }: { bindings?: Keybinds }) {
             view={{ camera, ...size, spawnSpecies, pixelRatio: Math.min(window.devicePixelRatio || 1, 3) }}
             onError={reportLayerError}
           />
-          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} spawns={spawns} trees={trees}
+          <GatewayLayers camera={camera} scale={scale} {...size} layers={layers} pins={pins} spawns={spawns} trees={trees} gravel={gravel}
             aiAreas={ai.visible ? aiAreas : undefined} numberAi={ai.animal !== 'all'} />
           {owners.map((owner) => {
             const p = pins[owner];

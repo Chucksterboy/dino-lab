@@ -175,9 +175,12 @@
 .gateway-layer-switch.patrol, .gateway-zone.patrol { --zone: #ffb076; }
 .gateway-layer-switch.sanctuary, .gateway-zone.sanctuary { --zone: #b5ef79; }
 .gateway-layer-switch.sharpening { --zone: #ffabde; }
+.gateway-layer-switch.gastroliths, .gateway-gravel { --zone: #ff7565; }
+.gateway-gravel { color: var(--zone); }
+.gateway-gravel-tip { display: block; padding-bottom: 5px; }
 .gateway-tree-key { display: flex; flex-wrap: wrap; column-gap: 9px; row-gap: 3px; padding: 0 0 5px; font-size: 11px; }
 .gateway-tree-key span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: currentColor; }
-.gateway-tree-key small { font-size: 11px; line-height: 1.35; font-weight: 500; color: #c2d8cf; }
+.gateway-tree-key small, .gateway-gravel-tip { font-size: 11px; line-height: 1.35; font-weight: 500; color: #c2d8cf; }
 .gateway-tree-key .tree-0, .gateway-zone-plane .tree-0 { color: #ffabde; }
 .gateway-tree-key .tree-1, .gateway-zone-plane .tree-1 { color: #7af7f3; }
 .gateway-tree-key .tree-2, .gateway-zone-plane .tree-2 { color: #ffde75; }

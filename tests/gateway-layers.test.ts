@@ -3,7 +3,8 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { GatewayLayers, ZoneControls } from '../src/components/GatewayLayers.tsx';
+import { GatewayLayers, ZoneControls, persistLayers, readLayers } from '../src/components/GatewayLayers.tsx';
+import { GRAVEL_CELL_CM, gravelPath, type GravelSurvey } from '../src/lib/gateway-gastroliths';
 import places from '../src/data/gateway-landmarks.json';
 import zones from '../src/data/gateway-zones.json';
 import { MAP_EDGE, MAP_SPAN } from '../src/lib/gateway-map.ts';
@@ -16,7 +17,8 @@ const base = {width:800, height:600, camera:{...northBridge, zoom:64},
 
 test('zone switches independently select the native footprint for each area', () => {
   const controls=renderToStaticMarkup(createElement(ZoneControls,{layers:empty,toggle:()=>{}}));
-  assert.equal(controls.match(/type="checkbox"/g)?.length,4);
+  assert.equal(controls.match(/type="checkbox"/g)?.length,5);
+  assert.ok(controls.includes('Gastroliths'));
   assert.equal(new Set(zones.map(z=>z.id)).size,zones.length);
   for(const kind of ['migration','patrol','sanctuary'] as const){
     const current=zones.filter(z=>z.kind===kind);
@@ -27,6 +29,42 @@ test('zone switches independently select the native footprint for each area', ()
     assert.ok(svg.includes('data-zone-layer="'+kind+'"'));
     assert.equal(svg.match(/vector-effect="non-scaling-stroke"/g)?.length,current.length);
     assert.ok(current.every(z=>z.circle ? z.circle[2]>0 : z.polygon && z.polygon.length>=3));
+  }
+});
+
+test('gravel uses the native grid, clips distant patches and preserves small spots at overview zoom', () => {
+  const survey: GravelSurvey = JSON.parse(readFileSync(new URL('../public/map/gastroliths.json', import.meta.url), 'utf8'));
+  assert.equal(GRAVEL_CELL_CM * 8192, MAP_SPAN);
+  // A gravel quad on the northeast peninsula. Neighbouring rings merge at lower resolutions.
+  const x = 7018.5 * GRAVEL_CELL_CM - MAP_EDGE, y = 484.5 * GRAVEL_CELL_CM - MAP_EDGE;
+  for (const [scale, step] of [[.0005, 8], [.002, 4], [.02, 1]] as const) {
+    const visible = gravelPath(survey, x, y, 300, 300, scale);
+    const local = survey[step].find(([l,t,r,b]) => l <= 7018 && r > 7018 && t <= 484 && b > 484);
+    assert.ok(local && visible.includes(local[4]));
+    assert.equal(gravelPath(survey, -MAP_EDGE, -MAP_EDGE, 300, 300, scale), '');
+  }
+  const view = {...base, gravel:survey, camera:{x,y,zoom:64}};
+  assert.ok(!renderToStaticMarkup(createElement(GatewayLayers,view)).includes('data-zone-layer="gastroliths"'));
+  const enabled = renderToStaticMarkup(createElement(GatewayLayers,{...view,layers:{...empty,gastroliths:true}}));
+  assert.ok(enabled.includes('data-zone-layer="gastroliths"') && enabled.includes('M7018 484'));
+  assert.ok(enabled.includes('fill-rule="evenodd"'));
+  assert.ok(!enabled.includes('data-tree-layer'));
+});
+
+test('older map preferences start with gravel off and keep unrelated layers when toggled', () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  let stored = '{"migration":true,"sharpening":true}';
+  Object.defineProperty(globalThis, 'localStorage', { configurable:true, value:{
+    getItem: () => stored, setItem: (_key:string, value:string) => {stored=value;},
+  }});
+  try {
+    const before = readLayers();
+    assert.equal(before.gastroliths, false);
+    persistLayers({...before, gastroliths:true});
+    assert.deepEqual(readLayers(), {...empty, migration:true, sharpening:true, gastroliths:true});
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else Reflect.deleteProperty(globalThis, 'localStorage');
   }
 });
 
