@@ -13,6 +13,8 @@ import { SpeciesArtwork } from './SpeciesArtwork';
 import { SpeciesAttacks } from './SpeciesAttacks';
 import { AgeControl, AgingDetails } from './AgeControl';
 import { agedSample } from '../lib/aging';
+import { growthEstimate, loadGrowthSpeed, saveGrowthSpeed } from '../lib/growth';
+import { GrowthMultiplier, GrowthSummary } from './GrowthMultiplier';
 
 const tabs=['Overview','Movement','Survival','Capabilities'] as const;
 const stats = [
@@ -30,6 +32,7 @@ function GrowthNumber({value,min,onCommit}:{value:number,min:number,onCommit:(n:
 export function SpeciesPage({specimen,onBack,onSelect,favorite,onFavorite,onCompare}:{specimen:Species,onBack:()=>void,onSelect:(s:Species)=>void,favorite:boolean,onFavorite:()=>void,onCompare:()=>void}){
  const [growth,updateGrowth]=usePageState('growth', 75),[state,setState]=usePageState<State>('state', 'Prime'),[tab,setTab]=usePageSection(tabs),[metric,setMetric]=usePageState('metric', 'weight');
  const [ageMinutes,setAgeMinutes]=usePageState('ageMinutes', 0);
+ const [multiplier,setMultiplier]=useState(loadGrowthSpeed);
  const setGrowth=(next:number)=>{updateGrowth(next);setAgeMinutes(0);};
  const [gait,setGait]=usePageState('gait', 'sprint');
  const [showOther,setShowOther]=usePageState('showOther', true),[showMechanics,setShowMechanics]=usePageState('showMechanics', true),[showWildlife,setShowWildlife]=usePageState('showWildlife', false);
@@ -37,6 +40,7 @@ export function SpeciesPage({specimen,onBack,onSelect,favorite,onFavorite,onComp
  const sample=base && agedSample(specimen,base,ageMinutes);
  const actualGrowth=sample?.growth??growth;
  const playable=specimen.kind==='playable';
+ const estimate=playable && sample ? growthEstimate(specimen,sample,multiplier) : null;
  const value=(key:string)=>sample?.values[key]??null;
  const alternate=getSample(specimen,actualGrowth,state==='Prime'?'Frail':'Prime');
  const difference=weightDifferencePercent(value('weight'),alternate?.values.weight);
@@ -73,9 +77,13 @@ export function SpeciesPage({specimen,onBack,onSelect,favorite,onFavorite,onComp
    </div>
    <input className="growth-slider" aria-label={`${specimen.name} growth`} type="range" min={minimum} max="100" step="1" value={actualGrowth} onChange={e=>setGrowth(+e.target.value)}/>
    <div className="slider-stages"><span>{minimum}%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+   {estimate && <GrowthSummary estimate={estimate}/>}
    {actualGrowth===100&&<AgeControl specimen={specimen} state={state} minutes={ageMinutes} onChange={setAgeMinutes}/>}
   </section>}
-  <div className="workspace-tabs" role="tablist" aria-label="Species information">{tabs.map(t=><button role="tab" aria-selected={tab===t} className={tab===t?'active':''} key={t} onClick={()=>setTab(t)}>{t}</button>)}</div>
+  <div className="species-sections">
+   <div className="workspace-tabs" role="tablist" aria-label="Species information">{tabs.map(t=><button role="tab" aria-selected={tab===t} className={tab===t?'active':''} key={t} onClick={()=>setTab(t)}>{t}</button>)}</div>
+   {estimate && <GrowthMultiplier value={multiplier} onChange={speed=>{setMultiplier(speed);saveGrowthSpeed(speed);}}/>}
+  </div>
   <motion.div className="tab-content" key={tab} initial={{opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:.18}}>
    {tab==='Overview'&&<div className="panel-stack">
     <div className={playable?'stat-grid playable-stats':'stat-grid'}>
@@ -129,7 +137,7 @@ export function SpeciesPage({specimen,onBack,onSelect,favorite,onFavorite,onComp
      <GrowthChart specimen={specimen} metric={gait} growth={actualGrowth} state={state} onGrowth={setGrowth}/>
     </section>}
    </div>}
-   {tab==='Survival'&&<Survival specimen={specimen} growth={actualGrowth} state={state} ageMinutes={ageMinutes}/>}
+   {tab==='Survival'&&<Survival specimen={specimen} growth={actualGrowth} state={state} ageMinutes={ageMinutes} estimate={estimate}/>}
    {tab==='Capabilities'&&<SpeciesAttacks key={specimen.id} specimen={specimen} growth={actualGrowth} state={state} bite={value('bite')} ageMinutes={ageMinutes}/>}
   </motion.div>
  </div>;

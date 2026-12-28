@@ -2,14 +2,14 @@ import type { Sample, Species, State } from '../data/types';
 import times from '../data/raw/native-growth-times.json';
 import tuning from '../data/raw/native-aging.json';
 import { bloodLossStaminaMultiplier } from './bleeding';
+import { growthRecord } from './growth';
 
-const totals = new Map(times.records.map(item => [item.name, item.totalMinutes]));
 const costs = new Set(['staminaDrain', 'maximumSprintDuration', 'fastSwimDuration', 'slowSwimDuration', 'mudDuration']);
 
 /** Minutes after reaching 100%. Nutrition and growth boosts do not shorten the base used here. */
 export function ageTimeline(specimen: Species, state: State) {
-  const base = totals.get(specimen.name) ?? specimen.aliases.map(alias => totals.get(alias)).find(Boolean);
-  if (!base || specimen.kind !== 'playable') return null;
+  const base = growthRecord(specimen)?.totalMinutes;
+  if (!base) return null;
   const {plateauFraction, declineFraction} = state === 'Prime' ? times.aging.prime : times.aging.standard;
   const plateau = base * plateauFraction;
   const decline = Math.max(1, base * declineFraction);

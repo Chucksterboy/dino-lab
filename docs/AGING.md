@@ -4,6 +4,14 @@ These times start when growth reaches **100%**. They use the default settings fo
 
 Open a species profile, set growth to 100% and move the time slider to see the effects. The same control is available per dinosaur in Compare and Combat Arena. In Data table, choose **Aging after 100%** to sort by how long each species keeps full stats.
 
+## Growth before 100%
+
+In the Species library, set **Growth multiplier** below the Growth stage panel. Choose 1×, 1.25× or 2×, or enter a speed from 0.1× to 5×. The library remembers your choice for all playable dinosaurs on this device.
+
+Each quarter of the growth bar uses its own [stage duration](../src/data/raw/native-growth-times.json). The estimate assumes steady progress within each quarter at the selected speed. For example, Allosaurus takes 600 minutes to grow from 0% to 100%, including 220 minutes from 75% to 100%. At 1.25×, those times drop to 480 minutes and 176 minutes. At 2×, they drop to 300 minutes and 110 minutes. The aging times below stay the same.
+
+Food and water estimates cover the time from the selected growth to 100%. Dino Lab divides the remaining seconds by the base time to use 100 units, then multiplies by 100. **Survival** subtracts the reserves you enter to show how much more you need. The estimates assume the base drain rates throughout growth. They exclude diet bonuses, mutations and server changes to food or water use.
+
 ## How long each dinosaur keeps its stats
 
 **Decay starts** is the time spent at full stats. **Full decay** includes both that period and the gradual decline. Further aging leaves the listed modifiers at their final values.

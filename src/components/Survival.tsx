@@ -5,6 +5,7 @@ import type { Species, State } from '../data';
 import { sampleSprintDuration, survivalDuration, travelDistance } from '../lib/calculations';
 import { num } from '../lib/ui';
 import { agedSample, bloodAdjustedTime } from '../lib/aging';
+import type { GrowthEstimate } from '../lib/growth';
 import { BloodControl } from './BloodControl';
 import { healthAfterBleeding, BLEED_HP_FRACTION, MAX_WOUNDED_BLEED_BONUS, MAX_BLOOD_LOSS_STAMINA_MULTIPLIER } from '../lib/bleeding';
 
@@ -14,7 +15,7 @@ const recoveryRows = [
   ['Health', 'healthRest', 'healthStand'],
 ];
 
-export function Survival({specimen, growth, state, ageMinutes=0}: {specimen: Species; growth: number; state: State; ageMinutes?: number}) {
+export function Survival({specimen, growth, state, ageMinutes=0, estimate}: {specimen: Species; growth: number; state: State; ageMinutes?: number; estimate?: GrowthEstimate | null}) {
   const [food, setFood] = usePageState('food', 100);
   const [water, setWater] = usePageState('water', 100);
   const [bloodPercent, setBloodPercent] = usePageState('bloodPercent', 100);
@@ -28,21 +29,28 @@ export function Survival({specimen, growth, state, ageMinutes=0}: {specimen: Spe
   const loss = healthAfterBleeding(values.hp, 100, 100 - bloodPercent);
   const distance = travelDistance(values.sprint, sprint);
   const reserves = [
-    { name: 'Hunger', icon: Utensils, amount: food, set: setFood, duration: values.hunger, color: '#f3ba82' },
-    { name: 'Thirst', icon: Droplets, amount: water, set: setWater, duration: values.thirst, color: '#87c9ed' },
+    { name: 'Hunger', icon: Utensils, amount: food, set: setFood, duration: values.hunger, needed: estimate?.hunger, color: '#f3ba82' },
+    { name: 'Thirst', icon: Droplets, amount: water, set: setWater, duration: values.thirst, needed: estimate?.thirst, color: '#87c9ed' },
   ];
 
   return <div className="panel-stack">
     <div className="survival-grid">
-      {reserves.map(({name, icon: Icon, amount, set, duration, color}) => <section className="panel reserve-card" key={name}>
+      {reserves.map(({name, icon: Icon, amount, set, duration, needed, color}) => <section className="panel reserve-card" key={name}>
         <div className="reserve-top"><span className="metric-icon" style={{color}}><Icon size={19}/></span><span>{name}</span><strong>{amount}<small> units</small></strong></div>
         <input type="range" aria-label={name+' level'} min="0" max="100" value={amount} onChange={event => set(+event.target.value)} style={{accentColor: color}}/>
         <div className="timer-value">{formatDuration(survivalDuration(duration, amount))}<span>left at the base rate</span></div>
+        {needed != null && growth < 100 && <div className="data-line">
+          <span>Extra needed by 100% growth</span>
+          <strong>{needed - amount >= 0.05 ? num(Math.round((needed - amount) * 10) / 10, 1)+' units' : 'None'}</strong>
+        </div>}
       </section>)}
       <section className="panel reserve-card"><div className="reserve-top"><span className="metric-icon mint-text"><Wind size={20}/></span><span>Oxygen</span><strong>100<small> units</small></strong></div>
         <div className="timer-value">{formatDuration(values.oxygen)}<span>underwater</span></div>
         <div className="data-line"><span>Refill time</span><strong>{formatDuration(values.oxygenRegen)}</strong></div></section>
     </div>
+    {estimate && growth < 100 && <p className="growth-rate-note">
+      Estimates use base hunger and thirst rates. Diet bonuses, mutations and server settings can change how much you need.
+    </p>}
     {specimen.kind==='playable' && <section className="panel blood-loss">
       <div>
         <h3><Droplets size={17}/> Blood loss</h3>
