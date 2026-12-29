@@ -1,0 +1,51 @@
+.species-diets .diet-heading { flex-wrap:wrap; gap:10px 20px; margin-bottom:16px }
+.species-diets h3, .species-diets h4, .species-diets h5 { margin:0 }
+.species-diets p { color:var(--muted); font-size:13px; line-height:1.55; margin:5px 0 0 }
+.diet-heading label { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px }
+.diet-heading select { width:auto; min-width:144px }
+.nutrient-columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+.nutrient-column {
+  --nutrient:var(--lime);
+  padding:15px 17px;
+  background:#16201b;
+  border:1px solid var(--line);
+  border-radius:9px;
+}
+.nutrient-column.protein { --nutrient:#ffac91 }
+.nutrient-column.lipids { --nutrient:#9bcdfb }
+.nutrient-column h4, .nutrient-column h5, .diet-shared {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.nutrient-column h4 { color:var(--nutrient); font-size:16px }
+.nutrient-column h4 span {
+  display:grid;
+  place-items:center;
+  background:color-mix(in srgb,var(--nutrient) 11%,transparent);
+  border-radius:50%;
+  width:29px;
+  height:29px;
+  font:600 20px/1 "DM Sans Variable",sans-serif;
+}
+.nutrient-column h5 { margin:13px 0 0; border-top:1px solid var(--line); padding-top:12px; color:var(--mint); font-size:13px }
+.food-list, .diet-rules ul { list-style:none; margin:0; padding:0 }
+.food-list li { margin-top:10px; overflow-wrap:anywhere; font-size:14px; font-weight:600 }
+.food-list small { display:block; font-size:12px; font-weight:400; line-height:1.45; color:var(--muted) }
+.diet-shared { flex-wrap:wrap; color:var(--muted); font-size:13px; margin-top:15px }
+.diet-shared strong { color:var(--text) }
+.diet-shared b { margin-left:auto; color:#ffbd91; font-weight:600 }
+.diet-shared b.eligible, .diet-shared svg, .diet-rules svg { color:var(--lime) }
+.diet-rules > p { display:flex; align-items:flex-start; gap:9px; margin-top:10px }
+.diet-rules svg { flex:none; margin-top:2px }
+.diet-rules details { margin-top:13px; padding-top:12px; border-top:1px solid var(--line); font-size:13px }
+.diet-rules summary { cursor:pointer; color:var(--mint); width:fit-content }
+.diet-rules ul { margin-top:10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:6px 12px }
+@media (max-width:1120px) {
+  .species-sections .workspace-tabs { gap:16px }
+  .nutrient-column { padding:12px }
+}
+@media (max-width:820px) {
+  .nutrient-columns { grid-template-columns:1fr }
+  .species-sections .workspace-tabs { flex-wrap:wrap }
+}

@@ -1,0 +1,476 @@
+{
+  "buildId": 27525491,
+  "patch": "0.22.198",
+  "sha256": "8919f83838ab3808de1fdcadbab90f6d5d02339f15f64298af31a6ce04562f88",
+  "zoneCount": 98,
+  "foods": {
+    "Agave": {
+      "name": "Agave",
+      "habitat": "Grasslands"
+    },
+    "AzureApollanKTrifolium": {
+      "name": "Azure Apollan K-Trifolium",
+      "habitat": "Coasts, Jungles, River Delta"
+    },
+    "Banana": {
+      "name": "Banana",
+      "habitat": "Jungles"
+    },
+    "Beipiaosaurus": {
+      "name": "Beipiosaurus",
+      "habitat": "Jungles, Highlands, Water"
+    },
+    "Boar": {
+      "name": "Boar",
+      "habitat": "All land biomes"
+    },
+    "Bones": {
+      "name": "Bones"
+    },
+    "Brazilnuts": {
+      "name": "Brazil nuts",
+      "habitat": "Jungles"
+    },
+    "Bullfrog": {
+      "name": "Bullfrog",
+      "habitat": "Water"
+    },
+    "Carnotaurus": {
+      "name": "Carnotaurus",
+      "habitat": "Grasslands"
+    },
+    "Cashew": {
+      "name": "Cashew",
+      "habitat": "Grasslands"
+    },
+    "Ceratosaurus": {
+      "name": "Ceratosaurus",
+      "habitat": "All land biomes"
+    },
+    "ChanterelleMushroom": {
+      "name": "Chanterelle Mushroom",
+      "habitat": "Swamps"
+    },
+    "Chicken": {
+      "name": "Chicken",
+      "habitat": "All land biomes"
+    },
+    "Clam": {
+      "name": "Clam",
+      "habitat": "Water"
+    },
+    "Coconut": {
+      "name": "Coconut",
+      "habitat": "Coasts, Islands"
+    },
+    "Compsognathus": {
+      "name": "Compsognathus",
+      "habitat": "All land biomes"
+    },
+    "Crab": {
+      "name": "Crab",
+      "habitat": "Coasts"
+    },
+    "CrimsonApollanKTrifolium": {
+      "name": "Crimson Apollan K-Trifolium",
+      "habitat": "Swamps, River Delta"
+    },
+    "Deer": {
+      "name": "Deer",
+      "habitat": "All land biomes"
+    },
+    "Deinosuchus": {
+      "name": "Deinosuchus",
+      "habitat": "Water"
+    },
+    "Diabloceratops": {
+      "name": "Diabloceratops",
+      "habitat": "Highlands, Grasslands"
+    },
+    "Dilophosaurus": {
+      "name": "Dilophosaurus",
+      "habitat": "Grasslands, Jungles"
+    },
+    "Dryosaurus": {
+      "name": "Dryosaurus",
+      "habitat": "Grasslands, River Delta, Swamps"
+    },
+    "Eggs": {
+      "name": "Eggs"
+    },
+    "EliteFish": {
+      "name": "Elite Fish",
+      "habitat": "Water"
+    },
+    "Fiddlehead": {
+      "name": "Fiddlehead",
+      "habitat": "Jungles"
+    },
+    "Fireweed": {
+      "name": "Fireweed",
+      "habitat": "Coasts, Highlands"
+    },
+    "Gallimimus": {
+      "name": "Gallimimus",
+      "habitat": "Highlands, Grasslands"
+    },
+    "Goat": {
+      "name": "Goat",
+      "habitat": "All land biomes"
+    },
+    "Heart": {
+      "name": "Heart"
+    },
+    "Herrerasaurus": {
+      "name": "Herrerasaurus",
+      "habitat": "Jungles, River Delta"
+    },
+    "HornedMelon": {
+      "name": "Horned Melon",
+      "habitat": "Swamps"
+    },
+    "Hypsilophodon": {
+      "name": "Hypsilophodon",
+      "habitat": "Jungles, Coasts"
+    },
+    "Intestines": {
+      "name": "Intestines"
+    },
+    "Jackfruit": {
+      "name": "Jackfruit",
+      "habitat": "Jungles"
+    },
+    "JuvMushroom": {
+      "name": "Sanctuary mushroom"
+    },
+    "Kentrosaurus": {
+      "name": "Kentrosaurus",
+      "habitat": "Grasslands, Coasts, Highlands"
+    },
+    "Lungs": {
+      "name": "Lungs"
+    },
+    "Maiasaura": {
+      "name": "Maiasaura",
+      "habitat": "Highlands, Grasslands, River Delta"
+    },
+    "Mango": {
+      "name": "Mango",
+      "habitat": "Coasts, Islands"
+    },
+    "Marigold": {
+      "name": "Marigold",
+      "habitat": "Jungles, Grasslands"
+    },
+    "MountainAsh": {
+      "name": "Mountain Ash",
+      "habitat": "Highlands"
+    },
+    "Omniraptor": {
+      "name": "Omniraptor",
+      "habitat": "Grasslands, Jungles"
+    },
+    "Pachycephalosaurus": {
+      "name": "Pachycephalosaurus",
+      "habitat": "Coasts"
+    },
+    "Papaya": {
+      "name": "Papaya",
+      "habitat": "Jungles"
+    },
+    "Psittacosaurus": {
+      "name": "Psittacosaurus",
+      "habitat": "Highlands, Coasts, Plains"
+    },
+    "Pteranodon": {
+      "name": "Pteranodon",
+      "habitat": "Coasts, Rivers"
+    },
+    "Pterodactylus": {
+      "name": "Pterodactylus",
+      "habitat": "All land biomes"
+    },
+    "Pumpkin": {
+      "name": "Pumpkin",
+      "habitat": "Grasslands"
+    },
+    "Rabbit": {
+      "name": "Rabbit",
+      "habitat": "Jungles, Plains"
+    },
+    "RadishFlower": {
+      "name": "Radish Flower",
+      "habitat": "Highlands"
+    },
+    "RadishRoot": {
+      "name": "Radish Root",
+      "habitat": "Highlands"
+    },
+    "RedCurrant": {
+      "name": "Red Currant",
+      "habitat": "River Delta"
+    },
+    "Russula": {
+      "name": "Russula",
+      "habitat": "Coasts, Swamps"
+    },
+    "SchoolingFish": {
+      "name": "Schooling Fish",
+      "habitat": "Water"
+    },
+    "Seaturtle": {
+      "name": "Sea turtle",
+      "habitat": "Coasts"
+    },
+    "Stegosaurus": {
+      "name": "Stegosaurus",
+      "habitat": "Swamps, Highlands"
+    },
+    "Stomach": {
+      "name": "Stomach"
+    },
+    "Sumac": {
+      "name": "Sumac",
+      "habitat": "Swamps"
+    },
+    "SunchokeFlowers": {
+      "name": "Sunchoke Flowers",
+      "habitat": "Grasslands"
+    },
+    "SunchokeRoots": {
+      "name": "Sunchoke Roots",
+      "habitat": "Grasslands"
+    },
+    "Tenontosaurus": {
+      "name": "Tenontosaurus",
+      "habitat": "River Delta, Grasslands, Jungles, Islands"
+    },
+    "Triceratops": {
+      "name": "Triceratops",
+      "habitat": "Grasslands, Jungles, Highlands"
+    },
+    "Trillium": {
+      "name": "Trillium",
+      "habitat": "Jungles"
+    },
+    "Troodon": {
+      "name": "Troodon",
+      "habitat": "Coasts, Grasslands, Highlands"
+    },
+    "VariegatedOrange": {
+      "name": "Variegated Orange",
+      "habitat": "Grasslands, Coasts"
+    },
+    "VioletApollanKTrifolium": {
+      "name": "Violet Apollan K-Trifolium",
+      "habitat": "Highlands"
+    },
+    "WildPotatoRoot": {
+      "name": "Wild Potato Root",
+      "habitat": "River Delta"
+    },
+    "WildPotatoVine": {
+      "name": "Wild Potato Vine",
+      "habitat": "River Delta"
+    }
+  },
+  "diets": {
+    "allosaurus": {
+      "carbs": ["Stegosaurus", "Kentrosaurus", "Tenontosaurus", "Boar", "Lungs", "Bones", "Stomach"],
+      "protein": ["Diabloceratops", "Triceratops", "Deer", "Heart", "Stomach"],
+      "lipids": ["Dryosaurus", "Maiasaura", "Goat", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "austroraptor": {
+      "carbs": ["Crab", "SchoolingFish", "Clam", "Lungs", "Bones", "Stomach"],
+      "protein": ["Bullfrog", "Chicken", "Rabbit", "Deer", "Deinosuchus", "Hypsilophodon", "Heart", "Stomach"],
+      "lipids": ["Beipiaosaurus", "EliteFish", "Psittacosaurus", "Dryosaurus", "Seaturtle", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "baryonyx": {
+      "carbs": ["Stegosaurus", "Pachycephalosaurus", "Tenontosaurus", "Crab", "Boar", "SchoolingFish", "Lungs", "Bones", "Stomach"],
+      "protein": ["Bullfrog", "Chicken", "Deinosuchus", "Diabloceratops", "Deer", "Heart", "Stomach"],
+      "lipids": ["Dryosaurus", "Beipiaosaurus", "Seaturtle", "Psittacosaurus", "EliteFish", "Intestines", "Stomach"],
+      "carcasses": true,
+      "rotten": true
+    },
+    "beipiosaurus": {
+      "carbs": ["Crab", "SchoolingFish"],
+      "protein": ["RadishFlower", "Bullfrog"],
+      "lipids": ["WildPotatoVine", "SunchokeRoots"],
+      "juvenileKg": 30
+    },
+    "carnotaurus": {
+      "carbs": ["Pachycephalosaurus", "Tenontosaurus", "Herrerasaurus", "Boar", "Crab", "Lungs", "Bones", "Stomach"],
+      "protein": ["Omniraptor", "Diabloceratops", "Troodon", "Deer", "Chicken", "Bullfrog", "Rabbit", "Heart", "Stomach"],
+      "lipids": ["Dryosaurus", "Gallimimus", "Goat", "Psittacosaurus", "Seaturtle", "Maiasaura", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "ceratosaurus": {
+      "carbs": ["Stegosaurus", "Tenontosaurus", "Pachycephalosaurus", "Ceratosaurus", "Kentrosaurus", "Lungs", "Bones", "Stomach"],
+      "protein": ["Carnotaurus", "Deinosuchus", "Omniraptor", "Diabloceratops", "Deer", "Heart", "Stomach"],
+      "lipids": ["Dilophosaurus", "Beipiaosaurus", "Goat", "Intestines", "Stomach"],
+      "carcasses": true,
+      "rotten": true,
+      "bones": true,
+      "cannibal": true
+    },
+    "deinosuchus": {
+      "carbs": ["Stegosaurus", "Tenontosaurus", "Pachycephalosaurus", "Ceratosaurus", "Kentrosaurus", "Lungs", "Bones", "Stomach"],
+      "protein": ["Carnotaurus", "Omniraptor", "Diabloceratops", "Deinosuchus", "Troodon", "Bullfrog", "Heart", "Bones", "Stomach"],
+      "lipids": ["EliteFish", "Seaturtle", "Gallimimus", "Beipiaosaurus", "Maiasaura", "Intestines", "Bones", "Stomach"],
+      "carcasses": true,
+      "rotten": true,
+      "bones": true,
+      "cannibal": true
+    },
+    "diabloceratops": {
+      "carbs": ["Marigold"],
+      "protein": ["Fireweed"],
+      "lipids": ["Cashew"],
+      "blocked": ["Dulse"],
+      "juvenileKg": 500
+    },
+    "dilophosaurus": {
+      "carbs": ["Boar", "Tenontosaurus", "Herrerasaurus", "Ceratosaurus", "Lungs", "Bones", "Stomach"],
+      "protein": ["Diabloceratops", "Carnotaurus", "Hypsilophodon", "Deer", "Chicken", "Heart", "Stomach"],
+      "lipids": ["Gallimimus", "Maiasaura", "Goat", "Seaturtle", "Dryosaurus", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "dryosaurus": {
+      "carbs": ["VariegatedOrange"],
+      "protein": ["Agave"],
+      "lipids": ["SunchokeRoots"],
+      "juvenileKg": 74
+    },
+    "gallimimus": {
+      "carbs": ["Crab", "Mango"],
+      "protein": ["Bullfrog", "Compsognathus", "Sumac"],
+      "lipids": ["Pumpkin", "SunchokeRoots"],
+      "juvenileKg": 110
+    },
+    "herrerasaurus": {
+      "carbs": ["Crab", "SchoolingFish", "Tenontosaurus", "Pachycephalosaurus", "Kentrosaurus", "Boar", "Lungs", "Bones", "Stomach"],
+      "protein": ["Bullfrog", "Omniraptor", "Hypsilophodon", "Chicken", "Heart", "Stomach"],
+      "lipids": ["Dryosaurus", "Pteranodon", "Beipiaosaurus", "Goat", "Seaturtle", "Gallimimus", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "hypsilophodon": {
+      "carbs": ["Mango"],
+      "protein": ["ChanterelleMushroom"],
+      "lipids": ["RadishRoot"],
+      "juvenileKg": 10
+    },
+    "kentrosaurus": {
+      "carbs": ["Marigold"],
+      "protein": ["Sumac"],
+      "lipids": ["Pumpkin"],
+      "juvenileKg": 350
+    },
+    "maiasaura": {
+      "carbs": ["MountainAsh"],
+      "protein": ["WildPotatoRoot"],
+      "lipids": ["RadishRoot"],
+      "juvenileKg": 550
+    },
+    "omniraptor": {
+      "carbs": ["Boar", "Stegosaurus", "Herrerasaurus", "Pachycephalosaurus", "Ceratosaurus", "Kentrosaurus", "Lungs", "Bones", "Stomach"],
+      "protein": ["Carnotaurus", "Diabloceratops", "Troodon", "Deer", "Rabbit", "Heart", "Stomach"],
+      "lipids": ["Dryosaurus", "Psittacosaurus", "Gallimimus", "Maiasaura", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "oviraptor": {
+      "carbs": ["Boar", "Crab", "Herrerasaurus", "Pachycephalosaurus", "Ceratosaurus", "Lungs", "Bones", "Stomach", "Eggs"],
+      "protein": ["Bullfrog", "Compsognathus", "Deer", "Rabbit", "Heart", "Stomach", "Eggs"],
+      "lipids": ["Psittacosaurus", "Gallimimus", "Maiasaura", "Intestines", "Stomach", "Eggs"],
+      "juvenileKg": 66,
+      "carcasses": true
+    },
+    "pachycephalosaurus": {
+      "carbs": ["VariegatedOrange"],
+      "protein": ["Agave"],
+      "lipids": ["Coconut"],
+      "juvenileKg": 276
+    },
+    "pteranodon": {
+      "carbs": ["SchoolingFish", "Crab", "Clam", "Lungs", "Bones", "Stomach"],
+      "protein": ["Chicken", "Hypsilophodon", "Bullfrog", "Rabbit", "Troodon", "Heart", "Stomach"],
+      "lipids": ["Seaturtle", "Psittacosaurus", "Beipiaosaurus", "Pterodactylus", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "stegosaurus": {
+      "carbs": ["Marigold"],
+      "protein": ["Sumac"],
+      "lipids": ["Pumpkin"],
+      "juvenileKg": 200
+    },
+    "tenontosaurus": {
+      "carbs": ["MountainAsh"],
+      "protein": ["WildPotatoRoot"],
+      "lipids": ["RadishRoot"],
+      "juvenileKg": 292
+    },
+    "triceratops": {
+      "carbs": ["VariegatedOrange"],
+      "protein": ["Fiddlehead"],
+      "lipids": ["Papaya"],
+      "juvenileKg": 200
+    },
+    "troodon": {
+      "carbs": ["Stegosaurus", "Crab", "Pachycephalosaurus", "Tenontosaurus", "Kentrosaurus", "Lungs", "Bones", "Stomach"],
+      "protein": ["Bullfrog", "Chicken", "Deer", "Rabbit", "Compsognathus", "Hypsilophodon", "Heart", "Stomach"],
+      "lipids": ["Goat", "Seaturtle", "Psittacosaurus", "Dryosaurus", "Pteranodon", "Maiasaura", "Intestines", "Stomach"],
+      "carcasses": true
+    },
+    "tyrannosaurus": {
+      "carbs": ["Stegosaurus", "Tenontosaurus", "Pachycephalosaurus", "Kentrosaurus", "Boar", "Crab"],
+      "protein": ["Diabloceratops", "Triceratops", "Hypsilophodon", "Deer", "Chicken", "Rabbit"],
+      "lipids": ["Maiasaura", "Gallimimus", "Dryosaurus", "Beipiaosaurus", "Goat", "Psittacosaurus", "Seaturtle"],
+      "carcasses": true
+    }
+  },
+  "areas": [
+    {
+      "area": "Coasts",
+      "species": ["diabloceratops", "hypsilophodon", "kentrosaurus", "oviraptor", "pachycephalosaurus", "tenontosaurus"],
+      "carbs": ["AzureApollanKTrifolium", "Mango"],
+      "protein": ["Fireweed"],
+      "lipids": ["Coconut", "Russula"]
+    },
+    {
+      "area": "Grasslands",
+      "species": ["dryosaurus", "gallimimus", "kentrosaurus", "maiasaura", "oviraptor", "pachycephalosaurus", "tenontosaurus", "triceratops"],
+      "carbs": ["Marigold", "VariegatedOrange"],
+      "protein": ["Agave", "SunchokeFlowers"],
+      "lipids": ["Cashew", "Pumpkin"]
+    },
+    {
+      "area": "Highlands",
+      "species": ["beipiosaurus", "diabloceratops", "gallimimus", "kentrosaurus", "maiasaura", "stegosaurus", "triceratops"],
+      "carbs": ["MountainAsh"],
+      "protein": ["Fireweed", "RadishFlower"],
+      "lipids": ["RadishRoot", "VioletApollanKTrifolium"]
+    },
+    {
+      "area": "Jungles",
+      "species": ["beipiosaurus", "gallimimus", "hypsilophodon", "oviraptor", "pachycephalosaurus", "stegosaurus", "tenontosaurus", "triceratops"],
+      "carbs": ["Banana", "Jackfruit", "Marigold"],
+      "protein": ["CrimsonApollanKTrifolium", "Fiddlehead", "Trillium"],
+      "lipids": ["Brazilnuts", "Papaya"]
+    },
+    {
+      "area": "River Delta",
+      "species": ["beipiosaurus", "dryosaurus", "maiasaura", "tenontosaurus"],
+      "carbs": ["AzureApollanKTrifolium", "RedCurrant"],
+      "protein": ["CrimsonApollanKTrifolium", "WildPotatoRoot"],
+      "lipids": ["WildPotatoVine"]
+    },
+    {
+      "area": "Swamps",
+      "species": ["beipiosaurus", "diabloceratops", "dryosaurus", "hypsilophodon", "stegosaurus"],
+      "carbs": ["HornedMelon"],
+      "protein": ["ChanterelleMushroom", "CrimsonApollanKTrifolium", "Sumac"],
+      "lipids": ["Russula"]
+    }
+  ]
+}
