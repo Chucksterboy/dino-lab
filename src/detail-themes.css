@@ -1,0 +1,276 @@
+/* Secondary detail surfaces and interaction states shared by all illustrated themes. */
+[data-theme] {
+  --detail-highlight: color-mix(in srgb, var(--theme-accent) 11%, var(--theme-panel));
+  --detail-edge: color-mix(in srgb, var(--theme-accent) 38%, var(--theme-line));
+  --detail-hover: color-mix(in srgb, var(--theme-accent) 8%, transparent);
+  --chart-alternate: #8ae3f6;
+}
+:is([data-theme=tide], [data-theme=blueprint], [data-theme=aurora]) {
+  --chart-alternate: #ffa879;
+}
+[data-theme][data-tone=light] {
+  --chart-alternate: #a44319;
+  --chart-peak: #5254a1;
+  --chart-sting: #986100;
+  --chart-swarm: #bc2c44;
+}
+
+/* Species sidebar and specimen header. */
+[data-theme] .species-sidebar {
+  background: linear-gradient(175deg, var(--theme-glow), var(--theme-panel) 40%);
+  border-color: var(--theme-line);
+}
+[data-theme] .sidebar-search {
+  color: var(--theme-muted);
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
+}
+[data-theme] .sidebar-search:focus-within { border-color: var(--theme-accent) }
+[data-theme] .sidebar-search input { background: transparent }
+[data-theme] .sidebar-species { color: var(--theme-muted) }
+[data-theme] .sidebar-species:hover {
+  color: var(--theme-ink);
+  background: var(--detail-hover);
+}
+[data-theme] .sidebar-species.selected {
+  background: var(--detail-highlight);
+  border-color: var(--detail-edge);
+  color: var(--theme-accent);
+}
+[data-theme] .sidebar-wildlife-toggle {
+  border-color: var(--theme-line);
+  color: var(--theme-ink);
+}
+[data-theme] .sidebar-wildlife-toggle > span { color: var(--theme-muted) }
+[data-theme][data-tone=light] .species-list-dot { filter: brightness(.63) }
+[data-theme] .workspace-topline > .text-button { color: var(--theme-muted) }
+[data-theme] .workspace-topline > .text-button:hover,
+[data-theme] .workspace-topline .is-favorite { color: var(--theme-accent) }
+[data-theme] .specimen-hero {
+  border-color: var(--theme-line);
+  background: radial-gradient(ellipse at 70% 65%, var(--detail-hover), transparent 70%);
+}
+[data-theme] .hero-grid {
+  --trace: color-mix(in srgb, var(--theme-accent) 7%, transparent);
+  background-image: linear-gradient(var(--trace) 1px,transparent 1px),linear-gradient(90deg,var(--trace) 1px,transparent 1px);
+}
+[data-theme] .hero-orbit { border-color: color-mix(in srgb, var(--theme-accent) 15%, transparent) }
+[data-theme] .wildlife-art { color: var(--theme-muted) }
+[data-theme] .diet-pill {
+  background: color-mix(in srgb, var(--species-accent) 10%, var(--theme-panel));
+  border-color: color-mix(in srgb, var(--species-accent) 33%, var(--theme-line));
+}
+[data-theme][data-tone=light] .diet-pill { color: color-mix(in srgb, var(--species-accent) 39%, #101014) }
+[data-theme][data-tone=light] .hero-art img { filter: drop-shadow(0 13px 11px #26233236) }
+
+/* Growth, movement and survival. */
+[data-theme] .species-workspace .growth-control {
+  background: linear-gradient(115deg, var(--theme-glow), var(--theme-panel) 75%);
+  border-color: var(--theme-line);
+}
+[data-theme] .species-workspace :is(.control-icon,.growth-number) {
+  color: var(--theme-accent);
+  border-color: var(--detail-edge);
+  background: var(--detail-highlight);
+}
+[data-theme] .species-workspace .growth-number input {
+  color: inherit;
+  background: transparent;
+}
+[data-theme] :is(.library-growth-summary,.species-sections,.stat-note,.age-control,.chart-options) {
+  border-color: var(--theme-line);
+}
+[data-theme] :is(.slider-stages,.library-growth-summary dt,.stat-label,.stat-number > span,.stat-note,
+  .movement-card > span,.movement-card small,.timer-value > span,.reserve-top,.reserve-top label small,
+  .reserve-card p,.big-reading > span,.wildlife-toggle) { color: var(--theme-muted) }
+[data-theme] :is(.library-speed,.movement-card strong,.reserve-top strong,.timer-value,.wildlife-toggle strong) { color: var(--theme-ink) }
+[data-theme] .species-workspace .metric-icon {
+  background: color-mix(in srgb,currentColor 6%,transparent);
+  border-color: color-mix(in srgb,currentColor 22%,transparent);
+}
+[data-theme][data-tone=light] .library-growth-summary div:nth-last-child(2) svg,
+[data-theme][data-tone=light] .library-growth-summary div:last-child svg,
+[data-theme][data-tone=light] .reserve-card .metric-icon[style] { filter: brightness(.52) }
+[data-theme][data-tone=light] .reserve-card input[type=range][style] { filter: brightness(.75) }
+[data-theme] :is(.blood-loss svg,.blood-damage:not(:last-child) strong,.bleeding-guide summary) { color: var(--theme-negative) }
+[data-theme] .blood-control input[type=range] { accent-color: var(--theme-negative) }
+
+/* Chart labels, series and their matching legends also appear on comparison pages. */
+[data-theme] :is(.growth-chart,.scatter) svg text { fill: var(--theme-muted) }
+[data-theme] .scatter svg g[role=button] text {
+  fill: var(--theme-ink);
+  stroke: var(--theme-panel);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+[data-theme] .chart-gridline { stroke: var(--theme-line) }
+[data-theme] :is(.chart-live,.chart-legend,.chart-live small,.chart-options,.chart-options > span,
+  .chart-empty,.chart-scale-note,.chart-mechanic-toggle,.log-button) { color: var(--theme-muted) }
+[data-theme] .chart-live strong { color: var(--theme-ink) }
+[data-theme] :is(.chart-mechanic-toggle,.log-button) { border-color: var(--theme-line) }
+[data-theme] .log-button.selected {
+  background: var(--detail-highlight);
+  color: var(--theme-accent);
+  border-color: var(--detail-edge);
+}
+[data-theme][data-tone=light] :is(.chart-mechanic-toggle i,.mechanic-line) { filter: brightness(.58) }
+
+/* Diet and ability details. */
+[data-theme] :is(.species-attack-card,.nutrient-column) {
+  border-color: var(--theme-line);
+  background: var(--theme-surface);
+  border-radius: min(var(--theme-radius),11px);
+}
+[data-theme] .nutrient-column:not(.protein,.lipids) { --nutrient: var(--theme-positive) }
+[data-theme][data-tone=light] .nutrient-column.protein { --nutrient: #9c3817 }
+[data-theme][data-tone=light] .nutrient-column.lipids { --nutrient: #185887 }
+[data-theme] .diet-shared b:not(.eligible) { color: var(--theme-negative) }
+[data-theme] :is(.species-attacks,.arena-attack-selectors) .claw-toggle {
+  border-color: var(--theme-line);
+  background: var(--theme-surface);
+}
+[data-theme] :is(.species-attacks,.arena-attack-selectors) .claw-toggle:has(:checked) {
+  border-color: var(--detail-edge);
+  background: var(--detail-highlight);
+}
+[data-theme] .claw-toggle input:not(:checked) { background: var(--theme-muted) }
+[data-theme] .claw-toggle input:not(:checked)::before { background: var(--theme-panel) }
+[data-theme] .claw-toggle input:checked::before { background: var(--theme-on-accent) }
+
+/* Night mode. The black calibration strip and colour-temperature ramp stay literal. */
+[data-theme] :is(.night-binding,.night-settings section,.night-slot,.secret-preset) {
+  border-radius: var(--theme-radius);
+}
+[data-theme] .night-page :is(.night-actions span,.night-privacy,.night-shadows p,.night-keys,
+  .night-reset,.night-note,.night-empty .night-slot-name) { color: var(--theme-muted) }
+[data-theme] :is(.night-slider,.night-values b,.night-meter,.night-steps button:hover b,
+  .night-page .night-reset:hover,.night-options button:hover) { color: var(--theme-ink) }
+[data-theme] .night-actions span::before { background: var(--theme-muted) }
+[data-theme] .night-actions span[data-armed=true]::before {
+  background: var(--theme-accent);
+  box-shadow: 0 0 8px var(--detail-edge);
+}
+[data-theme] .night-actions :is(.night-adaptive,.night-stop) {
+  background: var(--theme-panel);
+  color: var(--theme-accent);
+  border-color: var(--detail-edge);
+}
+[data-theme] .night-actions :is(.night-adaptive:hover,.night-stop),
+[data-theme] .night-slot[data-selected=true] {
+  border-color: var(--theme-accent);
+  background: var(--detail-highlight);
+}
+[data-theme] .night-keys :is(kbd,select) {
+  color: var(--theme-ink);
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
+  box-shadow: 0 2px var(--theme-line);
+}
+[data-theme] .night-options { background: var(--theme-surface) }
+[data-theme] .night-options button[aria-pressed=true] {
+  background: var(--detail-highlight);
+  color: var(--theme-accent);
+}
+[data-theme] .night-slider input[type=range] { background: transparent }
+[data-theme] .night-slider:not(.warmth) input::-webkit-slider-runnable-track {
+  background: linear-gradient(to right,var(--theme-accent) var(--progress),var(--theme-line) var(--progress));
+}
+[data-theme] .night-slider input::-webkit-slider-thumb { background: var(--theme-ink) }
+[data-theme] .night-slider output { color: var(--theme-accent) }
+[data-theme] .night-save { border-color: var(--theme-line) }
+[data-theme] :is(.night-pick,.night-save):hover { background: var(--detail-hover) }
+[data-theme][data-tone=light] .secret-preset h2 svg { color: #936000 }
+[data-theme] :is(.night-page .night-error,.night-presets-heading [role=alert],
+  .secret-preset [role=alert],.binding-settings .binding-error,.map-error) { color: var(--theme-negative) }
+[data-theme] .secret-preset .secret-actions .secret-apply {
+  background: #ffda63;
+  border-color: #ffda63;
+  color: #2b2108;
+}
+[data-theme] .secret-preset .secret-actions .secret-remove {
+  background: #ff7b73;
+  border-color: #ff7b73;
+  color: #330e0c;
+}
+
+/* Map chrome uses the dark rail over terrain, keeping map keys and pins legible. */
+[data-theme] .map-title p { color: var(--theme-muted) }
+[data-theme] :is(.map-title p strong,.map-pin-input input) { color: var(--theme-ink) }
+[data-theme] .map-frame {
+  border-color: var(--theme-line);
+  border-radius: var(--theme-radius) var(--theme-radius) 0 0;
+  --map-edge: color-mix(in srgb,var(--theme-brand) 45%,var(--theme-rail));
+}
+[data-theme] .map-frame :is(.gateway-layer-controls,.gateway-spawns,.map-tools,.map-retry,
+  .map-scale,.map-distance) {
+  background: color-mix(in srgb,var(--theme-rail) 96%,transparent);
+  border-color: var(--map-edge);
+  color-scheme: dark;
+}
+[data-theme] .map-frame .gateway-spawns summary { background: var(--theme-rail) }
+[data-theme] .map-frame .gateway-spawn-options select {
+  color: #f9f9fb;
+  background: var(--theme-bar);
+  border-color: var(--map-edge);
+}
+[data-theme] .map-frame .spawn-link span,
+[data-theme] .map-frame .gateway-layer-switch input:checked + span::before { background: var(--theme-bar) }
+[data-theme] .map-frame .gateway-switch-track {
+  background: var(--theme-bar);
+  border-color: color-mix(in srgb,currentColor 65%,var(--theme-bar));
+}
+[data-theme] .map-frame .gateway-layer-switch input:checked + span {
+  background: currentColor;
+  border-color: currentColor;
+}
+[data-theme] .map-frame .map-tools button + button { border-color: var(--map-edge) }
+[data-theme] .map-frame :is(.gateway-spawns button:hover,.map-tools button:enabled:hover,.map-retry:hover) {
+  background: color-mix(in srgb,var(--theme-brand) 17%,var(--theme-rail));
+}
+[data-theme] .map-distance strong { color: var(--theme-brand) }
+[data-theme] .map-pin-dock {
+  border-color: var(--theme-line);
+  border-radius: 0 0 var(--theme-radius) var(--theme-radius);
+  background: var(--theme-panel);
+}
+[data-theme] .map-pin-form + .map-pin-form { border-color: var(--theme-line) }
+[data-theme] .map-pin-heading button { color: var(--theme-muted) }
+[data-theme] .map-pin-heading button:hover { color: var(--theme-ink) }
+[data-theme] .map-pin-input { background: var(--theme-surface); border-color: var(--theme-line) }
+[data-theme] .map-pin-input button { background: var(--theme-glow) }
+[data-theme][data-tone=light] .map-pin-form.you { --pin: #365d19 }
+[data-theme][data-tone=light] .map-pin-form.friend { --pin: #873c0c }
+
+/* Preferences and the separate updates portal. */
+[data-theme] :is(.modal,.secret-preset dialog,.toast,.update-notice) {
+  background: var(--theme-panel);
+  color: var(--theme-ink);
+  border-color: var(--detail-edge);
+  border-radius: var(--theme-radius);
+}
+[data-theme] :is(.modal > label,.form-row > label,.toast button,.update-notice > div > span,
+  .update-notice .btn-icon,.update-status-reading p,.update-versions span,
+  .update-install-progress span,.update-install-progress small) { color: var(--theme-muted) }
+[data-theme] :is(.binding-settings section,.preference-row,.update-versions > div + div) { border-color: var(--theme-line) }
+[data-theme] :is(.binding-key,.binding-buttons select,.update-versions) {
+  color: var(--theme-ink);
+  border-color: var(--theme-line);
+  background: var(--theme-surface);
+}
+[data-theme] :is(.binding-key:hover,.binding-key[aria-pressed=true],.toast > span,.update-status-symbol,
+  .update-status-reading.is-available .update-status-symbol,.update-install-progress) {
+  background: var(--detail-highlight);
+  color: var(--theme-accent);
+  border-color: var(--detail-edge);
+}
+[data-theme] .updates-trigger.update-available {
+  color: var(--theme-brand);
+  background: color-mix(in srgb,var(--theme-brand) 12%,transparent);
+  border-color: color-mix(in srgb,var(--theme-brand) 35%,transparent);
+}
+[data-theme] .update-indicator { background: var(--theme-brand); box-shadow: 0 0 0 3px var(--theme-rail) }
+[data-theme] :is(.update-notice strong,.update-status-reading h3,.update-versions strong,.update-install-progress strong) { color: var(--theme-ink) }
+[data-theme] .update-release-link { color: var(--theme-accent) }
+[data-theme] .update-install-progress progress,
+[data-theme] .update-install-progress progress::-webkit-progress-bar { background: var(--theme-surface) }
+[data-theme] .update-install-progress progress::-webkit-progress-value { background: var(--theme-accent) }

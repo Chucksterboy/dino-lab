@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Species } from '../data';
 
-type Page = 'library' | 'compare' | 'combat' | 'table' | 'mutations' | 'map' | 'night' | 'patches';
+type Page = 'library' | 'compare' | 'combat' | 'table' | 'mutations' | 'map' | 'night' | 'patches' | 'themes';
 type Destination = { view: Page } | { view: 'species'; specimen: Species };
 type PageValues = Map<string, unknown>;
 const maxVisits = 100;

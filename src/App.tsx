@@ -7,6 +7,9 @@ import { PageContext, useNavigation } from './lib/navigation';
 import { accentOf, dietOf } from './lib/ui';
 import { SpeciesArtwork } from './components/SpeciesArtwork';
 import { EmeraldBackground } from './components/EmeraldBackground';
+import { ThemeScene } from './components/ThemeScene';
+import { PaletteIcon, ThemesView } from './components/ThemesView';
+import { loadTheme, saveTheme, themeAttributes, type Theme } from './lib/themes';
 import { watchWindowMotion } from './lib/window-motion';
 import { SpeciesPage } from './components/SpeciesPage';
 import { CompareView, TableView } from './components/AnalysisViews';
@@ -26,6 +29,7 @@ function stored<T>(key:string,fallback:T):T{try{const raw=localStorage.getItem(k
 export default function App({introVisible=false}:{introVisible?:boolean}={}){
  const {destination, key, context, pageRef, setView, open, move} = useNavigation();
  const {view} = destination;
+ const [theme, setTheme] = useState(loadTheme);
  const [bindings,setBindings] = useState(loadKeybinds);
  const [showKeys,setShowKeys] = useState(false);
  const night = useNightPreferences();
@@ -37,6 +41,11 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
  useEffect(()=>watchWindowMotion(setMotionSuspended),[]);
  const queryRef=useRef<HTMLInputElement>(null);const focusSearch=useRef(false);const toastTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const notify=(message:string)=>{setToast(message);if(toastTimer.current)clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(''),3500);};
+ const selectTheme = (next: Theme | null) => {
+  setTheme(next);
+  if (!saveTheme(next)) notify('Couldn’t save this theme for next time.');
+ };
+ const pauseScene = reduceMotion || motionSuspended || introVisible;
  const toggleFavorite=(id:string)=>setFavorites(current=>current.includes(id)?current.filter(v=>v!==id):[...current,id]);
  useEffect(()=>{localStorage.setItem('dinolab-favorites',JSON.stringify(favorites));},[favorites]);
  useEffect(()=>{localStorage.setItem('dinolab-reduce-motion',JSON.stringify(reduceMotion));},[reduceMotion]);
@@ -51,14 +60,26 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
  const noFavorites=filter==='Favorites'&&!playableSpecies.some(s=>favorites.includes(s.id));
  const visible=playableSpecies.filter(s=>(s.name+' '+s.aliases.join(' ')).toLowerCase().includes(query.toLowerCase())&&(filter==='All species'||filter==='Favorites'&&favorites.includes(s.id)||dietOf(s)===filter));
  return <MotionConfig reducedMotion={reduceMotion?'always':'user'} transition={{duration:.2,ease:[.22,.61,.36,1]}}>
-  <div className={`desktop-shell ${reduceMotion?'reduce-motion':''} ${motionSuspended||introVisible?'motion-suspended':''}`}>
-   <header className="titlebar" data-tauri-drag-region="" onDoubleClick={()=>void windowAction('toggleMaximize')}><div className="titlebar-brand" data-tauri-drag-region=""><FlaskConical size={20}/><span>DINO LAB</span></div><div className="window-controls"><button aria-label="Minimize" onClick={()=>void windowAction('minimize')}><Minus size={13}/></button><button aria-label="Maximize or restore" onClick={()=>void windowAction('toggleMaximize')}><Square size={11}/></button><button className="window-close" aria-label="Close window" title="Close window" onClick={()=>void windowAction('close')}><X size={15}/></button></div></header>
+  <div {...themeAttributes(theme)} className={`desktop-shell ${reduceMotion?'reduce-motion':''} ${motionSuspended||introVisible?'motion-suspended':''}`}>
+   <header className="titlebar" data-tauri-drag-region="" onDoubleClick={()=>void windowAction('toggleMaximize')}>
+    <div className="titlebar-brand" data-tauri-drag-region="">
+     <FlaskConical size={20}/><span>DINO LAB</span>
+     <button className="title-theme" aria-label="Themes" title="Themes" aria-pressed={view==='themes'} disabled={settings}
+       onDoubleClick={event=>event.stopPropagation()} onClick={()=>view==='themes'?move(-1):setView('themes')}>
+      <PaletteIcon/>
+     </button>
+    </div>
+    <div className="window-controls"><button aria-label="Minimize" onClick={()=>void windowAction('minimize')}><Minus size={13}/></button><button aria-label="Maximize or restore" onClick={()=>void windowAction('toggleMaximize')}><Square size={11}/></button><button className="window-close" aria-label="Close window" title="Close window" onClick={()=>void windowAction('close')}><X size={15}/></button></div>
+   </header>
    <div className="app-body" inert={settings}><aside className="icon-rail"><button className="app-logo" aria-label="Dino Lab species library" onClick={()=>setView('library')}><AnimatedFlaskIcon size={33}/><span/></button><div className="rail-divider"/><nav>{nav.map(({id,label,icon:Icon})=><button className={`rail-button ${view===id||id==='library'&&view==='species'?'active':''}`} key={id} aria-label={label} title={label} onClick={()=>setView(id)}><Icon size={26}/><span className="nav-indicator"/></button>)}</nav><div className="rail-bottom">
     <button className={view==='patches'?'rail-button active':'rail-button'} aria-label="Patch notes" title="Patch notes" aria-pressed={view==='patches'} onClick={()=>setView('patches')}><PatchNotesIcon size={27}/><span className="nav-indicator"/></button>
-    <UpdateStatus reduceMotion={reduceMotion}/><button className="rail-button" aria-label="Preferences" title="Preferences" onClick={()=>{setShowKeys(false);setSettings(true);}}><Settings2 size={21}/></button></div></aside>
+    <UpdateStatus reduceMotion={reduceMotion} theme={theme}/><button className="rail-button" aria-label="Preferences" title="Preferences" onClick={()=>{setShowKeys(false);setSettings(true);}}><Settings2 size={21}/></button></div></aside>
    {view==='species'&&<aside className="species-sidebar"><div className="sidebar-search"><Search size={14}/><input aria-label="Find species in sidebar" placeholder="Search species…" value={sidebarQuery} onChange={e=>setSidebarQuery(e.target.value)}/>{sidebarQuery&&<button aria-label="Clear sidebar search" onClick={()=>setSidebarQuery('')}><X size={12}/></button>}</div><div className="sidebar-species-list">{species.filter(s=>(s.kind==='playable'||showSidebarWildlife)&&(s.name+' '+s.aliases.join(' ')).toLowerCase().includes(sidebarQuery.toLowerCase())).map(s=><button className={`sidebar-species ${selected.id===s.id?'selected':''}`} key={s.id} onClick={()=>open(s)}><span className="species-list-dot" style={{background:accentOf(s)}}/><span>{s.name}</span>{favorites.includes(s.id)?<Star size={11} className="favorite-star"/>:s.kind==='wildlife'?<Footprints size={11}/>:selected.id===s.id?<ChevronRight size={13}/>:null}</button>)}</div><button className="sidebar-wildlife-toggle" onClick={()=>setShowSidebarWildlife(!showSidebarWildlife)}><Footprints size={13}/>{showSidebarWildlife?'Hide wildlife':'Show wildlife'}<span>{wildlifeSpecies.length}</span></button></aside>}
-   <div className="research-stage"><EmeraldBackground reducedMotion={reduceMotion||motionSuspended||introVisible}/><main className="main-content"><AnimatePresence mode="wait" initial={false}><motion.div key={key} ref={pageRef} initial={{opacity:0,y:reduceMotion?0:6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduceMotion?0:-3}} transition={{duration:.16}}>
+   <div className="research-stage">
+    {theme ? <ThemeScene theme={theme} reducedMotion={pauseScene} mode={view==='library'||view==='themes'?view:'page'}/> : <EmeraldBackground reducedMotion={pauseScene}/>}
+    <main className="main-content"><AnimatePresence mode="wait" initial={false}><motion.div key={key} ref={pageRef} initial={{opacity:0,y:reduceMotion?0:6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduceMotion?0:-3}} transition={{duration:.16}}>
     <PageContext.Provider value={context}>
+    {view==='themes'&&<ThemesView active={theme} reducedMotion={pauseScene} onSelect={selectTheme} onBack={()=>move(-1)}/>}
     {view==='library'&&<div className="library full-page"><header className="page-header library-header"><h1>Species library</h1></header>
      <div className="library-toolbar"><div className="library-filters">{['All species','Carnivore','Herbivore','Omnivore','Favorites'].map(f=><button key={f} className={filter===f?'selected':''} data-diet={['Carnivore','Herbivore','Omnivore'].includes(f)?f.toLowerCase():undefined} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==='Favorites'&&<Star size={13}/>} {f}{f==='All species'&&<span>{playableSpecies.length}</span>}</button>)}</div><label className="library-search"><Search size={16}/><input ref={node=>{queryRef.current=node;if(node&&focusSearch.current){node.focus();focusSearch.current=false;}}} aria-label="Search species" placeholder="Search species…" value={query} onChange={e=>setQuery(e.target.value)}/>{query?<button aria-label="Clear search" onClick={()=>setQuery('')}><X size={14}/></button>:<kbd>{keyLabel(bindings.search)}</kbd>}</label></div>
      <div className="species-gallery">{visible.map((s,i)=>(

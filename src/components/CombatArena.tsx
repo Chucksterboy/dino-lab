@@ -17,7 +17,12 @@ import type { Movement } from '../lib/wound-forecast';
 import { SpeciesArtwork } from './SpeciesArtwork';
 
 const combatSpecies=species.filter(s=>s.samples.length);
-const dietColours:Record<string,string>={Carnivore:'#ff9898',Herbivore:'#b8ee75',Omnivore:'#caa7ff',Wildlife:'#b8c5d5'};
+const dietColours:Record<string,string>={
+ Carnivore:'var(--theme-carnivore, #ff9898)',
+ Herbivore:'var(--theme-herbivore, #b8ee75)',
+ Omnivore:'var(--theme-omnivore, #caa7ff)',
+ Wildlife:'var(--theme-muted, #b8c5d5)',
+};
 
 type CombatantCardProps={
  specimen:Species;label:'Your'|'Target';prefix:'your'|'target';growth:number;state:State;

@@ -1,0 +1,86 @@
+/* Animated groups have their own local pivot inside each static SVG transform.
+   The scene's common pause and reduced-motion rules control these animations. */
+.scene-wing .wild-frond { animation: wild-sway 7s ease-in-out infinite }
+.scene-wing .wild-shaft { animation: wild-ray 13s ease-in-out infinite }
+.scene-wing .wild-hover { animation: wild-skate 10s ease-in-out infinite }
+.scene-wing .wild-flutter { animation: wild-wander 12s ease-in-out infinite }
+.scene-wing .wild-beat { animation: wild-wings .71s ease-in-out infinite }
+.scene-wing .wild-hover .wild-beat { animation: wild-buzz .24s ease-in-out infinite }
+
+@keyframes wild-sway {
+  0%,100% { transform: rotate(-3deg) }
+  45% { transform: rotate(4deg) }
+  70% { transform: rotate(-1deg) }
+}
+@keyframes wild-ray {
+  0%,100% { transform: translateX(-30px); opacity:.04 }
+  55% { transform: translateX(30px); opacity:.13 }
+}
+@keyframes wild-skate {
+  0%,100% { transform: translate(6px,3px) rotate(-8deg) }
+  21% { transform: translate(-22px,-15px) }
+  49% { transform: translate(41px,22px) rotate(20deg) }
+  58% { transform: translate(37px,18px) rotate(16deg) }
+  84% { transform: translate(10px,57px) rotate(-18deg) }
+}
+@keyframes wild-wander {
+  0%,100% { transform: translate(4px,20px) rotate(-13deg) }
+  27% { transform: translate(-31px,-24px) rotate(-24deg) }
+  62% { transform: translate(33px,-83px) rotate(15deg) }
+  85% { transform: translate(68px,19px) rotate(16deg) }
+}
+@keyframes wild-wings { 50% { transform: scaleX(.27) rotate(6deg) } }
+@keyframes wild-buzz { 50% { transform: scale(.74,.56) } }
+
+.scene-wing .wild-fume { animation: wild-plume 8s ease-out infinite }
+.scene-wing .wild-fume.wild-late { animation-delay: -3.5s }
+.scene-wing .wild-bolt { animation: wild-flash 12s linear infinite }
+.scene-wing .wild-vent { animation: wild-eject 3.2s linear infinite }
+.scene-wing .wild-magma { animation: wild-heat 4.9s ease-in-out infinite }
+.scene-wing .wild-lava { animation: wild-run 3s linear infinite }
+.scene-wing .wild-horns { transform-origin: -60px -35px; animation: wild-watch 8s ease-in-out infinite }
+
+@keyframes wild-plume {
+  0% { transform: scale(.77); opacity: .12 }
+  48% { opacity: .85 }
+  100% { transform: translate(-26px,-88px) scale(1.28); opacity: 0 }
+}
+@keyframes wild-flash {
+  0%,53%,54%,56%,59%,100% { opacity:0 }
+  53.6%,56.5% { opacity:.75 }
+}
+@keyframes wild-eject { to { stroke-dashoffset: -256 } }
+@keyframes wild-heat { 0%,100% { opacity:.4 } 50% { opacity:1 } }
+@keyframes wild-run { to { stroke-dashoffset:-142 } }
+@keyframes wild-watch {
+  0%,25%,100% { transform: rotate(0) }
+  50% { transform: rotate(-12deg) }
+  70%,81% { transform: rotate(7deg) }
+}
+
+.scene-wing .wild-clouds { animation: wild-drift 22s ease-in-out infinite }
+.scene-wing .wild-neck { transform-origin: 31px -32px; animation: wild-forage 12s ease-in-out infinite }
+.scene-wing .wild-flock { animation: wild-fly 19s ease-in-out infinite }
+.scene-wing .wild-glide { animation: wild-lift 4s ease-in-out infinite }
+.scene-wing .wild-water { animation: wild-ripple 8s linear infinite }
+
+@keyframes wild-drift { 0%,100% { transform:translateX(-52px) } 50% { transform:translateX(54px) } }
+@keyframes wild-forage {
+  0%,100% { transform:rotate(-6deg) }
+  41% { transform:rotate(12deg) }
+  55% { transform:rotate(9deg) }
+  71% { transform:rotate(14deg) }
+}
+@keyframes wild-fly {
+  0%,100% { transform: translate(50px,-25px) }
+  43% { transform: translate(-65px,22px) }
+  73% { transform: translate(-10px,-15px) }
+}
+@keyframes wild-lift {
+  0%,28%,100% { transform: scaleY(1) }
+  43% { transform: scaleY(-.47) }
+  57% { transform: scaleY(.84) }
+  69% { transform: scaleY(-.22) }
+  83% { transform: scaleY(.82) }
+}
+@keyframes wild-ripple { to { stroke-dashoffset:-80 } }

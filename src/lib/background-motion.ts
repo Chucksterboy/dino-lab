@@ -6,7 +6,7 @@ const MAX_BACKING_EDGE=8192;
 const MAX_LOGICAL_EDGE=32768;
 
 /** Owns decorative rendering only. No animation frame or listener survives cleanup. */
-export function startBackgroundMotion(canvas:HTMLCanvasElement,draw:BackgroundPainter,reducedMotion:boolean):()=>void{
+export function startBackgroundMotion(canvas:HTMLCanvasElement,draw:BackgroundPainter,reducedMotion:boolean,maxDpr=1.5):()=>void{
  canvas.dataset.motionActive='false';
  const document_=canvas.ownerDocument;
  const window_=document_.defaultView;
@@ -51,7 +51,7 @@ export function startBackgroundMotion(canvas:HTMLCanvasElement,draw:BackgroundPa
   const bounds=canvas.getBoundingClientRect();
   const nextWidth=Number.isFinite(bounds.width)&&bounds.width>0?Math.min(bounds.width,MAX_LOGICAL_EDGE):0;
   const nextHeight=Number.isFinite(bounds.height)&&bounds.height>0?Math.min(bounds.height,MAX_LOGICAL_EDGE):0;
-  const dpr=Number.isFinite(window_!.devicePixelRatio)&&window_!.devicePixelRatio>0?Math.min(window_!.devicePixelRatio,1.5):1;
+  const dpr=Number.isFinite(window_!.devicePixelRatio)&&window_!.devicePixelRatio>0?Math.min(window_!.devicePixelRatio,maxDpr):1;
   const nextScale=nextWidth&&nextHeight?Math.min(dpr,Math.sqrt(MAX_BACKING_PIXELS/(nextWidth*nextHeight)),MAX_BACKING_EDGE/nextWidth,MAX_BACKING_EDGE/nextHeight):1;
   const backingWidth=nextWidth&&nextHeight?Math.max(1,Math.floor(nextWidth*nextScale)):0;
   const backingHeight=nextWidth&&nextHeight?Math.max(1,Math.floor(nextHeight*nextScale)):0;

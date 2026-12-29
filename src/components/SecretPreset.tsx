@@ -52,7 +52,7 @@ export function SecretPreset() {
     <section className="secret-preset" aria-labelledby="secret-title">
       <div>
         <h2 id="secret-title"><MoonStar size={19}/>Secret Preset</h2>
-        <p>Changes The Isle’s graphics settings for brighter nights. The files stay read-only until you remove the preset.</p>
+        <p>Brightens nights in The Isle and sets DLSS to Performance. The files stay read-only until you remove the preset.</p>
         {error ? <p role="alert">{error}</p> : <p role="status">
           {!desktop ? 'Available in Dino Lab for Windows.' : busy ? 'Updating settings…' : message ||
             (state?.applied ? 'Applied · Read-only' : state?.canRemove ? 'Previous settings backed up' : '')}
@@ -71,8 +71,8 @@ export function SecretPreset() {
         <p id="secret-warning">{apply ? 'Please make sure The Isle is closed before applying.' :
           'Please make sure The Isle is closed before removing the preset.'}</p>
         <p id="secret-details">{apply ?
-          'Dino Lab will back up your graphics settings, set resolution quality to 85%, remove the FPS limit and make both settings files read-only.' :
-          'Dino Lab will restore your previous graphics settings, including your original FPS limit, and make both settings files writable.'}</p>
+          'Dino Lab will back up your settings, set DLSS to Performance, set resolution quality to 85% and remove the FPS limit. Both files will become read-only.' :
+          'Dino Lab will restore your previous graphics settings, including your DLSS mode and FPS limit, and make both files writable.'}</p>
         <div className="secret-actions">
           <button type="button" className="btn" onClick={() => dialog.current?.close()}>Cancel</button>
           <button type="button" className={'btn ' + (apply ? 'secret-apply' : 'secret-remove')} onClick={change}>

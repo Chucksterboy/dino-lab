@@ -18,7 +18,9 @@ type Slot = Selection & { id: string; fractured: boolean; ageMinutes: number; bl
 type RowConfig = Record<string, Selection>;
 const COMPARISON_KEY = 'dino-lab-comparison-v1';
 const TABLE_KEY = 'dino-lab-table-v1';
-const COLORS = ['#b8ee75', '#7ed6c6', '#e9ad7f', '#c8b3ef', '#78b8ea', '#e59da6'];
+// Keep the specimen colour consistent across the card, table and chart.
+const COLORS = ['#b8ee75', '#7ed6c6', '#e9ad7f', '#c8b3ef', '#78b8ea', '#e59da6']
+  .map((color, i) => `var(--comparison-slot-${i + 1}, ${color})`);
 const CORE_KEYS = ['weight', 'bite', 'speed', 'hp'];
 const MAX_SPRINT_DURATION: Metric = { key: 'maximumSprintDuration', label: 'Sprint time (100 stamina)', unit: 's', group: 'core', sourceColumn: 'Sprint (s)' };
 const BLEED_DAMAGE: Metric = { key:'bleedDamage', label:'HP lost to bleeding', unit:'HP', group:'core', sourceColumn:'Blood loss' };

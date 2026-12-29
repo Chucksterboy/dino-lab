@@ -8,9 +8,9 @@ import type { Mutation, MutationGroup } from '../data/mutations';
 import { congenitalReduction, hungerDamageBonus } from '../lib/mutation-effects';
 
 const styles = {
-  Universal: { color: '#caa7ff', icon: Globe2 },
-  Carnivore: { color: '#ff9898', icon: Drumstick },
-  Herbivore: { color: '#b8ee75', icon: Leaf },
+  Universal: { color: 'var(--theme-omnivore, #caa7ff)', icon: Globe2 },
+  Carnivore: { color: 'var(--theme-carnivore, #ff9898)', icon: Drumstick },
+  Herbivore: { color: 'var(--theme-herbivore, #b8ee75)', icon: Leaf },
 };
 const groups = ['Universal', 'Carnivore', 'Herbivore'] as const;
 

@@ -1,0 +1,33 @@
+.scene-wing .alert-heart { animation: red-surge 3.6s ease-in-out infinite }
+.scene-wing .alert-rake { stroke-dasharray:1; animation:red-tear 5s ease-in-out infinite }
+.scene-wing .alert-cinder { animation:red-cinder 6s linear infinite }
+.scene-wing .alert-orbit { animation:red-orbit 51s linear infinite; transform-origin:223px 511px }
+.scene-wing .alert-skull { animation:red-skull 11s ease-in-out infinite; transform-origin:301px 482px }
+.scene-wing .alert-jaw { animation:red-jaw 11s ease-in-out infinite; transform-origin:303px 512px }
+.scene-wing .alert-trace { stroke-dasharray:.36 .64; animation:red-signal 3.6s linear infinite }
+@keyframes red-surge {
+  0%, 32%, 100% { opacity:.38 }
+  12%, 53% { opacity:1 }
+}
+@keyframes red-tear {
+  0% { stroke-dashoffset:1; opacity:1 }
+  24%, 43% { stroke-dashoffset:0; opacity:1 }
+  97%, 100% { stroke-dashoffset:0; opacity:0 }
+}
+@keyframes red-cinder {
+  0% { transform:translateY(71px); opacity:0 }
+  38% { opacity:.75 }
+  100% { transform:translateY(-138px); opacity:0 }
+}
+@keyframes red-orbit { to { transform:rotate(360deg) } }
+@keyframes red-skull {
+  0%, 100% { transform:translateY(11px) rotate(-3deg) }
+  47% { transform:translateY(-13px) rotate(4deg) }
+}
+@keyframes red-jaw {
+  0%, 100% { transform:rotate(-8deg) }
+  28%, 76% { transform:rotate(-15deg) }
+  48% { transform:rotate(-32deg) }
+  67% { transform:rotate(-7deg) }
+}
+@keyframes red-signal { to { stroke-dashoffset:-1 } }

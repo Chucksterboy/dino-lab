@@ -4,13 +4,14 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.56](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.56)** for Windows.
+Download **[Dino Lab 0.1.59](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.59)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.56/Dino-Lab-0.1.56-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.56/Dino-Lab-0.1.56-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.59/Dino-Lab-0.1.59-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.59/Dino-Lab-0.1.59-Windows-Portable.exe)**
 
 ## Features
 
+- Click the palette beside **Dino Lab** to choose from ten animated themes. Your choice is saved across restarts. Choose **Restore original** to return to the classic green theme.
 - Browse 24 playable species and eight wildlife entries. Follow weight, HP, bite force and movement from 0–100% growth for each playable species in Prime or Frail condition.
 - Open **Diets** in any playable species profile to find preferred foods by nutrient, filter zone plants by region and check feeding restrictions. [How diets work](docs/DIETS.md)
 - Set your server’s **Growth multiplier** in the Species library to estimate time, food and water needed to reach full growth. Choose 1×, 1.25× or 2×, or enter a custom speed. [How growth estimates work](docs/AGING.md#growth-before-100)

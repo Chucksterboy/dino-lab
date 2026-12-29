@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { themeAttributes, type Theme } from '../lib/themes';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpCircle, Check, CircleHelp, Download, ExternalLink, RefreshCw, WifiOff, X } from 'lucide-react';
 import { APP_VERSION, canInstallUpdate, checkForUpdates, checkForUpdatesOnLaunch, installUpdate, openUpdateRelease, updateInstallCopy, updateStatusCopy } from '../lib/updates';
@@ -42,7 +43,7 @@ export function UpdateInstallReading({progress}:{progress:UpdateInstallProgress}
  </div>;
 }
 
-export function UpdateStatus({reduceMotion=false}:{reduceMotion?:boolean}){
+export function UpdateStatus({reduceMotion=false,theme=null}:{reduceMotion?:boolean;theme?:Theme|null}){
  const [result,setResult]=useState<UpdateCheck|null>(null),[checking,setChecking]=useState(true),[open,setOpen]=useState(false),[dismissed,setDismissed]=useState<string|null>(null),[opening,setOpening]=useState(false),[openError,setOpenError]=useState('');
  const [installing,setInstalling]=useState(false),[progress,setProgress]=useState<UpdateInstallProgress|null>(null);
  const installingRef=useRef(false);
@@ -93,7 +94,7 @@ export function UpdateStatus({reduceMotion=false}:{reduceMotion?:boolean}){
  const installLabel=progress?.phase==='launching'?'Opening installer…':progress?.phase==='verifying'?'Verifying…':'Downloading…';
  return <>
   <button ref={trigger} className={`rail-button updates-trigger ${available?'update-available':''}`} aria-label="Updates" title={installing?copy.heading:available?`Dino Lab ${result?.latestVersion} is available`:copy.heading} onClick={()=>setOpen(true)}>{icon}{available&&!installing&&<span className="update-indicator"/>}</button>
-  {createPortal(<div className={reduceMotion?'updates-surface reduce-motion':'updates-surface'}>
+  {createPortal(<div {...themeAttributes(theme)} className={reduceMotion?'updates-surface reduce-motion':'updates-surface'}>
    <AnimatePresence>{available&&dismissed!==result.latestVersion&&!open&&<motion.aside className="update-notice" role="status" aria-live="polite" initial={{opacity:0,x:-8}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-5}}><span className="update-notice-icon"><ArrowUpCircle size={22}/></span><div><strong>New version available</strong><span>Dino Lab {result.latestVersion}</span>{installable?<button className="btn btn-primary update-notice-install" disabled={checking||opening||installing} onClick={()=>void beginInstall()}><Download size={13}/>Update now</button>:<button className="text-button" onClick={()=>setOpen(true)}>View update <ExternalLink size={12}/></button>}</div><button className="btn-icon" aria-label="Dismiss update notice" onClick={()=>setDismissed(result.latestVersion)}><X size={15}/></button></motion.aside>}</AnimatePresence>
    {open&&<div className="modal-backdrop updates-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}><section ref={dialog} className="modal updates-dialog" role="dialog" aria-modal="true" aria-labelledby="updates-title" aria-busy={checking||installing} tabIndex={-1}>
     <div className="panel-heading"><h2 id="updates-title"><RefreshCw size={20}/> Updates</h2><button ref={closeButton} className="btn-icon" aria-label="Close updates" data-history-dismiss disabled={installing} onClick={close}><X size={19}/></button></div>

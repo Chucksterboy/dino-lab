@@ -1,0 +1,259 @@
+/* Keep semantic colours distinct from the theme accent in charts and combat. */
+.desktop-shell[data-theme] {
+  --analysis-caption: color-mix(in srgb, var(--theme-ink) 45%, var(--theme-muted));
+  --analysis-header: color-mix(in srgb, var(--theme-glow) 54%, var(--theme-panel));
+  --analysis-hover: color-mix(in srgb, var(--theme-accent) 8%, var(--theme-panel));
+  --arena-you: #86e6c3;
+  --arena-them: #ffa88f;
+  --arena-blood: #ff9e8c;
+}
+
+.desktop-shell[data-tone="light"] {
+  --comparison-slot-1: #386715;
+  --comparison-slot-2: #046962;
+  --comparison-slot-3: #934900;
+  --comparison-slot-4: #704099;
+  --comparison-slot-5: #225b99;
+  --comparison-slot-6: #963157;
+  --arena-you: #066255;
+  --arena-them: #9b431c;
+  --arena-blood: #a33026;
+}
+
+.desktop-shell[data-theme] {
+  /* Search boxes have an outer border and a borderless native field. */
+  & :is(.analysis-view .search-field, .patch-search, .mutations-search) {
+    background: var(--theme-surface);
+    border-color: var(--theme-line);
+    color: var(--theme-muted);
+  }
+  & :is(.analysis-view .search-field, .patch-search, .mutations-search):focus-within {
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent) 14%, transparent);
+  }
+  & :is(.analysis-view .search-field, .patch-search, .mutations-search) input {
+    background: transparent;
+    border: 0;
+    color: var(--theme-ink);
+  }
+
+  /* Specimen comparison and data table */
+  & .comparison-slot {
+    background: linear-gradient(145deg, var(--analysis-header), var(--theme-surface));
+    border-color: var(--theme-line);
+    border-radius: var(--theme-radius);
+  }
+  & .analysis-view .specimen-select {
+    background: var(--theme-surface);
+    border-color: var(--theme-line);
+    color: var(--theme-ink);
+  }
+  & .analysis-view :is(.control-field, .checkbox-control, .data-line) {
+    color: var(--analysis-caption);
+  }
+  & .analysis-view :is(.add-specimen-row, .slot-foot, .bulk-controls, .scatter-controls) {
+    border-color: var(--theme-line);
+  }
+  & .analysis-view .growth-number {
+    background: var(--analysis-hover);
+    border-color: var(--theme-line);
+    color: var(--theme-accent);
+  }
+  & .analysis-view .growth-number input, & .arena-growth-number input {
+    color: inherit;
+    background: transparent;
+    border: 0;
+  }
+  & :is(.comparison-table, .species-data-table, .patch-scroll, .mutation-examples) :is(th, td) {
+    border-color: var(--theme-line);
+  }
+  /* Sticky headers and columns must stay opaque while the table scrolls. */
+  & :is(.comparison-table, .species-data-table, .patch-scroll, .mutation-examples) thead th {
+    color: var(--analysis-caption);
+    background: var(--analysis-header);
+  }
+  & :is(.comparison-table, .species-data-table, .mutation-examples) tbody th {
+    background: var(--theme-panel);
+    color: var(--analysis-caption);
+  }
+  & :is(.comparison-table, .species-data-table, .patch-scroll, .mutation-examples) tbody tr:hover,
+  & :is(.comparison-table, .species-data-table, .patch-scroll, .mutation-examples) tbody tr:hover > th {
+    background: var(--analysis-hover);
+  }
+  & .comparison-table .metric-group-start > :is(th, td) {
+    border-top-color: color-mix(in srgb, var(--theme-accent) 25%, var(--theme-line));
+  }
+  & .analysis-view :is(.comparison-table small, .species-data-table small) {
+    color: var(--theme-muted);
+  }
+  & .analysis-view :is(.species-table-name, td strong, .table-growth-control strong) {
+    color: var(--theme-ink);
+  }
+  & .species-data-table thead th > button {
+    color: var(--analysis-caption);
+  }
+  & .species-data-table thead th:is(:hover, [aria-sort="ascending"], [aria-sort="descending"]) > button,
+  & .analysis-view .species-table-name:hover,
+  & .comparison-table .comparison-delta {
+    color: var(--theme-accent);
+  }
+
+  /* Mutations */
+  & .mutations-toolbar, & .mutation-section-label, & .mutation-progression li + li {
+    border-color: var(--theme-line);
+  }
+  & .mutations-search > button {
+    color: var(--theme-muted);
+  }
+  & .mutations-search > button:hover {
+    background: var(--analysis-hover);
+    color: var(--theme-ink);
+  }
+  & .mutation-categories {
+    --mutation-accent: var(--theme-accent);
+  }
+  & .mutation-card {
+    border-radius: var(--theme-radius);
+    border-color: var(--theme-line);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--mutation-accent) 6%, var(--theme-panel)), var(--theme-panel) 65%);
+  }
+  & .mutation-card:hover {
+    border-color: color-mix(in srgb, var(--mutation-accent) 50%, var(--theme-line));
+  }
+  & :is(.mutation-timing, .mutation-effect, .mutation-section-label, .mutation-unlock p) {
+    color: var(--analysis-caption);
+  }
+  & :is(.mutation-card h2, .mutations-empty h2, .mutation-progression li, .mutation-examples caption) {
+    color: var(--theme-ink);
+  }
+  & .mutation-detail {
+    color: var(--theme-muted);
+  }
+  & .mutation-unlock {
+    border-color: var(--theme-line);
+    background: var(--theme-surface);
+  }
+
+  /* Combat Arena */
+  & .arena-combatant {
+    --arena-accent: var(--arena-you);
+    --arena-angle: 155deg;
+    border-radius: var(--theme-radius);
+    border-color: color-mix(in srgb, var(--arena-accent) 22%, var(--theme-line));
+    background: linear-gradient(var(--arena-angle), color-mix(in srgb, var(--arena-accent) 8%, var(--theme-panel)), var(--theme-panel) 86%);
+  }
+  & .arena-combatant--target {
+    --arena-accent: var(--arena-them);
+    --arena-angle: 205deg;
+  }
+  & .arena-portrait-grid {
+    --grid-line: color-mix(in srgb, var(--arena-accent) 6%, transparent);
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  }
+  & :is(.arena-versus, .arena-growth-heading > :first-child, .arena-health .mutation-health strong, .arena-forecast-foot b) {
+    color: var(--theme-ink);
+  }
+  & :is(.arena-health .mutation-health, .arena-health .arena-fracture, .arena-attack-selectors label, .arena-condition, .arena-fixed-growth) {
+    color: var(--analysis-caption);
+  }
+  & .arena-portrait .wildlife-art, & .arena-health .health-damage-summary small {
+    color: var(--theme-muted);
+  }
+  & .arena-species-select select, & .arena-condition select {
+    color: var(--theme-ink);
+    background-color: var(--theme-surface);
+    border-color: color-mix(in srgb, var(--arena-accent) 24%, var(--theme-line));
+  }
+  & .arena-growth-number {
+    color: var(--arena-accent);
+    border-color: var(--theme-line);
+    background-color: var(--theme-surface);
+  }
+  & :is(.arena-growth, .arena-conditions, .arena-forecast-plan, .arena-forecast-timeline td, .arena-forecast-timeline th) {
+    border-color: var(--theme-line);
+  }
+  & .arena-health input[type=range]::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, var(--theme-positive) var(--health-fill), var(--theme-surface) var(--health-fill));
+    border-color: var(--theme-line);
+  }
+  & .arena-health input[type=range]::-webkit-slider-thumb {
+    background: var(--theme-positive);
+    border-color: var(--theme-panel);
+    box-shadow: 0 0 0 1px var(--theme-positive);
+  }
+  & .arena-health input[type=range]::-moz-range-track {
+    background: var(--theme-surface);
+    border-color: var(--theme-line);
+  }
+  & .arena-health input[type=range]::-moz-range-progress {
+    background: var(--theme-positive);
+  }
+  & .arena-health input[type=range]::-moz-range-thumb {
+    background: var(--theme-positive);
+    border-color: var(--theme-panel);
+  }
+  & .arena-health .health-damage-summary, & .arena-forecast {
+    background: var(--theme-surface);
+    border-color: var(--theme-line);
+  }
+  & .combat-arena .combat-panel {
+    background: var(--theme-panel);
+  }
+  & .arena-forecast-stats strong {
+    color: var(--arena-you);
+  }
+  & :is(.arena-blood-result, .arena-forecast-stats > div:nth-child(2) strong, .arena-forecast-timeline td:nth-child(4), .bleeding-guide summary) {
+    color: var(--arena-blood);
+  }
+  & .arena-forecast-stats > div:last-child strong {
+    color: var(--theme-accent);
+  }
+  & .arena-forecast-bar {
+    background: var(--theme-line);
+  }
+  & .arena-forecast-bar span:first-child {
+    background: var(--arena-you);
+  }
+  & .arena-forecast-bar span:last-child {
+    background: var(--arena-blood);
+  }
+  & .combat-panel > .combat-results {
+    background: var(--theme-line);
+    border-color: color-mix(in srgb, var(--theme-accent) 38%, var(--theme-line));
+    box-shadow: 0 9px 24px #0002;
+  }
+  & .combat-panel > .combat-results > div {
+    background: var(--analysis-hover);
+    border-color: var(--theme-line);
+    color: var(--theme-accent);
+  }
+  & .combat-results :is(span, .combat-baseline) {
+    color: var(--analysis-caption);
+  }
+
+  /* Patch comparison and feature notes */
+  & .patch-notes :is(p, .patch-list dd, td) {
+    color: var(--analysis-caption);
+  }
+  & .patch-scroll {
+    border-color: var(--theme-line);
+  }
+  & .patch-list dt, & .patch-scroll .patch-current {
+    color: var(--theme-ink);
+  }
+  & .patch-gain {
+    color: var(--theme-positive);
+  }
+  & .patch-decrease {
+    color: var(--theme-negative);
+  }
+  & .patch-new {
+    color: var(--warm);
+  }
+  & :is(.patch-gain, .patch-decrease, .patch-new) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  & .patch-notes .patch-feature {
+    background: radial-gradient(ellipse at 80% 50%, var(--theme-glow), transparent 52%), var(--theme-panel);
+  }
+}

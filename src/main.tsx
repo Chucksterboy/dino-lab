@@ -17,12 +17,28 @@ import './components/growth-multiplier.css';
 import './components/species-diets.css';
 import './components/patch-notes.css';
 import './nav-motion.css';
+import './themes.css';
+import './analysis-themes.css';
+import './detail-themes.css';
 import { StartupScreen } from './components/StartupScreen';
 
 const INTRO_DURATION_MS=3500;
 const INTRO_FADE_MS=300;
 
 function Bootstrap(){
+ useEffect(() => {
+  // Windows can change the backing pixel ratio when a window crosses monitors.
+  let resolution: MediaQueryList;
+  function syncDensity() {
+   resolution?.removeEventListener('change', syncDensity);
+   const dpr = window.devicePixelRatio || 1;
+   document.documentElement.style.setProperty('--art-limit', Math.floor(2172 / dpr) + 'px');
+   resolution = matchMedia(`(resolution: ${dpr}dppx)`);
+   resolution.addEventListener('change', syncDensity);
+  }
+  syncDensity();
+  return () => resolution.removeEventListener('change', syncDensity);
+ }, []);
  const [Application,setApplication]=useState<ComponentType<{introVisible?:boolean}>|null>(null),[closing,setClosing]=useState(false),[showIntro,setShowIntro]=useState(true),[error,setError]=useState(false);
  const closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null),removeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const close=()=>{if(closeTimer.current)clearTimeout(closeTimer.current);setClosing(true);removeTimer.current=setTimeout(()=>setShowIntro(false),INTRO_FADE_MS);};

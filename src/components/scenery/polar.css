@@ -1,0 +1,122 @@
+/* Motion stays on small groups so the illustrated backdrops remain sharp. */
+.scene-wing .polar-glint,
+.scene-wing .polar-kelp,
+.scene-wing .polar-tail,
+.scene-wing .polar-fin,
+.scene-wing .polar-feelers,
+.scene-wing .polar-rays,
+.scene-wing .polar-veil,
+.scene-wing .polar-glider {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.scene-wing .polar-glint { animation: polar-shine 4s ease-in-out infinite }
+.scene-wing g:nth-child(2n) > .polar-glint { animation-delay: -2.2s }
+
+.scene-wing .polar-rays {
+  transform-origin: top left;
+  animation: polar-shafts 10s ease-in-out infinite alternate;
+}
+.scene-wing .polar-surface { animation: polar-ripple 7s ease-in-out infinite alternate }
+.scene-wing .polar-tail {
+  transform-origin: left center;
+  animation: polar-tail 2.4s ease-in-out infinite alternate;
+}
+.scene-wing .polar-fin {
+  transform-origin: left top;
+  animation: polar-fin 3.2s ease-in-out infinite alternate;
+}
+.scene-wing .polar-fish { animation: polar-cruise 12s ease-in-out infinite alternate }
+.scene-wing .polar-school { animation: polar-swim 31s linear infinite; animation-delay: -15s }
+.scene-wing.wing-right .polar-school { animation-delay: -19s }
+.scene-wing .polar-kelp {
+  transform-origin: center bottom;
+  animation: polar-kelp 5.5s ease-in-out infinite alternate;
+}
+.scene-wing .polar-float { animation: polar-float 8s ease-in-out infinite alternate }
+.scene-wing .polar-float-small { animation-delay: -4s }
+.scene-wing .polar-feelers {
+  transform-origin: left center;
+  animation: polar-feelers 4s ease-in-out infinite alternate;
+}
+@keyframes polar-shine {
+  0%, 32%, 100% { opacity: .17; transform: scale(.5) }
+  46% { opacity: 1; transform: scale(1.12) }
+  63% { opacity: .43; transform: scale(.81) }
+}
+@keyframes polar-shafts {
+  from { transform: skewX(-7deg); opacity: .65 }
+  to { transform: skewX(5deg); opacity: 1 }
+}
+@keyframes polar-tail {
+  from { transform: scaleX(.66) rotate(-5deg) }
+  to { transform: scaleX(1) rotate(6deg) }
+}
+@keyframes polar-fin {
+  from { transform: rotate(-9deg) }
+  to { transform: rotate(12deg) }
+}
+@keyframes polar-cruise {
+  0% { transform: translate(43px, -14px) }
+  62% { transform: translate(-20px, 23px) }
+  100% { transform: translate(-56px, 6px) }
+}
+@keyframes polar-swim {
+  0% { transform: translate(345px, -18px) }
+  50% { transform: translate(0, 16px) }
+  100% { transform: translate(-396px, -10px) }
+}
+@keyframes polar-kelp {
+  from { transform: skewX(-3.5deg) }
+  to { transform: skewX(5deg) }
+}
+@keyframes polar-float {
+  from { transform: translate(-17px, -28px) rotate(6deg) }
+  to { transform: translate(20px, 16px) rotate(-4deg) }
+}
+@keyframes polar-feelers {
+  from { transform: skewY(-8deg) }
+  to { transform: skewY(8deg) }
+}
+
+.scene-wing .polar-cloud { animation: polar-clouds 21s ease-in-out infinite alternate }
+.scene-wing .polar-gust { animation: polar-wind 7.5s ease-in-out infinite }
+.scene-wing .polar-gust-low { animation-delay: -4.3s }
+.scene-wing .polar-ripple { animation: polar-ripple 6s ease-in-out infinite alternate }
+@keyframes polar-clouds {
+  from { transform: translateX(-86px); opacity: .57 }
+  to { transform: translateX(69px); opacity: .91 }
+}
+@keyframes polar-wind {
+  0%, 72%, 100% { opacity: 0; transform: translate(-236px, 10px) }
+  22% { opacity: .89 }
+  62% { opacity: 0; transform: translate(420px, -40px) }
+}
+@keyframes polar-ripple {
+  from { transform: translateX(-19px); opacity: .49 }
+  to { transform: translateX(27px); opacity: .85 }
+}
+
+.scene-wing .polar-orbit {
+  transform-origin: 0 0;
+  animation: polar-orbit 43s linear infinite;
+}
+.scene-wing .polar-comet { animation: polar-meteor 14s linear infinite }
+.scene-wing .polar-veil { animation: polar-veil 10s ease-in-out infinite alternate }
+.scene-wing.wing-right .polar-veil { animation-delay: -6.4s }
+.scene-wing .polar-glider { animation: polar-bank 13s ease-in-out infinite alternate }
+@keyframes polar-orbit { to { transform: rotate(360deg) } }
+@keyframes polar-meteor {
+  0%, 23%, 100% { opacity: 0; transform: translate(-93px, -47px) }
+  5% { opacity: .97 }
+  16% { opacity: 0; transform: translate(501px, 282px) }
+}
+@keyframes polar-veil {
+  from { transform: skewY(-7deg) translateY(-18px); opacity: .67 }
+  to { transform: skewY(6deg) translateY(37px); opacity: .97 }
+}
+@keyframes polar-bank {
+  0% { transform: translate(57px, -38px) rotate(-5deg) }
+  53% { transform: translate(8px, 2px) rotate(8deg) }
+  100% { transform: translate(-57px, -12px) rotate(1deg) }
+}

@@ -40,6 +40,9 @@ sg.FoliageQuality=1
 sg.ShadingQuality=1
 sg.LandscapeQuality=1";
 const USER: &str = "/Script/Engine.GameUserSettings";
+const UNCAPPED: &str = "FrameRateLimit=0.000000";
+// The Isle stores EDLSSOptions (3 = Balanced, 4 = Performance) in this section.
+const DLSS_PERFORMANCE: &str = "NvidiaDLSSMode=4";
 const CLOSED: &str = "Please close The Isle before applying or removing Secret Preset.";
 const UNKNOWN: &str =
     "Couldn’t check whether The Isle is running. Try again before changing settings.";
@@ -150,6 +153,25 @@ fn edit(text: &str, section: &str, keys: &str, replacements: &str) -> String {
     }
     out
 }
+fn section_values(text: &str, name: &str, keys: &str) -> String {
+    let mut inside = false;
+    let mut values = Vec::new();
+    for line in text.trim_start_matches('\u{feff}').lines() {
+        if let Some(section) = heading(line) {
+            inside = section.eq_ignore_ascii_case(name)
+        } else if inside
+            && setting(line).is_some_and(|key| {
+                keys.lines()
+                    .filter_map(setting)
+                    .any(|k| key.eq_ignore_ascii_case(k))
+            })
+        {
+            values.push(line)
+        }
+    }
+    values.join("\n")
+}
+
 fn patch(index: usize, text: &str, original: Option<&str>) -> String {
     let mut result = text.to_string();
     let engine_keys = format!("{ENGINE}\nt.MaxFPS=");
@@ -158,38 +180,20 @@ fn patch(index: usize, text: &str, original: Option<&str>) -> String {
     } else {
         &[
             ("ScalabilityGroups", QUALITY, QUALITY),
-            (USER, "FrameRateLimit=", "FrameRateLimit=0.000000"),
+            (USER, DLSS_PERFORMANCE, DLSS_PERFORMANCE),
+            (USER, UNCAPPED, UNCAPPED),
         ]
     };
     for &(name, keys, values) in sections {
-        let mut old = Vec::new();
-        if let Some(backup) = original {
-            let mut inside = false;
-            for line in backup.trim_start_matches('\u{feff}').lines() {
-                if let Some(section) = heading(line) {
-                    inside = section.eq_ignore_ascii_case(name)
-                } else if inside
-                    && setting(line).is_some_and(|key| {
-                        keys.lines()
-                            .filter_map(setting)
-                            .any(|k| key.eq_ignore_ascii_case(k))
-                    })
-                {
-                    old.push(line)
-                }
-            }
+        // An existing Performance selection can occur anywhere in the user section.
+        if keys == DLSS_PERFORMANCE
+            && original.is_none()
+            && section_values(&result, name, keys) == values
+        {
+            continue;
         }
-        let restored = old.join("\n");
-        result = edit(
-            &result,
-            name,
-            keys,
-            if original.is_some() {
-                &restored
-            } else {
-                values
-            },
-        );
+        let restored = original.map(|backup| section_values(backup, name, keys));
+        result = edit(&result, name, keys, restored.as_deref().unwrap_or(values));
     }
     result
 }
@@ -265,9 +269,15 @@ impl Client {
                 continue;
             };
             let old_engine = format!("t.MaxFPS=90\n{ENGINE}");
+            let old_user = edit(&u, "ScalabilityGroups", QUALITY, QUALITY);
             let legacy = edit(&e, "SystemSettings", &old_engine, &old_engine) == now[0]
-                && edit(&u, "ScalabilityGroups", QUALITY, QUALITY) == now[1];
-            if legacy || (patch(0, &e, None) == now[0] && patch(1, &u, None) == now[1]) {
+                && old_user == now[1];
+            // Prior uncapped presets left the user's DLSS mode untouched.
+            if legacy
+                || (patch(0, &e, None) == now[0]
+                    && (edit(&old_user, USER, UNCAPPED, UNCAPPED) == now[1]
+                        || patch(1, &u, None) == now[1]))
+            {
                 return Some([e, u]);
             }
         }
@@ -483,6 +493,10 @@ mod tests {
             assert!(saved.now[0].starts_with(&before[0]));
             assert!(!saved.now[0].contains("t.MaxFPS"));
             assert!(saved.now[1].contains("FrameRateLimit=0.000000\n"));
+            assert_eq!(
+                section_values(&saved.now[1], USER, DLSS_PERFORMANCE),
+                "NvidiaDLSSMode=4"
+            );
             assert_eq!(saved.now[1].matches("sg.FoliageQuality=").count(), 1);
             assert!(saved.now[1].contains("sg.FoliageQuality=1\n"));
         }
@@ -491,6 +505,67 @@ mod tests {
         assert_eq!(restored.now, before);
         assert_eq!(restored.locked, [false, false]);
         assert!(!restored.status().can_remove);
+    }
+    #[test]
+    fn performance_replaces_balanced_and_remove_preserves_unrelated_edits() {
+        let Fixture(ref client) = Fixture::new();
+        let file = client.config.join(FILES[1]);
+        let before = format!(
+            "\u{feff}[{USER}]\r\nFrameRateLimit=60.000000\r\nNvidiaDLSSMode=3\r\n\
+             NvidiaDLSSFGMode=1\r\n[Input]\r\nNvidiaDLSSMode=2\r\nKey=F4\r\n"
+        );
+        fs::write(&file, &before).unwrap();
+        for _ in 0..2 {
+            client.change(true, || Ok(())).unwrap();
+            let saved = client.load().unwrap();
+            assert!(saved.status().applied);
+            assert_eq!(
+                section_values(&saved.now[1], USER, DLSS_PERFORMANCE),
+                "NvidiaDLSSMode=4"
+            );
+            assert_eq!(saved.original.unwrap()[1], before);
+        }
+        let saved = fs::read_to_string(&file).unwrap();
+        lock_file(&file, false).unwrap();
+        fs::write(&file, saved.replace("Key=F4", "Key=F5")).unwrap();
+        client.change(false, || Ok(())).unwrap();
+        let restored = client.load().unwrap();
+        assert_eq!(
+            section_values(&restored.now[1], USER, DLSS_PERFORMANCE),
+            "NvidiaDLSSMode=3"
+        );
+        assert!(
+            restored.now[1].contains("NvidiaDLSSFGMode=1\r\n[Input]\r\nNvidiaDLSSMode=2\r\nKey=F5")
+        );
+        assert_eq!(restored.locked, [false, false]);
+    }
+    #[test]
+    fn upgrades_the_uncapped_preset_without_losing_the_original_backup() {
+        let Fixture(ref client) = Fixture::new();
+        let mut before = client.load().unwrap().now;
+        before[1] = before[1].replace("Other=1", "Other=1\nNvidiaDLSSMode=3");
+        let prior = client.backups.join("EVRIMA-uncapped");
+        fs::create_dir_all(&prior).unwrap();
+        let old = [
+            patch(0, &before[0], None),
+            before[1]
+                .replace("FrameRateLimit=60.000000", UNCAPPED)
+                .replace("sg.FoliageQuality=3", QUALITY),
+        ];
+        for i in 0..2 {
+            fs::write(prior.join(FILES[i]), &before[i]).unwrap();
+            replace(&client.config.join(FILES[i]), old[i].as_bytes(), true).unwrap();
+        }
+        let mut previous = client.load().unwrap();
+        assert!(previous.status().can_remove);
+        assert!(!previous.status().applied);
+        // A manually selected Performance value can follow other unrelated keys.
+        previous.now[1] = previous.now[1].replace("NvidiaDLSSMode=3", "NvidiaDLSSMode=4");
+        assert!(previous.status().applied);
+        client.change(true, || Ok(())).unwrap();
+        assert!(client.load().unwrap().status().applied);
+        client.change(false, || Ok(())).unwrap();
+        assert_eq!(client.load().unwrap().now, before);
     }
     #[test]
     fn recognizes_the_previous_two_file_preset() {

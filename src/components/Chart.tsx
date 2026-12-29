@@ -6,8 +6,8 @@ import { FRACTURE_BITE_MULTIPLIER, isActiveMechanic, mechanicDamage } from '../l
 import { num } from '../lib/ui';
 
 const sanctuaryStyles = {
- sting: { label: 'Leave sanctuary · first sting', color: '#ffc773' },
- swarm: { label: 'Full swarm', color: '#ff928c' },
+ sting: { label: 'Leave sanctuary · first sting', color: 'var(--chart-sting, #ffc773)' },
+ swarm: { label: 'Full swarm', color: 'var(--chart-swarm, #ff928c)' },
 };
 
 export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',log=false,onGrowth,compact=false,showOther=true,showMechanics=true,showPeak=true,fractured=false}:{specimen:Species,metric?:string,growth?:number,state?:State,log?:boolean,onGrowth?:(n:number)=>void,compact?:boolean,showOther?:boolean,showMechanics?:boolean,showPeak?:boolean,fractured?:boolean}){
@@ -103,9 +103,9 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
  return <div className="growth-chart">
   <div className="chart-live"><span className="dot lime"/>{num(hover===null?selectedGrowth:Math.round(hover*100)/100,hover===null?5:2)}% growth<strong title={`${num(selectedValue,12)} ${metricByKey[metric]?.unit??''}${showFracture?' after head fracture':''}`.trimEnd()}>{num(selectedValue,metric==='weight'&&hover===null?0:2)} <small>{metricByKey[metric]?.unit}</small></strong></div>
   <div className="chart-legend">
-   <span className="chart-legend-item"><i style={{backgroundColor:'#b8ee75'}}/>{state}</span>
-   {showOther&&otherSeries.some(point=>valid(point.value))&&<span className="chart-legend-item"><i style={{backgroundColor:'#79ded0'}}/>{otherState}</span>}
-   {peak&&<span className="chart-legend-item" title={peakExplanation}><i style={{backgroundColor:'#edc77b'}}/>{state==='Prime'?'Full Prime':'Full growth'} {num(peak.growth)}%</span>}
+   <span className="chart-legend-item"><i style={{backgroundColor:'var(--theme-accent, #b8ee75)'}}/>{state}</span>
+   {showOther&&otherSeries.some(point=>valid(point.value))&&<span className="chart-legend-item"><i style={{backgroundColor:'var(--chart-alternate, #79ded0)'}}/>{otherState}</span>}
+   {peak&&<span className="chart-legend-item" title={peakExplanation}><i style={{backgroundColor:'var(--chart-peak, #edc77b)'}}/>{state==='Prime'?'Full Prime':'Full growth'} {num(peak.growth)}%</span>}
    {sanctuary.map(marker=>{
     const {label,color}=sanctuaryStyles[marker.kind];
     return <span className="chart-legend-item" key={marker.kind}><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path fill={color} d={marker.kind==='sting'?'M5 0 10 5 5 10 0 5Z':'M1 1H9V9H1Z'}/></svg>{label} {num(marker.growth,2)}% · {num(marker.weightKg)} kg</span>;
@@ -116,7 +116,7 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
    onPointerMove={event=>setHover(pointerGrowth(event))} onPointerLeave={()=>setHover(null)} onPointerCancel={()=>setHover(null)}
    onClick={event=>{const at=pointerGrowth(event);const sample=at===null?undefined:getSample(specimen,at,state);if(sample) onGrowth?.(sample.growth);}}>
    <defs>
-    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#b8ee75" stopOpacity=".21"/><stop offset="100%" stopColor="#b8ee75" stopOpacity="0"/></linearGradient>
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--theme-accent, #b8ee75)" stopOpacity=".21"/><stop offset="100%" stopColor="var(--theme-accent, #b8ee75)" stopOpacity="0"/></linearGradient>
     <clipPath id={`${id}-plot`}><rect x={L} y={T} width={W-L-R} height={H-T-B}/></clipPath>
    </defs>
    {[0,.25,.5,.75,1].map(fraction=><g key={fraction}><line className="chart-gridline" x1={L} x2={W-R} y1={T+fraction*(H-T-B)} y2={T+fraction*(H-T-B)}/><text x={L-10} y={T+fraction*(H-T-B)+4} textAnchor="end">{axisLabel(log?10**(hi-fraction*(hi-low)):hi-fraction*(hi-low))}</text></g>)}
@@ -127,11 +127,11 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
      return <g key={`${mechanic.id}-band`}><rect x={L} y={Math.min(top,bottom)} width={W-L-R} height={Math.abs(bottom-top)} fill={mechanic.color} opacity=".1"/><text x={W-R-6} y={top-5} textAnchor="end" fill={mechanic.color}>{`${mechanic.name} ≤ ${num(boundary,metric==='weight'?0:2)} ${metricByKey[metric]?.unit??''}`}</text></g>;
     })}
     <path d={area} fill={`url(#${id})`}/>
-    {showOther&&<path d={path(otherSeries)} fill="none" stroke="#79ded0" strokeWidth="1.6" strokeDasharray="5 5" opacity=".6" strokeLinejoin="round"><title>{`${otherState} ${metricByKey[metric]?.label??metric}`}</title></path>}
-    {mechanicCurves.map(({mechanic,points:curve})=><path key={mechanic.id} d={path(curve)} fill="none" stroke={mechanic.color} strokeWidth="1.4" strokeDasharray={mechanic.mode==='threshold'?'4 6':undefined} opacity=".72" strokeLinejoin="round"><title>{`${mechanic.name}: ${mechanic.mode==='threshold'?`target ${metricByKey[metric]?.label??metric} ≤ your selected stat (${num(ownStat,6)}) × ${num(mechanic.value,6)} = ${num(curve[0]?.value,6)}`:mechanic.mode==='multiplier'?`${num(mechanic.value,6)} × ${metricByKey[metric]?.label??metric}`:num(mechanic.value)}. ${mechanic.description}`}</title></path>)}
-    <path d={d} fill="none" stroke="#b8ee75" strokeWidth="2.5" strokeLinejoin="round"/>
+    {showOther&&<path d={path(otherSeries)} fill="none" stroke="var(--chart-alternate, #79ded0)" strokeWidth="1.6" strokeDasharray="5 5" opacity=".6" strokeLinejoin="round"><title>{`${otherState} ${metricByKey[metric]?.label??metric}`}</title></path>}
+    {mechanicCurves.map(({mechanic,points:curve})=><path className="mechanic-line" key={mechanic.id} d={path(curve)} fill="none" stroke={mechanic.color} strokeWidth="1.4" strokeDasharray={mechanic.mode==='threshold'?'4 6':undefined} opacity=".72" strokeLinejoin="round"><title>{`${mechanic.name}: ${mechanic.mode==='threshold'?`target ${metricByKey[metric]?.label??metric} ≤ your selected stat (${num(ownStat,6)}) × ${num(mechanic.value,6)} = ${num(curve[0]?.value,6)}`:mechanic.mode==='multiplier'?`${num(mechanic.value,6)} × ${metricByKey[metric]?.label??metric}`:num(mechanic.value)}. ${mechanic.description}`}</title></path>)}
+    <path d={d} fill="none" stroke="var(--theme-accent, #b8ee75)" strokeWidth="2.5" strokeLinejoin="round"/>
    </g>
-   {peak&&peak.growth>=minG&&peak.growth<=maxG&&<g><line x1={x(peak.growth)} x2={x(peak.growth)} y1={T} y2={H-B} stroke="#edc77b" strokeDasharray="2 5" opacity=".55"/><path d={`M${x(peak.growth)-4},${T-6} L${x(peak.growth)+4},${T-6} L${x(peak.growth)},${T-1} Z`} fill="#edc77b"/><title>{peakExplanation}</title></g>}
+   {peak&&peak.growth>=minG&&peak.growth<=maxG&&<g><line x1={x(peak.growth)} x2={x(peak.growth)} y1={T} y2={H-B} stroke="var(--chart-peak, #edc77b)" strokeDasharray="2 5" opacity=".55"/><path d={`M${x(peak.growth)-4},${T-6} L${x(peak.growth)+4},${T-6} L${x(peak.growth)},${T-1} Z`} fill="var(--chart-peak, #edc77b)"/><title>{peakExplanation}</title></g>}
    {sanctuary.map(marker=>{
     const {label,color}=sanctuaryStyles[marker.kind];
     const first=marker.kind==='sting';
@@ -140,7 +140,7 @@ export function GrowthChart({specimen,metric='weight',growth=75,state='Prime',lo
      {first?<path d={`M0 ${T-10} l4 4 -4 4 -4 -4 Z`} fill={color}/>:<rect x="-3.5" y={H-B+1} width="7" height="7" fill={color}/>}
     </g>;
    })}
-   {(hover!=null||valid(selectedValue))&&<g className="chart-crosshair" pointerEvents="none"><line x1={x(selectedGrowth)} x2={x(selectedGrowth)} y1={T} y2={H-B} stroke="#a8b6ad" strokeDasharray="3 5" opacity=".65"/>{valid(selectedValue)&&<circle cx={x(selectedGrowth)} cy={y(selectedValue)} r="5" fill="#b8ee75" stroke="#17201b" strokeWidth="3"/>}</g>}
+   {(hover!=null||valid(selectedValue))&&<g className="chart-crosshair" pointerEvents="none"><line x1={x(selectedGrowth)} x2={x(selectedGrowth)} y1={T} y2={H-B} stroke="var(--theme-muted, #a8b6ad)" strokeDasharray="3 5" opacity=".65"/>{valid(selectedValue)&&<circle cx={x(selectedGrowth)} cy={y(selectedValue)} r="5" fill="var(--theme-accent, #b8ee75)" stroke="var(--theme-panel, #17201b)" strokeWidth="3"/>}</g>}
   </svg>
   {showMechanics&&matchingMechanics.length>0&&!compact&&<div className="chart-mechanic-toggles" aria-label="Visible mechanic curves">{matchingMechanics.map(mechanic=><button type="button" key={mechanic.id} className={`chart-mechanic-toggle ${hiddenMechanics.includes(mechanic.id)||growth<mechanic.minGrowth?'is-muted':''}`} aria-pressed={!hiddenMechanics.includes(mechanic.id)&&growth>=mechanic.minGrowth} disabled={growth<mechanic.minGrowth} title={mechanic.description} onClick={()=>setHiddenMechanics(previous=>previous.includes(mechanic.id)?previous.filter(value=>value!==mechanic.id):[...previous,mechanic.id])}><i style={{backgroundColor:mechanic.color}}/>{mechanic.name}{growth<mechanic.minGrowth?` · from ${num(mechanic.minGrowth)}%`:''}</button>)}</div>}
   {log&&series.some(point=>point.value!=null&&point.value<=0)&&<div className="chart-scale-note">Log scale only shows positive values.</div>}
@@ -167,7 +167,7 @@ export function ScatterChart({items,state='Prime',growth=75,onSelect,atPeak=fals
   {data.length<items.length&&<p className="muted">{data.length} of {items.length} species have both weight and speed data.</p>}
   <svg viewBox="0 0 950 340" role="img" aria-label={`Speed versus weight scatter plot, ${state}, ${atPeak?'at each species’ peak':`${growth}% growth`}${log?', logarithmic weight scale':''}`} onMouseLeave={()=>setHover(null)}>
   {[0,.25,.5,.75,1].map(k=><g key={k}><line x1="65" x2="920" y1={20+k*270} y2={20+k*270} className="chart-gridline"/><text x="52" y={24+k*270} textAnchor="end">{num(maxS*(1-k),0)}</text><text x={65+k*855} y="310" textAnchor="middle">{num(log?10**(low+k*(high-low)):low+k*(high-low),log?2:0)}</text></g>)}
-  {data.map(({s,p})=><g key={s.id} tabIndex={0} role="button" aria-label={`Open ${s.name}, ${num(p.growth,5)}% growth, ${num(p.weight)} kg, ${num(p.speed)} km/h`} onClick={()=>onSelect?.(s)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect?.(s);}}} onFocus={()=>setHover(s.id)} onBlur={()=>setHover(null)} onMouseEnter={()=>setHover(s.id)}><circle cx={x(p.weight)} cy={y(p.speed)} r={hover===s.id?9:6} fill={hover===s.id?'#b8ee75':'#7ed6c6'} opacity=".85"/><title>{`${s.name}: ${num(p.weight)} kg · ${num(p.speed)} km/h · ${num(p.growth,5)}% · ${state}`}</title>{hover===s.id&&<text x={Math.max(180,Math.min(910,x(p.weight)))} y={Math.max(15,y(p.speed)-15)} textAnchor="end" fill="#f4f8f1">{s.name} · {num(p.growth,5)}%</text>}</g>)}
+  {data.map(({s,p})=><g key={s.id} tabIndex={0} role="button" aria-label={`Open ${s.name}, ${num(p.growth,5)}% growth, ${num(p.weight)} kg, ${num(p.speed)} km/h`} onClick={()=>onSelect?.(s)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect?.(s);}}} onFocus={()=>setHover(s.id)} onBlur={()=>setHover(null)} onMouseEnter={()=>setHover(s.id)}><circle cx={x(p.weight)} cy={y(p.speed)} r={hover===s.id?9:6} fill={hover===s.id?'var(--theme-accent, #b8ee75)':'var(--chart-alternate, #7ed6c6)'} opacity=".85"/><title>{`${s.name}: ${num(p.weight)} kg · ${num(p.speed)} km/h · ${num(p.growth,5)}% · ${state}`}</title>{hover===s.id&&<text x={Math.max(180,Math.min(910,x(p.weight)))} y={Math.max(15,y(p.speed)-15)} textAnchor="end" fill="var(--theme-ink, #f4f8f1)">{s.name} · {num(p.growth,5)}%</text>}</g>)}
   <text x="480" y="338" textAnchor="middle">Weight (kg{log?', log scale':''})</text><text transform="translate(14 170) rotate(-90)" textAnchor="middle">Speed (km/h)</text>
  </svg></div>;
 }
