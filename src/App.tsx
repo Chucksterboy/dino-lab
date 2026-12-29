@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { FlaskConical, Database, Settings2, Search, Star, X, Minus, Square, ArrowUpRight, ChevronRight, Check, Footprints, RotateCcw, Keyboard } from 'lucide-react';
+import { FlaskConical, Database, Settings2, Search, Star, X, Minus, Square, ChevronRight, Check, Footprints, RotateCcw, Keyboard } from 'lucide-react';
 import { dataset, playableSpecies, wildlifeSpecies, species, isRemovedSpeciesId } from './data';
 import { PageContext, useNavigation } from './lib/navigation';
 import { accentOf, dietOf } from './lib/ui';
@@ -64,7 +64,7 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
      <div className="species-gallery">{visible.map((s,i)=>(
       <motion.article className="species-card" key={s.id} style={{'--species-accent':accentOf(s)} as React.CSSProperties} initial={{opacity:0,y:reduceMotion?0:8}} animate={{opacity:1,y:0}} transition={{delay:reduceMotion?0:Math.min(i*.018,.22),duration:.25}}>
        <button className="species-card-main" onClick={()=>open(s)} aria-label={`Open ${s.name}`}>
-        <div className="card-topline"><span data-diet={dietOf(s).toLowerCase()}>{dietOf(s)}</span><ArrowUpRight size={14}/></div>
+        <div className="card-topline"><span data-diet={dietOf(s).toLowerCase()}>{dietOf(s)}</span></div>
         <div className="card-art"><SpeciesArtwork specimen={s} eager={i<10}/><span className="card-floor"/></div>
         <div className="card-bottom"><h2>{s.name}</h2></div>
        </button>

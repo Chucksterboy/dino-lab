@@ -162,6 +162,7 @@
   align-items: center;
   gap: 8px;
   min-height: 29px;
+  color: var(--zone);
   cursor: pointer;
 }
 .gateway-layer-switch input {
@@ -174,14 +175,13 @@
 .gateway-layer-switch.migration, .gateway-zone.migration { --zone: #79caff; }
 .gateway-layer-switch.patrol, .gateway-zone.patrol { --zone: #ffb076; }
 .gateway-layer-switch.sanctuary, .gateway-zone.sanctuary { --zone: #b5ef79; }
-.gateway-layer-switch.sharpening { --zone: #ffabde; }
+.gateway-layer-switch.sharpening, .gateway-tree-key .tree-0, .gateway-zone-plane .tree-0 { --zone: #ffabde; }
 .gateway-layer-switch.gastroliths, .gateway-gravel { --zone: #ff7565; }
-.gateway-gravel { color: var(--zone); }
+.gateway-gravel, .gateway-tree-key .tree-0, .gateway-zone-plane .tree-0 { color: var(--zone); }
 .gateway-gravel-tip { display: block; padding-bottom: 5px; }
 .gateway-tree-key { display: flex; flex-wrap: wrap; column-gap: 9px; row-gap: 3px; padding: 0 0 5px; font-size: 11px; }
 .gateway-tree-key span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: currentColor; }
 .gateway-tree-key small, .gateway-gravel-tip { font-size: 11px; line-height: 1.35; font-weight: 500; color: #c2d8cf; }
-.gateway-tree-key .tree-0, .gateway-zone-plane .tree-0 { color: #ffabde; }
 .gateway-tree-key .tree-1, .gateway-zone-plane .tree-1 { color: #7af7f3; }
 .gateway-tree-key .tree-2, .gateway-zone-plane .tree-2 { color: #ffde75; }
 .gateway-switch-track {
@@ -191,7 +191,7 @@
   width: 25px;
   height: 15px;
   box-sizing: border-box;
-  border: 1px solid #729080;
+  border: 1px solid color-mix(in srgb, currentColor 60%, #102722);
   border-radius: 9px;
   background: #102722;
 }
@@ -201,10 +201,10 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #9aaca4;
+  background: currentColor;
 }
-.gateway-layer-switch input:checked + span { border-color: var(--zone); }
-.gateway-layer-switch input:checked + span::before { background: var(--zone); transform: translateX(10px); }
+.gateway-layer-switch input:checked + span { border-color: currentColor; background: currentColor; }
+.gateway-layer-switch input:checked + span::before { background: #102722; transform: translateX(10px); }
 .gateway-layer-switch input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
 .gateway-zone { fill: var(--zone); fill-opacity: .16; stroke: var(--zone); stroke-opacity: .94; stroke-width: 1.45px; }
 .gateway-zone.patrol { stroke-dasharray: 5 3; }
