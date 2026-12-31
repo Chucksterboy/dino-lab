@@ -1,6 +1,7 @@
 import capture from '../data/raw/native-combat-inputs.json';
 import impact from '../data/raw/native-impact-limits.json';
 import cerato from '../data/raw/native-ceratosaurus.json';
+import scentRanges from '../data/raw/native-scent.json';
 import sharpening from '../data/raw/native-claw-sharpening.json';
 import { getSample } from '../data';
 import type { Sample, Species, State } from '../data';
@@ -10,6 +11,7 @@ import type { SpeciesAttack } from './species-attacks';
 type Command = keyof typeof capture.keys;
 type Grants = Partial<Record<Command | 'None', string[]>>;
 const grantsBySpecies: Record<string, Grants | undefined> = capture.species;
+const scentBonuses: Record<string, {target: string; multiplier: number} | undefined> = scentRanges.bonuses;
 const key = capture.keys;
 
 type Fact = {label: string; value: string};
@@ -368,11 +370,18 @@ export function combatAbilities(specimen: Species, growth: number, state: State,
   const scent = grants.Scent?.map(name => scents[name]).find(Boolean);
   if (scent) {
     const footprints = equipped.has('GA_FootprintScent') && equipped.has('TIGameplayAbilityToggleFootprintScent');
+    const bonus = scentBonuses[specimen.id];
+    const {stationaryMetres, movingMetres, fullRangeSeconds} = scentRanges;
+    const summary = bonus
+      ? `You can smell ${bonus.target} at ${bonus.multiplier}× the usual range. Other scents reach up to ${num(stationaryMetres)} m standing still and ${num(movingMetres)} m while moving.`
+      : 'Stand still to pick up scents from farther away. Hold until you reach full range.';
+    const target = bonus && (bonus.target[0].toUpperCase() + bonus.target.slice(1));
+    const multiplier = bonus?.multiplier ?? 1;
     abilities.push({name:'Scent', control:`Hold ${key.Scent}`,
-      summary:'Stand still to pick up scents from farther away. Hold until you reach full range.' +
-        (scent.swimming ? ' You can also scent while swimming.' : ''),
-      facts:[{label:'Full range after',value:'10 s'}, {label:'Scents linger for',value:num(scent.linger, 2) + ' s'},
-        {label:'Standing still',value:'400 m'}, {label:'Moving',value:'150 m'}],
+      summary:summary + (scent.swimming ? ' You can also scent while swimming.' : ''),
+      facts:[{label:'Full range after',value:num(fullRangeSeconds) + ' s'}, {label:'Scents linger for',value:num(scent.linger, 2) + ' s'},
+        {label:target ? `${target} while still` : 'Standing still',value:num(stationaryMetres * multiplier) + ' m'},
+        {label:target ? `${target} while moving` : 'Moving',value:num(movingMetres * multiplier) + ' m'}],
       details:footprints ? {title:'Track footprints', paragraphs:[
         `Press ${key.TogglePrints} to toggle tracks. Footprints have a shorter detection range of 20 m while standing still and 15 m while moving. The search refreshes every 0.2 seconds.`,
       ]} : undefined});

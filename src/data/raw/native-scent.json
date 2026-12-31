@@ -1,0 +1,10 @@
+{
+  "build": 27525491,
+  "fullRangeSeconds": 10,
+  "stationaryMetres": 400,
+  "movingMetres": 150,
+  "bonuses": {
+    "ceratosaurus": { "target": "carcasses", "multiplier": 3 },
+    "oviraptor": { "target": "nests", "multiplier": 3 }
+  }
+}

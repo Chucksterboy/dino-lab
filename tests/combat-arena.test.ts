@@ -16,6 +16,7 @@ import sharpening from '../src/data/raw/native-claw-sharpening.json';
 import effectsCapture from '../src/data/raw/native-attack-effects.json';
 import { dataset } from '../src/data/index.ts';
 import inputs from '../src/data/raw/native-combat-inputs.json';
+import scentRanges from '../src/data/raw/native-scent.json';
 import { attackInputs, combatAbilities } from '../src/lib/species-capabilities.ts';
 
 type Action={aria?:string;id?:string;value?:string;checked?:boolean;blur?:boolean;normalized?:string};
@@ -332,6 +333,26 @@ test('each playable species has its own combat abilities inside its capabilities
   assert.doesNotMatch(html,/>Utilities<|>Nesting<|>Feeding</);
   assert.equal(abilities.some(a=>a.name==='Ambush sprint'),specimen.id==='tyrannosaurus');
   assert.equal(abilities.some(a=>a.name==='Sparring stance'),['diabloceratops','triceratops'].includes(specimen.id));
+ }
+});
+
+test('Scent extends only the Ceratosaurus carcass and Oviraptor nest searches',()=>{
+ assert.equal(scentRanges.build,dataset.buildId);
+ for(const specimen of playableSpecies){
+  const target=specimen.id==='ceratosaurus'?'Carcasses':specimen.id==='oviraptor'?'Nests':undefined;
+  const scent=combatAbilities(specimen,75,'Prime').find(a=>a.name==='Scent')!;
+  const facts=Object.fromEntries(scent.facts!.map(f=>[f.label,f.value]));
+  assert.equal(facts['Full range after'],'10 s');
+  assert.equal(facts['Scents linger for'],'20 s');
+  if(target){
+   assert.equal(facts[target+' while still'],'1,200 m');
+   assert.equal(facts[target+' while moving'],'450 m');
+   assert.match(scent.summary,/3×.*400 m.*150 m/);
+  }else{
+   assert.equal(facts['Standing still'],'400 m',specimen.name);
+   assert.equal(facts.Moving,'150 m',specimen.name);
+  }
+  assert.match(scent.details!.paragraphs[0],/20 m.*15 m/,specimen.name);
  }
 });
 

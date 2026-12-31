@@ -52,7 +52,7 @@ export function SecretPreset() {
     <section className="secret-preset" aria-labelledby="secret-title">
       <div>
         <h2 id="secret-title"><MoonStar size={19}/>Secret Preset</h2>
-        <p>Brightens nights in The Isle and sets DLSS to Performance. The files stay read-only until you remove the preset.</p>
+        <p>Brightens the night</p>
         {error ? <p role="alert">{error}</p> : <p role="status">
           {!desktop ? 'Available in Dino Lab for Windows.' : busy ? 'Updating settings…' : message ||
             (state?.applied ? 'Applied · Read-only' : state?.canRemove ? 'Previous settings backed up' : '')}
