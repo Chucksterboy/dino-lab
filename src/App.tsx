@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { FlaskConical, Database, Settings2, Search, Star, X, Minus, Square, ChevronRight, Check, Footprints, RotateCcw, Keyboard } from 'lucide-react';
+import { FlaskConical, Database, Settings2, Search, Star, X, Minus, Square, ChevronRight, Check, Footprints, RotateCcw, Keyboard, Heart } from 'lucide-react';
 import { dataset, playableSpecies, wildlifeSpecies, species, isRemovedSpeciesId } from './data';
 import { PageContext, useNavigation } from './lib/navigation';
 import { accentOf, dietOf } from './lib/ui';
@@ -73,7 +74,19 @@ export default function App({introVisible=false}:{introVisible?:boolean}={}){
    </header>
    <div className="app-body" inert={settings}><aside className="icon-rail"><button className="app-logo" aria-label="Dino Lab species library" onClick={()=>setView('library')}><AnimatedFlaskIcon size={33}/><span/></button><div className="rail-divider"/><nav>{nav.map(({id,label,icon:Icon})=><button className={`rail-button ${view===id||id==='library'&&view==='species'?'active':''}`} key={id} aria-label={label} title={label} onClick={()=>setView(id)}><Icon size={26}/><span className="nav-indicator"/></button>)}</nav><div className="rail-bottom">
     <button className={view==='patches'?'rail-button active':'rail-button'} aria-label="Patch notes" title="Patch notes" aria-pressed={view==='patches'} onClick={()=>setView('patches')}><PatchNotesIcon size={27}/><span className="nav-indicator"/></button>
-    <UpdateStatus reduceMotion={reduceMotion} theme={theme}/><button className="rail-button" aria-label="Preferences" title="Preferences" onClick={()=>{setShowKeys(false);setSettings(true);}}><Settings2 size={21}/></button></div></aside>
+    <UpdateStatus reduceMotion={reduceMotion} theme={theme}/>
+    <button className="rail-button" aria-label="Preferences" title="Preferences" onClick={()=>{setShowKeys(false);setSettings(true);}}><Settings2 size={21}/></button>
+    <a className="rail-support" href="https://ko-fi.com/chucksterboy" target="_blank" rel="noopener noreferrer" title="Open Ko-fi in your browser"
+      onClick={event=>{
+       if(!isTauri())return;
+       event.preventDefault();
+       const url=event.currentTarget.href;
+       void invoke('open_support_page').catch(()=>notify(`Couldn’t open Ko-fi. Visit ${url} in your browser.`));
+      }}>
+     <Heart aria-hidden="true" size={21} strokeWidth={1.8} fill="currentColor"/>
+     <span>Support me</span>
+    </a>
+   </div></aside>
    {view==='species'&&<aside className="species-sidebar"><div className="sidebar-search"><Search size={14}/><input aria-label="Find species in sidebar" placeholder="Search species…" value={sidebarQuery} onChange={e=>setSidebarQuery(e.target.value)}/>{sidebarQuery&&<button aria-label="Clear sidebar search" onClick={()=>setSidebarQuery('')}><X size={12}/></button>}</div><div className="sidebar-species-list">{species.filter(s=>(s.kind==='playable'||showSidebarWildlife)&&(s.name+' '+s.aliases.join(' ')).toLowerCase().includes(sidebarQuery.toLowerCase())).map(s=><button className={`sidebar-species ${selected.id===s.id?'selected':''}`} key={s.id} onClick={()=>open(s)}><span className="species-list-dot" style={{background:accentOf(s)}}/><span>{s.name}</span>{favorites.includes(s.id)?<Star size={11} className="favorite-star"/>:s.kind==='wildlife'?<Footprints size={11}/>:selected.id===s.id?<ChevronRight size={13}/>:null}</button>)}</div><button className="sidebar-wildlife-toggle" onClick={()=>setShowSidebarWildlife(!showSidebarWildlife)}><Footprints size={13}/>{showSidebarWildlife?'Hide wildlife':'Show wildlife'}<span>{wildlifeSpecies.length}</span></button></aside>}
    <div className="research-stage">
     {theme ? <ThemeScene theme={theme} reducedMotion={pauseScene} mode={view==='library'||view==='themes'?view:'page'}/> : <EmeraldBackground reducedMotion={pauseScene}/>}

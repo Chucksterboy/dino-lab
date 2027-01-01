@@ -165,7 +165,25 @@
 /* A bright, complete still icon remains when either reduction preference is on. */
 .nav-night-star{transform-box:fill-box;transform-origin:center;animation:nav-twinkle 3.4s ease-in-out infinite}
 @keyframes nav-twinkle{0%,100%{opacity:.7;transform:scale(.8)}50%{opacity:1;transform:scale(1.12) rotate(12deg)}}
-@media(max-height:850px){
+/* Keep the link and label still while the heart beats. */
+.rail-support{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  width:76px;height:50px;border-radius:10px;color:#ff8ebc;
+  font-size:11px;font-weight:750;line-height:14px;white-space:nowrap;text-decoration:none;
+  transition:color .18s,background-color .18s;
+}
+.rail-support:hover,.rail-support:focus-visible{color:#ffb5d4;background-color:#ff55951a;outline-color:#ff8ebc}
+.rail-support svg{fill:#ff4c92;fill-opacity:.46;filter:drop-shadow(0 0 4px #ff448866)}
+@media(prefers-reduced-motion:no-preference){
+  .desktop-shell:not(.reduce-motion) .rail-support svg{animation:nav-heartbeat 2s ease-in-out infinite}
+}
+@keyframes nav-heartbeat{
+  0%,30%,100%{transform:scale(1);fill-opacity:.46}
+  8%{transform:scale(1.16);fill-opacity:1}
+  15%{transform:scale(1.02);fill-opacity:.55}
+  21%{transform:scale(1.1);fill-opacity:.9}
+}
+@media(max-height:900px){
   .desktop-shell .icon-rail{padding-top:12px;padding-bottom:10px}
   .desktop-shell .icon-rail nav{gap:6px}
   .desktop-shell .rail-bottom{gap:8px}
@@ -173,8 +191,9 @@
 }
 .nav-notes-ink { stroke-dasharray:100;animation:nav-notes-write 4.8s ease-in-out infinite }
 @keyframes nav-notes-write {0%,12%{stroke-dashoffset:100}51%,89%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
-@media(max-height:740px) {
+@media(max-height:780px) {
   .desktop-shell .icon-rail .rail-divider{margin:12px 0}
+  .desktop-shell .rail-support{height:42px}
   .desktop-shell .icon-rail nav,.desktop-shell .icon-rail .rail-bottom{gap:3px}
   .desktop-shell .icon-rail nav .rail-button,.desktop-shell .icon-rail .rail-bottom .rail-button{height:42px}
 }

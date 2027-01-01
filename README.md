@@ -4,10 +4,10 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.66](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.66)** for Windows.
+Download **[Dino Lab 0.1.67](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.67)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.66/Dino-Lab-0.1.66-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.66/Dino-Lab-0.1.66-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.67/Dino-Lab-0.1.67-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.67/Dino-Lab-0.1.67-Windows-Portable.exe)**
 
 ## Features
 

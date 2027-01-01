@@ -10,6 +10,11 @@ mod window_lifecycle;
 
 use sha2::{Digest, Sha256};
 
+#[tauri::command]
+async fn open_support_page() -> Result<(), String> {
+    open::that_detached("https://ko-fi.com/chucksterboy").map_err(|err| err.to_string())
+}
+
 fn main() {
     #[cfg(windows)]
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--night-mode-worker")) {
@@ -76,6 +81,7 @@ fn main() {
         })
         .on_window_event(window_lifecycle::on_window_event)
         .invoke_handler(tauri::generate_handler![
+            open_support_page,
             #[cfg(windows)]
             night::night_preview,
             #[cfg(windows)]
