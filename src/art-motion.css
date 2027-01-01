@@ -22,7 +22,7 @@
 .dino-art-motion[data-motion-active=true] canvas{display:block}
 .dino-art-motion[data-motion-active=true] img{opacity:0!important}
 /* Flight, water, perching and moving feet have their own sense of depth. */
-.dino-art-motion[data-motion-active=true] + :is(.card-floor,.arena-portrait-floor){display:none}
+.dino-art-motion[data-motion-active=true]:not([data-motion-profile=gallimimus]) + :is(.card-floor,.arena-portrait-floor){display:none}
 .dino-art-motion[data-motion-profile=tenontosaurus] img{clip-path:inset(0 0 .5%)}
 .hero-art .dino-art-motion canvas{filter:brightness(1.12) drop-shadow(0 15px 12px #0008)}
 .arena-portrait .dino-art-motion canvas{filter:drop-shadow(0 9px 7px #0008)}

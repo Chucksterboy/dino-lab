@@ -14,8 +14,8 @@ Each link opens a 2026 EVRIMA gameplay reference. The actions in the right colum
 | [Diabloceratops](https://www.youtube.com/watch?v=vdSrFMQiI7E&t=1474s) | 2026-06-13 | Turns its frill toward the viewer in a threat display. |
 | [Dilophosaurus](https://www.youtube.com/watch?v=GsUpRQjPtVI&t=457s) | 2026-07-07 | Crouches and calls. Two fading silhouettes suggest its venom hallucinations. |
 | [Dryosaurus](https://www.youtube.com/watch?v=nDL-UhCC2nI&t=75s) | 2026-05-15 | Dodges with unequal sideways hops before stepping back to centre. |
-| [Gallimimus](https://www.youtube.com/watch?v=TaaCIVP_uDA&t=534s) | 2026-05-19 | Stands still in the original portrait pose. |
-| [Herrerasaurus](https://www.youtube.com/watch?v=1N5q3U8TSsM&t=608s) | 2026-08-19 | Clings to a tree facing right, blinking and shifting its weight. |
+| [Gallimimus](https://www.youtube.com/watch?v=TaaCIVP_uDA&t=534s) | 2026-05-19 | Keeps both feet planted, tilts its head and gently sways its tail. |
+| [Herrerasaurus](https://www.youtube.com/watch?v=1N5q3U8TSsM&t=608s) | 2026-08-19 | Holds steady on the tree facing right, blinking and gently moving its head and tail. |
 | [Hypsilophodon](https://www.youtube.com/watch?v=o_qlRKjNhSw&t=33s) | 2026-05-22 | Steps back, spits, then shakes its trailing quills. |
 | [Kentrosaurus](https://www.youtube.com/watch?v=osPbov_SUL8&t=59s) | 2026-07-04 | Backs up, snaps its tail twice and sidesteps away. |
 | [Maiasaura](https://www.youtube.com/watch?v=wDMiScXPjD4&t=27s) | 2026-03-27 | Shifts weight to browse and chew. |

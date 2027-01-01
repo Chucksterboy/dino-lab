@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { playableSpecies } from '../src/data/index.ts';
 import { idleRigs } from '../src/lib/idles/index.ts';
+import { gallimimusPose } from '../src/lib/idles/gallimimus.ts';
 import { anatomy } from '../src/lib/idles/anatomy.ts';
 import { actions, type Hunter, type Step } from '../src/lib/idles/behaviour.ts';
 import { hindPose } from '../src/lib/idles/hunters.ts';
@@ -9,14 +10,10 @@ import { place, turn, type Point } from '../src/lib/idles/portraitRig.ts';
 import { strideGait, stridePose } from '../src/lib/idles/stridePose.ts';
 import { dryo, dryoPose, pachy, pachyPose, tenonto, tenontoPose } from '../src/lib/idles/leapPose.ts';
 
-test('every playable species has a portrait and only Galli stands still', () => {
+test('every playable species has a dedicated portrait action', () => {
   assert.deepEqual(new Set(Object.keys(idleRigs)),new Set(playableSpecies.map(s=>s.id)));
   const setups=new Set();
   for (const [id,rig] of Object.entries(idleRigs)) {
-    if (id==='gallimimus') {
-      assert.equal(rig,null);
-      continue;
-    }
     assert.ok(rig);
     assert.ok(rig.period>0 && Number.isFinite(rig.period), id);
     assert.equal(typeof rig.create,'function',id);
@@ -27,6 +24,26 @@ test('every playable species has a portrait and only Galli stands still', () => 
 
 const distance = (a:Point,b:Point) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close = (a:Point,b:Point) => assert.ok(distance(a,b)<1e-6, a+' versus '+b);
+
+test('Galli stays planted while its head and tail move gently through a seamless loop',()=>{
+  const beak:Point = [60,22], tip:Point = [316,88];
+  let headMotion = 0, tailMotion = 0;
+  for (let i=0;i<=760;i++) {
+    const pose = gallimimusPose(i/760);
+    assert.deepEqual(pose.body,[1,0,0,1,0,0]);
+    close(place(pose.neck,[82,55]),[82,55]);
+    close(place(pose.head,[86,31]),place(pose.neck,[86,31]));
+    close(place(pose.tail,[215,89]),[215,89]);
+    close(place(pose.tip,[264,82]),place(pose.tail,[264,82]));
+    headMotion = Math.max(headMotion,distance(place(pose.head,beak),beak));
+    tailMotion = Math.max(tailMotion,distance(place(pose.tip,tip),tip));
+  }
+  assert.ok(headMotion>1 && headMotion<6);
+  assert.ok(tailMotion>2 && tailMotion<7);
+  const start = gallimimusPose(0), end = gallimimusPose(1);
+  close(place(start.head,beak),place(end.head,beak));
+  close(place(start.tip,tip),place(end.tip,tip));
+});
 
 test('trot, walk, hop, ram and kick preserve limb lengths through the loop',()=>{
   const gaits = ['tyrannosaurus','carnotaurus'].map(id=>{

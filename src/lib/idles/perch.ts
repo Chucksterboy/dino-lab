@@ -94,8 +94,7 @@ function makeTrunk(width: number) {
   return tree
 }
 
-// Solve the joint against a planted wrist or ankle, keeping the two limb
-// lengths fixed as the chest rises and the hips coil back.
+// Solve the joint against a planted wrist or ankle at the original limb lengths.
 function hinge(a: Point, b: Point, upper: number, lower: number, sign: number) {
   const d = Math.hypot(b.x - a.x, b.y - a.y)
   const c = (upper * upper + d * d - lower * lower) / (2 * d * upper)
@@ -118,7 +117,20 @@ export function createPerch(canvas: HTMLCanvasElement, source: HTMLImageElement,
   const shin = part(source, 676, 504, 167, 149, 'M681 542Q704 499 743 518L841 617 823 647 779 619 706 578Z')
   const foot = part(source, 683, 594, 167, 197, 'M795 608L839 615 820 749 810 789 684 787 710 743 753 727Z')
   ctx.lineCap = 'round'
+  // Anchor the torso to the trunk once. The head and tail move independently.
   const base = p(720, 418)
+  const hip = p(802, 447)
+  const angle = .944
+  const bodyPoint = (x: number, y: number) => p(hip.x + (x - base.x) * cos(angle) - (y - base.y) * sin(angle),
+    hip.y + (x - base.x) * sin(angle) + (y - base.y) * cos(angle))
+  const shoulder = bodyPoint(503, 392)
+  const ankle = p(716, 650)
+  const knee = hinge(hip, ankle, 123, 155, 1)
+  const wrist = p(598, 429)
+  const elbow = hinge(shoulder, wrist, 109, 109, -1)
+  const spine = [p(790, 433), p(952, 470), p(1075, 467), p(1190, 424), p(1321, 343), p(1447, 286), p(1581, 276)]
+  const tailBase = bodyPoint(spine[0].x, spine[0].y)
+  scales.setTransform(new DOMMatrix().translate(hip.x, hip.y).rotate(angle * 180 / Math.PI))
   function place(draw: typeof torso, pivot: Point, at: Point, angle: number, sx = 1, sy = sx) {
     ctx.save()
     ctx.translate(at.x, at.y)
@@ -139,14 +151,7 @@ export function createPerch(canvas: HTMLCanvasElement, source: HTMLImageElement,
     const breath = sin(3 * t + .22 * sin(t))
     const coil = ramp(.315, .395, phase) - ramp(.445, .555, phase)
     const lean = ramp(.73, .816, phase) - ramp(.864, .988, phase)
-    const angle = .944 - .038 * coil + .045 * lean + .012 * breath
-    const hip = p(802 - coil * 47 - lean * 15, 447 + 6 * breath + 23 * coil - 17 * lean)
-    const bodyPoint = (x: number, y: number) => p(hip.x + (x - base.x) * cos(angle) - (y - base.y) * sin(angle),
-      hip.y + (x - base.x) * sin(angle) + (y - base.y) * cos(angle))
-    const shoulder = bodyPoint(503, 392)
-    // Each tail section follows the body with a little more delay at the tip.
-    const spine = [p(790, 433), p(952, 470), p(1075, 467), p(1190, 424), p(1321, 343), p(1447, 286), p(1581, 276)]
-    let pivot = bodyPoint(spine[0].x, spine[0].y)
+    let pivot = tailBase
     for (let i = 0; i < spine.length - 1; i++) {
       const a = spine[i], b = spine[i + 1]
       const q = i / (spine.length - 2)
@@ -159,7 +164,6 @@ export function createPerch(canvas: HTMLCanvasElement, source: HTMLImageElement,
       ctx.restore()
       pivot = offset(pivot, Math.hypot(b.x - a.x, b.y - a.y), direction(a, b) + bend)
     }
-    scales.setTransform(new DOMMatrix().translate(hip.x, hip.y).rotate(angle * 180 / Math.PI))
     const farElbow = p(582 + 6 * breath, 333 + coil * 24)
     const farKnee = p(607 + 9 * breath, 450 - lean * 18)
     for (const [a, b, size] of [
@@ -173,18 +177,14 @@ export function createPerch(canvas: HTMLCanvasElement, source: HTMLImageElement,
     place(hand, p(552, 533), p(477, 313), 1.14, .84)
     place(foot, p(817, 621), p(667, 558), 1.04, .81)
     place(torso, base, hip, angle)
-    const ankle = p(716, 650)
-    const knee = hinge(hip, ankle, 123, 155, 1)
     limb(thigh, p(727, 419), p(699, 530), hip, knee)
     limb(shin, p(706, 537), p(816, 619), knee, ankle)
     place(foot, p(817, 621), ankle, .85)
-    const wrist = p(598, 429)
-    const elbow = hinge(shoulder, wrist, 109, 109, -1)
     limb(arm, p(498, 390), p(584, 438), shoulder, elbow)
     limb(forearm, p(585, 440), p(553, 533), elbow, wrist)
     place(hand, p(553, 533), wrist, 1.02)
 
-    // Hold the right-facing profile while the chest moves under the neck.
+    // Hold the right-facing profile and keep the existing head and throat motion.
     const head = p(751, 127 + 3 * breath + 12 * coil)
     const neck = new Path2D()
     neck.moveTo(shoulder.x - 9, shoulder.y + 4)

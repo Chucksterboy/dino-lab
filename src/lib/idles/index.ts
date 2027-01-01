@@ -1,6 +1,7 @@
 import { armoredPeriods, createArmored } from './armored';
 import { actionPeriods } from './behaviour';
 import { createFlight } from './flight';
+import { createGallimimus } from './gallimimus';
 import { createHunter } from './hunters';
 import { createLeaps } from './leaps';
 import { createPerch } from './perch';
@@ -22,8 +23,8 @@ function group<T extends string>(periods:Record<T,number>, create:(...args:[...P
   return rigs;
 }
 
-export const idleRigs:Record<string,Idle | null> = {
-  gallimimus: null, // Use the original standing portrait without a frame loop.
+export const idleRigs:Record<string,Idle> = {
+  gallimimus: { period:7.6, create:createGallimimus },
   omniraptor: { period:5.7, create:createPounce },
   pteranodon: { period:6.8, create:createFlight },
   herrerasaurus: { period:8.6, create:createPerch },
