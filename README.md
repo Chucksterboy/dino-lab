@@ -4,10 +4,10 @@ A Windows desktop companion for **The Isle: EVRIMA**, built with Tauri 2, React 
 
 ## Download
 
-Download **[Dino Lab 0.1.60](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.60)** for Windows.
+Download **[Dino Lab 0.1.65](https://github.com/Chucksterboy/dino-lab/releases/tag/v0.1.65)** for Windows.
 
-- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.60/Dino-Lab-0.1.60-Windows-Setup.exe)**
-- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.60/Dino-Lab-0.1.60-Windows-Portable.exe)**
+- **[Windows installer](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.65/Dino-Lab-0.1.65-Windows-Setup.exe)**
+- **[Portable application](https://github.com/Chucksterboy/dino-lab/releases/download/v0.1.65/Dino-Lab-0.1.65-Windows-Portable.exe)**
 
 ## Features
 
@@ -22,7 +22,7 @@ Download **[Dino Lab 0.1.60](https://github.com/Chucksterboy/dino-lab/releases/t
 - In **Combat Arena**, choose attacks, hit spacing and each target’s movement. Compare direct damage, estimated bleeding and remaining HP. Expand **Damage over time** to see each hit and the loss that follows it. **Mutations and bleeding** controls pre-existing blood loss, resistance, food, water and stamina.
 - Use **Compare species** to see up to six dinosaurs side by side, including the same species at different growth stages. In **Data table**, sort stats and set growth and condition for one row or several at once.
 - Search all 41 mutations by name, effect or species. See unlock conditions, tier values and worked examples for weight-based defense and hunger-based damage. Survival profiles show reserve and recovery times where the game provides the necessary rates.
-- See a unique idle animation for each playable species in the library, profiles and Combat Arena. Reduced Motion keeps portraits still. Save favorites and comparison setups locally.
+- Watch [species-specific animations](docs/PORTRAIT-MOTION.md) in the library, profiles and Combat Arena. Gallimimus stands still. Turn on Reduced Motion to keep all portraits still. Save favorites and comparison setups locally.
 - Explore Gateway offline in **Map**. The whole-island view shows the surveyed forests, rocks, buildings and waterways as soon as the map opens. Paste Asset Location coordinates for yourself and a friend to place two saved pins, measure their distance and zoom in to inspect the scenery.
 - Toggle migration zones, patrol zones and sanctuaries on the left of the map. Each switch matches its layer’s colour and fills in when active. Zoom in to see named lakes, bridges and tunnel entrances.
 - Turn on **Gastroliths** to find exposed gravel across Gateway. Zoom in for a closer look and check for the forage prompt in game.

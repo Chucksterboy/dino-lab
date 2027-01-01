@@ -1,6 +1,36 @@
-import { herd } from './herd';
-import { predators } from './predators';
-import { raptors } from './raptors';
-import type { IdleRig } from './types';
+import { armoredPeriods, createArmored } from './armored';
+import { actionPeriods } from './behaviour';
+import { createFlight } from './flight';
+import { createHunter } from './hunters';
+import { createLeaps } from './leaps';
+import { createPerch } from './perch';
+import { createPlumage, plumagePeriods } from './plumage';
+import { createPounce } from './pounce';
+import { createStride } from './stride';
+import { createWater } from './water';
 
-export const idleRigs: Record<string, IdleRig> = { ...herd, ...predators, ...raptors };
+export type Paint = (phase:number)=>void;
+type Setup = (canvas:HTMLCanvasElement, source:HTMLImageElement, width:number)=>Paint;
+type Idle = { period:number; create:Setup };
+
+// Bind the species to its own skeleton and action once, outside the frame loop.
+function group<T extends string>(periods:Record<T,number>, create:(...args:[...Parameters<Setup>, T])=>Paint) {
+  const rigs:Record<string,Idle> = {};
+  for(const species of Object.keys(periods) as T[]){
+    rigs[species]={ period:periods[species], create:(canvas,image,width)=>create(canvas,image,width,species) };
+  }
+  return rigs;
+}
+
+export const idleRigs:Record<string,Idle | null> = {
+  gallimimus: null, // Use the original standing portrait without a frame loop.
+  omniraptor: { period:5.7, create:createPounce },
+  pteranodon: { period:6.8, create:createFlight },
+  herrerasaurus: { period:8.6, create:createPerch },
+  ...group({ tyrannosaurus:8, carnotaurus:5.6 },createStride),
+  ...group({ dryosaurus:4.3, pachycephalosaurus:6.4, tenontosaurus:7.4 },createLeaps),
+  ...group({ deinosuchus:7.8, austroraptor:6.7, beipiosaurus:5.4 },createWater),
+  ...group(armoredPeriods,createArmored),
+  ...group(plumagePeriods,createPlumage),
+  ...group(actionPeriods,createHunter),
+};
