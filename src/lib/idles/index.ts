@@ -1,12 +1,12 @@
 import { armoredPeriods, createArmored } from './armored';
 import { actionPeriods } from './behaviour';
-import { createFlight } from './flight';
 import { createGallimimus } from './gallimimus';
 import { createHunter } from './hunters';
 import { createLeaps } from './leaps';
 import { createPerch } from './perch';
 import { createPlumage, plumagePeriods } from './plumage';
 import { createPounce } from './pounce';
+import { createPteranodon } from './pteranodon';
 import { createStride } from './stride';
 import { createWater } from './water';
 
@@ -26,7 +26,7 @@ function group<T extends string>(periods:Record<T,number>, create:(...args:[...P
 export const idleRigs:Record<string,Idle> = {
   gallimimus: { period:7.6, create:createGallimimus },
   omniraptor: { period:5.7, create:createPounce },
-  pteranodon: { period:6.8, create:createFlight },
+  pteranodon: { period:6.8, create:createPteranodon },
   herrerasaurus: { period:8.6, create:createPerch },
   ...group({ tyrannosaurus:8, carnotaurus:5.6 },createStride),
   ...group({ dryosaurus:4.3, pachycephalosaurus:6.4, tenontosaurus:7.4 },createLeaps),

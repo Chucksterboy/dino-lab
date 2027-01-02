@@ -202,14 +202,20 @@ function fisher(ctx: Context, source: HTMLImageElement) {
     const pitch = -.045 * cos(t * 3) - .225 * poise - .84 * strike - .09 * scoop + .32 * swallow
     const head = joint(p(376, 133), hinge, pitch)
     const plane = 751
-    const swim = ramp(0, .36, phase)
     ctx.save()
     ctx.translate(71, 47)
     ctx.scale(.92, .92)
     if (phase <= .365 || phase > .78) {
+      // Reset the path while the fish is in the bill. The next fish
+      // swims in from the same place on both sides of the loop.
+      const swim = pulse(phase, 0, .36, .41, .77)
       const approach = phase > .78 ? ramp(.78, 1, phase) : 1
-      minnow(ctx, p(mix(429, 186, swim) + (1 - approach) * 43, mix(817 + 10 * sin(4 * t), 804, swim)),
-        .077 * sin(6 * t), approach, t)
+      const grip = head.point(88, 236)
+      const catchUp = pulse(phase, .35, .365, .41, .77)
+      const x = mix(429, 186, swim) + (1 - approach) * 43
+      const y = mix(817 + 10 * sin(4 * t), 804, swim)
+      minnow(ctx, p(mix(x, grip.x, catchUp), mix(y, grip.y, catchUp)),
+        mix(.077 * sin(6 * t), .06, catchUp), approach, t)
     }
     legs(ctx)
     joint(p(826, 268), torso.point(826, 268), rock * .61 + .065 * sin(2 * t)).paint(ctx, tail)

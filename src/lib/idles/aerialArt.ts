@@ -1,4 +1,4 @@
-// Flight, tree and water poses use the original cutout as a skin atlas.
+// Tree and water poses use the original cutout as a skin atlas.
 export type Point = { x: number; y: number }
 export type Paint = string | CanvasGradient | CanvasPattern
 export const tau = Math.PI * 2

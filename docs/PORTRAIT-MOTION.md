@@ -22,7 +22,7 @@ Each link opens a 2026 EVRIMA gameplay reference. The actions in the right colum
 | [Omniraptor](https://www.youtube.com/watch?v=XC-isLHPNYQ&t=28s) | 2026-09-19 | Crouches, springs forward, kicks both feet back, folds the legs to grip and lands low. |
 | [Oviraptor](https://www.youtube.com/watch?v=hCqfW-5bwPo&t=340s) | 2026-09-24 | Investigates a speckled egg and fans out its tail feathers. |
 | [Pachycephalosaurus](https://www.youtube.com/watch?v=56nsZ-EPzhU&t=278s) | 2026-08-29 | Braces before a dome-first thrust that scatters grit. |
-| [Pteranodon](https://www.youtube.com/watch?v=NUrOqi-TZJs&t=10s) | 2026-08-09 | Flaps from the shoulders, folds its wrists on recovery and banks into a glide. |
+| [Pteranodon](https://www.youtube.com/watch?v=NUrOqi-TZJs&t=10s) | 2026-08-09 | Stands with wings spread, gently flexing the wingtips and moving the lower bill. |
 | [Stegosaurus](https://www.youtube.com/watch?v=G_loZSe9v3A&t=72s) | 2026-08-26 | Stamps, coils and delivers one heavy swing with a delayed tail tip. |
 | [Tenontosaurus](https://www.youtube.com/watch?v=urhBklf3FI4&t=51s) | 2026-01-24 | Transfers its weight to its hands and kicks backwards with both hind feet. |
 | [Triceratops](https://www.youtube.com/watch?v=lTbnAkkJ2bI&t=580s) | 2026-03-11 | Paws the ground before a horn thrust. |

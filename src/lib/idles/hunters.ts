@@ -41,16 +41,41 @@ export function hindPose({root,hock,ankle}:HindLeg, torso:Matrix, direction:numb
   };
 }
 
+// Keep the skin at the joint on both bones. The circular overlap stays
+// centred as the two bones rotate, even with Allo's foot fully raised.
+function splitJoint(parent:Tile, [x,y]:Point, radius:number, claw?:Point) {
+  const {width,height}=parent.ctx.canvas;
+  const sx=width/parent.w, sy=height/parent.h;
+  const child=tile(width,height,parent.x*sx,parent.y*sy,sx,sy);
+  draw(child.ctx,parent,identity);
+  const left=parent.x-1, right=parent.x+parent.w+1, top=parent.y-1;
+  const upper=new Path2D(), lower=new Path2D();
+  upper.rect(left,top,right-left,y-top);
+  lower.rect(left,y,right-left,parent.y+parent.h+1-y);
+  if(claw) {
+    // Troodon's sickle claw curls up beside the ankle, clear of the shin.
+    const [cx,cy]=claw;
+    parent.ctx.clearRect(cx,cy,right-cx,y-cy);
+    lower.rect(cx,cy,right-cx,y-cy);
+  }
+  function keep(ctx:Context, mask:Path2D) {
+    mask.moveTo(x+radius,y);
+    mask.arc(x,y,radius,0,tau);
+    ctx.save();
+    ctx.globalCompositeOperation='destination-in';
+    ctx.fill(mask);
+    ctx.restore();
+  }
+  keep(parent.ctx,upper);
+  keep(child.ctx,lower);
+  return child;
+}
+
 function leg(skin:Skin, spec:HindLeg, direction:number) {
-  const {root,hock,ankle,outline}=spec;
+  const {root,hock,ankle,outline,radii}=spec;
   const upper=skin.cut(skin.body,[root,outline,[0,6]]);
-  const below=(parent:Tile, point:Point, y:number, overlap=5)=>{
-    const x=parent.x-1, end=x+parent.w+2;
-    return skin.cut(parent,[point,[x,y,end,y,end,193,x,193],[0,overlap]]);
-  };
-  const lower=below(upper,hock,hock[1]-3);
-  // Include a raptor's upturned sickle claw in the toe piece.
-  const toes=below(lower,ankle,Math.max(hock[1]+4,ankle[1]-18),3);
+  const lower=splitJoint(upper,hock,radii[0]);
+  const toes=splitJoint(lower,ankle,radii[1],spec.raisedClaw);
   return (ctx:Context,torso:Matrix,step:Step=[0,0,0])=>{
     const pose=hindPose(spec,torso,direction,step);
     draw(ctx,toes,pose.toes);

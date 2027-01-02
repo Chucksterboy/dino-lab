@@ -3,6 +3,7 @@ import test from 'node:test';
 import { playableSpecies } from '../src/data/index.ts';
 import { idleRigs } from '../src/lib/idles/index.ts';
 import { gallimimusPose } from '../src/lib/idles/gallimimus.ts';
+import { pteranodonPose } from '../src/lib/idles/pteranodon.ts';
 import { anatomy } from '../src/lib/idles/anatomy.ts';
 import { actions, type Hunter, type Step } from '../src/lib/idles/behaviour.ts';
 import { hindPose } from '../src/lib/idles/hunters.ts';
@@ -24,6 +25,31 @@ test('every playable species has a dedicated portrait action', () => {
 
 const distance = (a:Point,b:Point) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close = (a:Point,b:Point) => assert.ok(distance(a,b)<1e-6, a+' versus '+b);
+
+test('Pteranodon keeps the full standing portrait and flexes both wings without lifting its feet',()=>{
+  const left:Point=[32,136], right:Point=[337,177], beak:Point=[80,165];
+  let leftLift=0,rightLift=0,gape=0;
+  for(let i=0;i<=680;i++){
+    const pose=pteranodonPose(i/680);
+    assert.deepEqual(pose.body,[1,0,0,1,0,0]);
+    close(place(pose.far,[90,79]),[90,79]);
+    close(place(pose.near,[208,103]),[208,103]);
+    close(place(pose.tip,[278,68]),place(pose.near,[278,68]));
+    close(place(pose.bill,[119,97]),[119,97]);
+    const l=place(pose.far,left), r=place(pose.tip,right);
+    assert.ok(l[0]>0 && r[0]<360 && l[1]<=left[1]+1e-6 && r[1]<=right[1]+1e-6);
+    leftLift=Math.max(leftLift,left[1]-l[1]);
+    rightLift=Math.max(rightLift,right[1]-r[1]);
+    gape=Math.max(gape,distance(place(pose.bill,beak),beak));
+    if(i===0||i===680){
+      close(l,left);
+      close(r,right);
+      close(place(pose.bill,beak),beak);
+    }
+  }
+  assert.ok(leftLift>2 && leftLift<7 && rightLift>6 && rightLift<14);
+  assert.ok(gape>4 && gape<10);
+});
 
 test('Galli stays planted while its head and tail move gently through a seamless loop',()=>{
   const beak:Point = [60,22], tip:Point = [316,88];
@@ -130,6 +156,10 @@ test('hunter legs stay connected and land at their individual targets',()=>{
         close(place(upper,leg.hock),place(lower,leg.hock));
         close(place(lower,leg.ankle),place(toes,leg.ankle));
         close(place(toes,leg.ankle),[leg.ankle[0]+target[0],leg.ankle[1]-target[1]]);
+        // Even during a lifted step the joint caps must not run into
+        // each other and consume the exposed length of the lower leg.
+        const span=distance(place(lower,leg.hock),place(lower,leg.ankle));
+        assert.ok(span>leg.radii[0]+leg.radii[1],id+' lower leg collapsed');
       }
     }
   }

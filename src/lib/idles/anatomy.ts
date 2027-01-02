@@ -5,6 +5,8 @@ import type { Joint, Point } from './portraitRig';
 // traverses a joint, and the final vector points down that bone for the seam.
 export type HindLeg = {
   root: Point; hock: Point; ankle: Point;
+  radii: [hock: number, ankle: number];
+  raisedClaw?: Point;
   outline: number[]; sole: number;
 };
 type Skull = {
@@ -31,9 +33,9 @@ export const anatomy: Record<Hunter,Anatomy> = {
     tail:[[213,69],[210,39,216,102,360,106,360,22], [6,0]],
     tip:[[286,57],[290,38,282,75,360,106,360,28],[3,0]],
     legs:[
-      {root:[149,117],hock:[153,146],ankle:[143,166],sole:176,
+      {root:[149,117],hock:[153,146],ankle:[144,166],radii:[6.5,7.5],sole:176,
         outline:[139,114,166,114,166,184,107,184,107,163,140,159]},
-      {root:[182,111],hock:[195,145],ankle:[195,166],sole:176,
+      {root:[182,111],hock:[195,145],ankle:[195,166],radii:[6,7.5],sole:176,
         outline:[166,108,205,108,212,184,171,184,171,131]},
     ],
   },
@@ -47,9 +49,9 @@ export const anatomy: Record<Hunter,Anatomy> = {
     tail:[[222,63],[222,11,222,101,362,95,362,12],[6,0]],
     tip:[[295,61],[294,24,296,86,362,84,362,16],[3,0]],
     legs:[
-      {root:[146,104],hock:[151,145],ankle:[145,172],sole:184,
+      {root:[146,104],hock:[151,145],ankle:[145,172],radii:[7.5,8],sole:184,
         outline:[132,101,170,101,167,187,105,187,105,149,132,146]},
-      {root:[187,103],hock:[207,144],ankle:[209,173],sole:185,
+      {root:[187,103],hock:[207,144],ankle:[209,173],radii:[8,8.5],sole:185,
         outline:[171,99,204,99,237,190,177,190,174,134]},
     ],
   },
@@ -62,9 +64,9 @@ export const anatomy: Record<Hunter,Anatomy> = {
     tail:[[148,92],[154,57,143,119,0,112,0,35],[-7,0]],
     tip:[[73,71],[86,46,60,93,0,94,0,38],[-3,-1]],
     legs:[
-      {root:[195,117],hock:[183,141],ankle:[182,161],sole:172,
+      {root:[195,117],hock:[183,141],ankle:[182,161],radii:[7,7.5],sole:172,
         outline:[175,114,207,114,207,181,165,181]},
-      {root:[225,118],hock:[220,141],ankle:[226,160],sole:169,
+      {root:[225,118],hock:[220,141],ankle:[226,160],radii:[7,7],sole:169,
         outline:[207,115,243,115,259,176,208,176]},
     ],
   },
@@ -78,9 +80,9 @@ export const anatomy: Record<Hunter,Anatomy> = {
     tail:[[220,74],[215,43,225,98,357,96,357,47],[6,0]],
     tip:[[279,61],[277,41,281,96,357,96,357,42],[3,0]],
     legs:[
-      {root:[161,106],hock:[170,126],ankle:[165,145],sole:156,
+      {root:[161,106],hock:[170,126],ankle:[165,145],radii:[6,6],sole:156,
         outline:[152,102,176,102,183,165,135,165,135,143,152,139]},
-      {root:[193,99],hock:[207,124],ankle:[207,145],sole:155,
+      {root:[193,99],hock:[207,124],ankle:[209,145],radii:[5.5,6],sole:155,
         outline:[178,96,209,96,225,164,189,164,182,116]},
     ],
   },
@@ -94,9 +96,9 @@ export const anatomy: Record<Hunter,Anatomy> = {
     tail:[[165,91],[160,66,171,116,4,131,4,77],[-4,0]],
     tip:[[89,105],[83,87,95,126,5,133,5,86],[-2,0]],
     legs:[
-      {root:[197,110],hock:[180,137],ankle:[181,159],sole:169,
+      {root:[197,110],hock:[180,137],ankle:[181,159],radii:[5.5,7],raisedClaw:[187,144],sole:169,
         outline:[181,107,211,107,209,175,151,175,151,120,180,119]},
-      {root:[225,124],hock:[224,138],ankle:[235,157],sole:168,
+      {root:[225,124],hock:[224,138],ankle:[235,157],radii:[5.5,6.5],sole:168,
         outline:[213,120,233,120,233,138,240,149,279,155,275,175,213,175]},
     ],
   },

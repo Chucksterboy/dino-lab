@@ -61,7 +61,7 @@
   border-color: color-mix(in srgb, var(--species-accent) 33%, var(--theme-line));
 }
 [data-theme][data-tone=light] .diet-pill { color: color-mix(in srgb, var(--species-accent) 39%, #101014) }
-[data-theme][data-tone=light] .hero-art img { filter: drop-shadow(0 13px 11px #26233236) }
+[data-theme][data-tone=light] .hero-art :is(img,canvas) { filter: drop-shadow(0 13px 11px #26233236) }
 
 /* Growth, movement and survival. */
 [data-theme] .species-workspace .growth-control {
