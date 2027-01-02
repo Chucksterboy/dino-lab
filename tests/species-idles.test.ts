@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { playableSpecies } from '../src/data/index.ts';
 import { idleRigs } from '../src/lib/idles/index.ts';
+import { carnotaurusPose } from '../src/lib/idles/carnotaurus.ts';
 import { gallimimusPose } from '../src/lib/idles/gallimimus.ts';
 import { pteranodonPose } from '../src/lib/idles/pteranodon.ts';
+import { pouncePose } from '../src/lib/idles/pounce.ts';
+import { animateIdle } from '../src/lib/idles/animate.ts';
 import { anatomy } from '../src/lib/idles/anatomy.ts';
 import { actions, type Hunter, type Step } from '../src/lib/idles/behaviour.ts';
 import { hindPose } from '../src/lib/idles/hunters.ts';
 import { place, turn, type Point } from '../src/lib/idles/portraitRig.ts';
-import { strideGait, stridePose } from '../src/lib/idles/stridePose.ts';
+import { rexGait, stridePose } from '../src/lib/idles/stridePose.ts';
 import { dryo, dryoPose, pachy, pachyPose, tenonto, tenontoPose } from '../src/lib/idles/leapPose.ts';
 
 test('every playable species has a dedicated portrait action', () => {
@@ -71,12 +74,9 @@ test('Galli stays planted while its head and tail move gently through a seamless
   close(place(start.tip,tip),place(end.tip,tip));
 });
 
-test('trot, walk, hop, ram and kick preserve limb lengths through the loop',()=>{
-  const gaits = ['tyrannosaurus','carnotaurus'].map(id=>{
-    const gait=strideGait(id);
-    return [gait,(p:number)=>stridePose(gait,p)] as const;
-  });
-  for(const [rig,pose] of [...gaits,[dryo,dryoPose],[pachy,pachyPose],[tenonto,tenontoPose]] as const){
+test('trot, hop, ram and kick preserve limb lengths through the loop',()=>{
+  const rexPose=(phase:number)=>stridePose(rexGait,phase);
+  for(const [rig,pose] of [[rexGait,rexPose],[dryo,dryoPose],[pachy,pachyPose],[tenonto,tenontoPose]] as const){
     for(const side of ['near','far'] as const){
       for(const joint of ['hip','knee','hock','ankle'] as const) close(pose(0)[side][joint],pose(1)[side][joint]);
       for(let i=0;i<360;i++){
@@ -90,52 +90,35 @@ test('trot, walk, hop, ram and kick preserve limb lengths through the loop',()=>
 });
 
 test('Rex keeps five strides in its slower eight-second walk',()=>{
-  const gait = strideGait('tyrannosaurus');
-  const strides = stridePose(gait,1).roll/(2*Math.PI);
+  const strides = stridePose(rexGait,1).roll/(2*Math.PI);
   assert.equal(strides,5);
   assert.equal(idleRigs.tyrannosaurus?.period,8);
 });
 
-test('Carno walks on its toes, with a forward knee and a trailing hock',()=>{
-  const gait = strideGait('carnotaurus');
-  const dx = gait.toe[0]-gait.soleOrigin[0], dy = gait.toe[1]-gait.soleOrigin[1];
-  let doubleSupport = false, leftPlant = false, rightPlant = false;
-  for (let i=0;i<1800;i++) {
-    const {near,far} = stridePose(gait,i/1800);
-    doubleSupport ||= near.lift===0 && far.lift===0;
-    leftPlant ||= near.lift===0 && far.lift>0;
-    rightPlant ||= far.lift===0 && near.lift>0;
-    assert.ok(near.lift===0 || far.lift===0, 'Carno left the ground');
-    for (const {hip,knee,hock,ankle,pitch,ground,lift} of [near,far]) {
-      assert.ok(knee[0]<hip[0] && knee[0]<hock[0] && ankle[0]<hock[0],'Carno joint direction');
-      assert.ok(hip[1]<knee[1] && knee[1]<hock[1] && hock[1]<ankle[1],'Carno leg folded over');
-      const toeHeight = ankle[1]+dx*Math.sin(pitch)+dy*Math.cos(pitch);
-      assert.ok(Math.abs(toeHeight-ground+lift)<1e-6,'Carno ground contact');
-    }
+test('Carno holds the original stance with a small head tilt at a fixed pivot',()=>{
+  const horn:Point=[18,16], muzzle:Point=[20,52];
+  let peak=0;
+  for(let i=0;i<=840;i++){
+    const {body,head}=carnotaurusPose(i/840);
+    assert.deepEqual(body,[1,0,0,1,0,0]);
+    close(place(head,[72,57]),[72,57]);
+    assert.ok(Math.abs(distance(place(head,horn),place(head,muzzle))-distance(horn,muzzle))<1e-6);
+    peak=Math.max(peak,Math.abs(Math.atan2(head[1],head[0])*180/Math.PI));
   }
-  assert.ok(leftPlant && rightPlant && doubleSupport,'Carno incomplete stride');
+  assert.ok(peak>1 && peak<2);
+  close(place(carnotaurusPose(0).head,horn),horn);
+  close(place(carnotaurusPose(1).head,horn),horn);
 });
 
-test('Carno walks at a constant slow pace with the near thigh anchored to the torso',()=>{
-  const gait = strideGait('carnotaurus');
-  const strideCount = stridePose(gait,1).roll/(2*Math.PI);
-  assert.ok(idleRigs.carnotaurus!.period/strideCount>1.6);
-  let foremost = Infinity, rearmost = -Infinity;
-  for (let i=0;i<1800;i++) {
-    const {near,x,y,pitch,roll} = stridePose(gait,i/1800);
-    assert.ok(Math.abs(roll - 2*Math.PI*strideCount*i/1800)<1e-6, 'Carno changed pace');
-    assert.ok(Math.abs(pitch)<3*Math.PI/180, 'Carno leant into a charge');
-    close(near.hip,[x,y]);
-    // Project the kneecap back into the unrotated portrait, so a head dip
-    // cannot masquerade as motion of the thigh relative to the flank.
-    const dx = near.knee[0]-x, dy = near.knee[1]-y;
-    const kx = gait.hip[0] + dx*Math.cos(pitch) + dy*Math.sin(pitch);
-    const ky = gait.hip[1] - dx*Math.sin(pitch) + dy*Math.cos(pitch);
-    assert.ok(kx>720 && kx<880 && ky>440 && ky<550, 'knee left the flank');
-    foremost = Math.min(foremost,kx);
-    rearmost = Math.max(rearmost,kx);
+test('Carno moves slowly through the entire loop including the repeat point',()=>{
+  const frames=Math.round(60*idleRigs.carnotaurus.period);
+  const horn=(i:number)=>place(carnotaurusPose((i+frames)%frames/frames).head,[18,16]);
+  for(let i=0;i<frames;i++){
+    const before=horn(i-1),current=horn(i),after=horn(i+1);
+    assert.ok(distance(current,after)<.08,'sudden head movement');
+    assert.ok(Math.hypot(before[0]+after[0]-2*current[0],before[1]+after[1]-2*current[1])<.003,
+      'abrupt change in direction');
   }
-  assert.ok(rearmost-foremost>70, 'thigh stopped moving across the flank');
 });
 
 test('hunter legs stay connected and land at their individual targets',()=>{
@@ -160,7 +143,113 @@ test('hunter legs stay connected and land at their individual targets',()=>{
         // each other and consume the exposed length of the lower leg.
         const span=distance(place(lower,leg.hock),place(lower,leg.ankle));
         assert.ok(span>leg.radii[0]+leg.radii[1],id+' lower leg collapsed');
+        assert.ok(place(lower,leg.ankle)[1]-place(lower,leg.hock)[1]>leg.radii[1],
+          id+' ankle folded up against the hock');
       }
     }
   }
+});
+
+test('Omniraptor plants each foot smoothly while the body follows its own arc',()=>{
+  const seconds=idleRigs.omniraptor.period;
+  for(const [side,offset,toes,sole] of [
+    ['front',0,[734,824],868],['back',.046,[568,801],839],
+  ] as const){
+    const leg=(t:number)=>pouncePose(t/seconds)[side];
+    const start=2.1-offset,end=2.75-offset;
+    for(const time of [start,end]){
+      close(leg(time).target,[...toes]);
+      // A toe should come to rest, even with the pelvis still in motion.
+      for(const dt of [-.0001,.0001]) assert.ok(distance(leg(time+dt).target,[...toes])<.001);
+    }
+    const peak=leg((start+end)/2).lift;
+    assert.ok(peak>200 && peak<280);
+    for(let i=0;i<=570;i++){
+      const foot=leg(i*seconds/570);
+      close(place(foot.foot,[...toes]),foot.target);
+      close(place(foot.shank,[...toes]),foot.target);
+      assert.ok(place(foot.foot,[toes[0]-100,sole])[1]<=sole+1e-6);
+      if(i*seconds/570<start || i*seconds/570>end) close(foot.target,[...toes]);
+    }
+  }
+});
+
+test('landings, recoil and kick recovery have no abrupt changes in velocity',()=>{
+  for(const [id,pose,events] of [
+    ['dryosaurus',dryoPose,[.2,.337,.5,.65]],
+    ['pachycephalosaurus',pachyPose,[.381,.446]],
+    ['tenontosaurus',tenontoPose,[.294,.355,.393,.493]],
+  ] as const){
+    const dt=1e-5;
+    for(const t of events){
+      const prev=pose(t-dt), current=pose(t), next=pose(t+dt);
+      for(const side of ['near','far'] as const){
+        for(const joint of ['hip','knee','hock','ankle'] as const){
+          const a=prev[side][joint],b=current[side][joint],c=next[side][joint];
+          const change=Math.hypot(c[0]+a[0]-2*b[0],c[1]+a[1]-2*b[1]);
+          assert.ok(change/(dt*idleRigs[id].period)<2,[id,t,side,joint].join(' '));
+        }
+      }
+    }
+  }
+  for(let i=0;i<=1000;i++){
+    const t=i/1000;
+    for(const pose of [dryoPose,pachyPose]){
+      const {near,far}=pose(t);
+      if(pose===dryoPose && ((t>.2 && t<.337)||(t>.5 && t<.65)))continue;
+      assert.ok(Math.min(near.lift,far.lift)<1e-6,'both feet lifted outside a hop');
+    }
+  }
+});
+
+test('the shared portrait clock keeps pace on different displays and skips missed frames',t=>{
+  const frames=new Map<number,FrameRequestCallback>();
+  let id=0, now=0;
+  const request=globalThis.requestAnimationFrame,cancel=globalThis.cancelAnimationFrame;
+  t.after(()=>{
+    if(request) globalThis.requestAnimationFrame=request;
+    else Reflect.deleteProperty(globalThis,'requestAnimationFrame');
+    if(cancel) globalThis.cancelAnimationFrame=cancel;
+    else Reflect.deleteProperty(globalThis,'cancelAnimationFrame');
+  });
+  t.mock.method(performance,'now',()=>now);
+  globalThis.requestAnimationFrame=callback=>{frames.set(++id,callback);return id;};
+  globalThis.cancelAnimationFrame=key=>{frames.delete(key);};
+  const tick=(time:number)=>{
+    assert.equal(frames.size,1);
+    const [key,callback]=frames.entries().next().value!;
+    frames.delete(key);
+    now=time;
+    callback(time);
+  };
+  for(const hz of [60,120,144,165]){
+    now=0;
+    const steps:number[]=[];
+    const stop=animateIdle(ms=>steps.push(ms));
+    const other=animateIdle(()=>{});
+    for(let i=1;i<=hz;i++)tick(i*1000/hz);
+    assert.equal(steps.length,60);
+    assert.ok(Math.abs(steps.reduce((a,b)=>a+b,0)-1000)<1e-5);
+    other();
+    tick(6000);
+    assert.ok(steps.at(-1)!<=42);
+    tick(6001);
+    assert.equal(steps.length,61);
+    stop();
+    assert.equal(frames.size,0);
+  }
+  let work=14, count=0;
+  now=0;
+  const stop=animateIdle(()=>{count++;now+=work;});
+  for(let i=1;i<=60;i++)tick(i*1000/60);
+  count=0;
+  for(let i=61;i<=120;i++)tick(i*1000/60);
+  assert.equal(count,30);
+  work=0;
+  for(let i=121;i<=180;i++)tick(i*1000/60);
+  count=0;
+  for(let i=181;i<=240;i++)tick(i*1000/60);
+  assert.equal(count,60);
+  stop();
+  assert.equal(frames.size,0);
 });

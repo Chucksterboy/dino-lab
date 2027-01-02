@@ -88,7 +88,7 @@ function crocodile(ctx: Context, source: HTMLImageElement) {
     const t = tau * phase
     const rush = pulse(phase, .301, .372, .449, .725)
     const rise = pulse(phase, .305, .401, .466, .59)
-    const bite = pulse(phase, .288, .361, .38, .406) + .37 * pulse(phase, .43, .455, .461, .485)
+    const bite = pulse(phase, .288, .361, .375, .41) + .37 * pulse(phase, .427, .454, .461, .49)
     const plane = 462
     const at = p(846 - 68 * rush + 13 * sin(t * 2), 554 - 86 * rise + 7 * sin(t * 3))
     const angle = .029 * sin(t * 2) + rise * .191
@@ -188,11 +188,11 @@ function fisher(ctx: Context, source: HTMLImageElement) {
   const plumage = skin(ctx, source, 426, 174, 65, 89)
   return (phase: number) => {
     const t = phase * tau
-    const poise = pulse(phase, .103, .268, .283, .331)
-    const strike = pulse(phase, .284, .353, .381, .508)
+    const poise = pulse(phase, .103, .264, .275, .338)
+    const strike = pulse(phase, .27, .353, .381, .508)
     const scoop = pulse(phase, .36, .402, .45, .58)
     const swallow = pulse(phase, .636, .718, .749, .867)
-    const snatch = pulse(phase, .31, .345, .352, .388)
+    const snatch = pulse(phase, .303, .345, .352, .397)
     const gulp = ramp(.657, .742, phase)
     const rock = .018 * sin(t * 2) - .341 * strike - .08 * poise + .046 * swallow
     const torso = joint(p(767, 327), p(767, 327), rock)
@@ -298,7 +298,7 @@ function swimmer(ctx: Context, source: HTMLImageElement) {
     const look = pulse(phase, .69, .764, .822, .97)
     // A pair of faster strokes during the dive. The feet sweep together,
     // followed by a glide with both hocks high under the feathered rump.
-    const clock = 3 * phase + 2 * ramp(.21, .645, phase)
+    const clock = 3 * phase + 2 * ramp(.155, .731, phase)
     const cycle = clock % 1
     const surge = pulse(cycle, .16, .51, .57, .99)
     const pitch = -.48 - .225 * dive + .028 * surge
@@ -314,16 +314,18 @@ function swimmer(ctx: Context, source: HTMLImageElement) {
 
     function paddle(far: boolean) {
       const u = (clock + (far ? .104 - .072 * dive : 0)) % 1
-      const load = pulse(u, .012, .165, .25, .446)
-      const drive = pulse(u, .145, .482, .53, .89)
-      const web = pulse(u, .041, .185, .39, .557)
+      // Unfold the web before the power stroke, then turn it edge-on
+      // gradually. Stagger these changes so the ankle never snaps back.
+      const load = pulse(u, 0, .234, .246, .528)
+      const drive = pulse(u, .15, .543, .56, .934)
+      const web = pulse(u, .033, .265, .393, .662)
       const hip = trunk.point(far ? 792 : 722, far ? 440 : 450)
       // Knee tucked near the body. The tarsus sweeps aft and the toes
       // pitch edge-on before the folded leg returns in the body's wake.
       const knee = step(hip, 113, .91 - .24 * drive, .63 + .07 * load)
       const hock = step(knee, 185, .21 + .12 * load - .068 * drive, .76 - .54 * drive)
-      const base = step(hock, 129, .32 + .61 * load - .17 * drive, .95 - .76 * drive - .33 * load)
-      const pitchFoot = .18 + .89 * load + .43 * web
+      const base = step(hock, 129, .32 + .51 * load - .17 * drive, .89 - .7 * drive - .3 * load)
+      const pitchFoot = .18 + .78 * load + .43 * web
       const fan = .072 + .52 * web
       const flex = .82 - .67 * web
       const middle = step(base, 118, pitchFoot, flex)

@@ -1,5 +1,6 @@
 import { armoredPeriods, createArmored } from './armored';
 import { actionPeriods } from './behaviour';
+import { createCarnotaurus } from './carnotaurus';
 import { createGallimimus } from './gallimimus';
 import { createHunter } from './hunters';
 import { createLeaps } from './leaps';
@@ -28,7 +29,8 @@ export const idleRigs:Record<string,Idle> = {
   omniraptor: { period:5.7, create:createPounce },
   pteranodon: { period:6.8, create:createPteranodon },
   herrerasaurus: { period:8.6, create:createPerch },
-  ...group({ tyrannosaurus:8, carnotaurus:5.6 },createStride),
+  tyrannosaurus: { period:8, create:createStride },
+  carnotaurus: { period:8.4, create:createCarnotaurus },
   ...group({ dryosaurus:4.3, pachycephalosaurus:6.4, tenontosaurus:7.4 },createLeaps),
   ...group({ deinosuchus:7.8, austroraptor:6.7, beipiosaurus:5.4 },createWater),
   ...group(armoredPeriods,createArmored),

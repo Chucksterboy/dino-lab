@@ -1,5 +1,5 @@
 import {
-  beat, draw, link, place, radians, rise, tile, turn, wave,
+  beat, contactArc, draw, link, place, radians, rise, tile, turn, wave,
   type Context, type Point,
 } from './portraitRig';
 
@@ -171,17 +171,21 @@ function hindleg(p: Pose, spec: Leg) {
   const { hip, knee, hock, toes } = spec;
   const close = spec === near;
   const u = clamp((p.t - off + (close ? 0 : .046)) / (down - off));
-  const arc = 4 * u * (1 - u);
+  const arc = contactArc(u);
   // The feet kick off 46 ms apart before the talons sweep forward to grip.
-  const push = beat(u, 0, .15, .17, .41);
-  const lift = arc * (close ? 300 : 248) - 45 * push;
-  const target: Point = [toes[0] + 115 * push - arc * ((close ? 46 : 53) + 107 * u), toes[1] - lift];
+  const push = contactArc(u / .51);
+  const lift = arc * (close ? 264 : 230);
+  const target: Point = [toes[0] + 81 * push - arc * ((close ? 46 : 53) + 90 * u), toes[1] - lift];
   const origin = place(p.torso, hip);
   const thigh = distance(hip, knee), shin = distance(knee, hock), shank = distance(hock, toes);
   const extension = distance(origin, target);
   const axis = Math.atan2(target[1] - origin[1], target[0] - origin[0]);
-  const flex = clamp((distance(hip, toes) - extension) / 213);
-  const angle = Math.min(166 * radians, axis + radians * ((close ? 15 : 24) + 55 * flex));
+  // Ease into both ends of the knee's travel. A hard bend limit used to
+  // stop the far thigh abruptly while the shank was still rotating.
+  const folded = distance(hip, toes) - extension;
+  const flex = (folded + Math.hypot(folded, 14)) / (2 * 213);
+  const bendAngle = axis / radians + (close ? 15 : 24) + 55 * flex;
+  const angle = radians * (bendAngle <= 142 ? bendAngle : 142 + 24 * Math.tanh((bendAngle - 142) / 24));
   const bend: Point = [origin[0] + Math.cos(angle) * thigh, origin[1] + Math.sin(angle) * thigh];
 
   const d = distance(bend, target);
@@ -189,7 +193,7 @@ function hindleg(p: Pose, spec: Leg) {
   const side = Math.sqrt(Math.max(0, shin * shin - along * along));
   const x = (target[0] - bend[0]) / d, y = (target[1] - bend[1]) / d;
   const heel: Point = [bend[0] + x * along + y * side, bend[1] + y * along - x * side];
-  const toePitch = arc * (32 * u - (close ? 6 : 3)) - 32 * push;
+  const toePitch = arc * (32 * u - (close ? 6 : 3)) - 19 * push;
   const foot = turn([1, 0, 0, 1, target[0] - toes[0], -lift], toes, toePitch);
   const hook = beat(u, .18, .51, .61, .94);
   return {
@@ -199,6 +203,11 @@ function hindleg(p: Pose, spec: Leg) {
     foot, sickle: turn(foot, close ? [685, 791] : [545, 770], 18 * hook - 9 * p.load),
     lift, target,
   };
+}
+
+export function pouncePose(phase: number) {
+  const body = pose(phase);
+  return { body, back: hindleg(body, far), front: hindleg(body, near) };
 }
 
 function paintLeg(ctx: Context, art: Limb['nearLeg'], leg: ReturnType<typeof hindleg>) {
@@ -296,8 +305,7 @@ export function createPounce(canvas: HTMLCanvasElement, source: HTMLImageElement
     ctx.restore();
   }
   return (phase: number) => {
-    const p = pose(phase);
-    const back = hindleg(p, far), front = hindleg(p, near);
+    const { body: p, back, front } = pouncePose(phase);
     ctx.clearRect(0, 0, width, height);
     ctx.save();
     ctx.scale(width / 1600, height / 900);

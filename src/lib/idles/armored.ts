@@ -104,8 +104,8 @@ function kentro(t: number, phase: number): Pose {
   // Back into a guard, flick the outermost spines twice and skip clear.
   const sidestep = beat(t, .8, 1.87, 4.17, 5.42);
   const cock = beat(t, 1.22, 2.25, 2.46, 2.79);
-  const slash = (delay: number) => beat(t - delay, 2.35, 2.72, 2.83, 3.21)
-    + .8 * beat(t - delay, 3.14, 3.46, 3.65, 4.46);
+  const slash = (delay: number) => beat(t - delay, 2.3, 2.72, 2.8, 3.25)
+    + .8 * beat(t - delay, 3.13, 3.55, 3.68, 4.46);
   const brace = slash(0);
   const glance = beat(t, .1, .66, 1.4, 2.32) + .6 * beat(t, 4.2, 4.62, 5.12, 5.68);
   return {
@@ -114,10 +114,10 @@ function kentro(t: number, phase: number): Pose {
     pitch: -1.5 * brace + 1.2 * cock + .4 * wave(phase * 3),
     neck: 16 * glance - 14 * brace + 3 * wave(phase * 2),
     tail: -7 + 3.5 * wave(phase * 3) - 15 * cock - 28 * brace,
-    tip: 4 * wave(phase * 4 - .1) + 11 * cock - 21 * slash(.115),
+    tip: 4 * wave(phase * 4 - .1) + 11 * cock - 19 * slash(.14),
     reach: 1 - .13 * cock - .19 * slash(.18),
     feet: [
-      step(t, 1.1, 4.16, .42, 9, 6), step(t, 1.5, 4.91, .4, 8, 6),
+      step(t, 1.1, 4.16, .4, 9, 6), step(t, 1.55, 4.91, .4, 8, 6),
       step(t, .76, 4.57, .38, 10, 5), step(t, 1.3, 5.22, .34, 9, 4),
     ],
   };
@@ -133,13 +133,13 @@ function stego(t: number, phase: number): Pose {
   const stamp = beat(t, 1.23, 1.38, 1.42, 1.78);
   return {
     x: 3.2 * coil - 5 * swing,
-    y: 3.6 * sink + 1.7 * stamp - 1.8 * wave(phase * 2),
-    pitch: -1.7 * sink + 2 * swing - stamp,
+    y: 2.6 * sink + 1.5 * stamp - 1.2 * wave(phase * 2),
+    pitch: -1.3 * sink + 1.8 * swing - .8 * stamp,
     neck: -17 * sink + 12 * swing + 2 * wave(phase * 2),
     tail: 3.1 * wave(phase * 2) + 8 * coil - 20 * swing,
     tip: 5 * wave(phase * 2 - .12) + 19 * coil - 24 * tip,
     reach: 1 - .27 * coil - .12 * beat(t, 4.64, 5.33, 5.74, 7.52),
-    feet: [step(t, .65, 6.86, .71, -8, 8), [0, 0], [0, 0], step(t, 2.2, 6.01, .62, 6, 4)],
+    feet: [step(t, .65, 6.86, .71, -8, 6), [0, 0], [0, 0], step(t, 2.2, 6.01, .62, 6, 3)],
   };
 }
 
@@ -151,14 +151,14 @@ function diablo(t: number, phase: number): Pose {
   const toss = rattle * wave((t - 1.37) / .92);
   return {
     x: -4.2 * lift + 2.5 * toss,
-    y: -2.6 * lift + 1.4 * toss + .9 * wave(phase * 2),
+    y: -1.4 * lift + 1 * toss + .7 * wave(phase * 2),
     pitch: 1.5 * lift + .85 * toss,
     neck: 11 * lift + 7.6 * toss - 6 * beat(t, 4.07, 4.72, 4.95, 5.8),
     yaw: .11 * turn + .085 * rattle * wave((t - 1.21) / .92),
     tail: -9 * lift - 5 * toss + 3.8 * wave(phase * 3),
     tip: 8 * wave(phase * 3 - .15) - 11 * toss,
     reach: 1 - .12 * turn,
-    feet: [step(t, .44, 4.11, .59, -10, 7), step(t, 1, 4.76, .54, -4, 5), [0, 0], [0, 0]],
+    feet: [step(t, .44, 4.11, .59, -10, 7), step(t, 1.06, 4.76, .54, -4, 5), [0, 0], [0, 0]],
   };
 }
 
@@ -171,14 +171,14 @@ function trike(t: number, phase: number): Pose {
   const hook = beat(t, 3.79, 4.29, 4.56, 6.05);
   return {
     x: 6 * brace - 10 * drive,
-    y: 3.9 * lower + 1.4 * brace - 2.7 * hook,
-    pitch: -2.1 * lower + 1.7 * hook + .44 * wave(phase * 2),
+    y: 3 * lower + 1.2 * brace - 2.2 * hook,
+    pitch: -1.8 * lower + 1.6 * hook + .44 * wave(phase * 2),
     neck: -20 * lower + 11 * hook - 4 * scrape + 1.3 * wave(phase * 2),
     tail: -8 * brace - 11 * drive + 2.6 * wave(phase * 2),
     tip: -6 * brace + 9 * hook + 5.5 * wave(phase * 2 - .16),
     reach: 1 - .11 * brace,
     feet: [
-      step(t, 3.21, 5.81, .48, -13, 6),
+      step(t, 3.21, 5.29, .48, -13, 4.5),
       [-10 * scrape + 9 * drag, -7 * beat(t, .37, .71, .79, 1.02) - 4 * beat(t, 2.08, 2.33, 2.39, 2.64)],
       [0, 0], step(t, 1.83, 5.21, .65, 6, 4),
     ],

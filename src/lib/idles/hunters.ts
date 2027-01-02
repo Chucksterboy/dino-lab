@@ -24,15 +24,16 @@ export function hindPose({root,hock,ankle}:HindLeg, torso:Matrix, direction:numb
   // Ease into full extension. A soft limit avoids a visible knee pop when
   // the projected chain briefly straightens at the top of a breath.
   const rest = distance(root,ankle);
-  const shift = (rest-length);
-  const natural = (shin*shin+rest*rest-foot*foot)/(2*rest);
+  const shift = Math.max(0,rest-length);
   const offset = (hock[0]-root[0])*(ankle[1]-root[1])/rest -
     (hock[1]-root[1])*(ankle[0]-root[0])/rest;
-  const reach = Math.max(Math.abs(shin-foot)+.25,Math.min(rest,length));
+  // Blend from extension to compression without switching abruptly at
+  // the end of the bend. Both segments share the same moving hinge.
+  const reach = Math.max(Math.abs(shin-foot)+.25,rest-shift*Math.tanh(shift/2));
   const along = (reach*reach+shin*shin-foot*foot)/(2*reach);
   const extra = Math.max(0,shin*shin-along*along-offset*offset);
-  const bend = offset+direction*(Math.sqrt(extra+36)-6)*Math.min(1,Math.max(0,shift/6));
-  const span = length*(shift>0 ? along/reach : natural/rest);
+  const bend = offset+direction*(Math.sqrt(extra+36)-6)*Math.tanh(shift/5);
+  const span = length*along/reach;
   const hinge:Point = [origin[0]+u*span+v*bend,origin[1]+v*span-u*bend];
   return {
     upper:link(root,hock,origin,hinge),

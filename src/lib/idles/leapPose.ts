@@ -1,4 +1,5 @@
 import { deg, ramp, solveLeg, type LegRig, type Point } from './stridePose';
+import { contactArc } from './portraitRig';
 
 const { sin, cos, PI } = Math;
 
@@ -24,26 +25,21 @@ function plant(rig: LegRig, hip: Point, x: number, floor: number, lean: number,
   return solveLeg(rig,hip,hock,[x,y],pitch*deg,floor,lift);
 }
 
-function arc(start: number, end: number, time: number) {
-  const t = Math.min(1,Math.max(0,(time-start)/(end-start)));
-  return 4*t*(1-t);
-}
-
 export function dryoPose(t: number) {
   const cycle = 2*PI*t;
   const glance = ramp(.03,.095,t) - ramp(.37,.45,t);
-  const first = arc(.2,.337,t);
-  const second = arc(.5,.65,t);
+  const first = contactArc((t-.2)/.137);
+  const second = contactArc((t-.5)/.15);
   const rise = 103*first + 124*second;
-  const brace = ramp(.115,.17,t) - ramp(.17,.2,t) + ramp(.45,.482,t) - ramp(.482,.50,t);
-  const land = ramp(.337,.374,t) - ramp(.374,.427,t) + ramp(.65,.692,t) - ramp(.692,.775,t);
+  const brace = ramp(.1,.158,t) - ramp(.158,.206,t) + ramp(.408,.46,t) - ramp(.46,.506,t);
+  const land = ramp(.333,.378,t) - ramp(.378,.427,t) + ramp(.646,.697,t) - ramp(.697,.775,t);
   const side = 104*ramp(.2,.337,t) - 197*ramp(.5,.65,t);
   const x = 656 + side + 93*ramp(.73,.937,t) + 13*brace - 17*land;
   const y = 404 + 52*brace - rise + 49*land + 4*sin(cycle*3);
   const pitch = -6*first - 8*second + 4*brace - 3.5*land + .75*sin(cycle*2);
   const air = first + second;
   function foot(far: boolean) {
-    const step = ramp(.749,.86,t-(far ? .086 : 0));
+    const step = ramp(.742,.84,t-(far ? .105 : 0));
     const pickUp = sin(PI*step);
     const ground = far ? 829 : 844;
     const fx = (far ? 743 : 609) + side + 93*step + (far ? 42 : -32)*first
@@ -60,12 +56,12 @@ export function pachyPose(t: number) {
   const gather = ramp(.11,.29,t) - ramp(.328,.385,t);
   const lower = ramp(.11,.27,t) - ramp(.49,.68,t);
   const rush = ramp(.326,.381,t) - ramp(.523,.812,t);
-  const hit = arc(.381,.446,t);
+  const hit = contactArc((t-.381)/.065);
   const x = 928 + 82*gather - 119*rush + 36*hit;
   const y = 350 + 48*gather + 18*lower - 10*rush + 21*hit + 5*sin(cycle*3);
   const pitch = -10*lower - 3.8*rush + 2*hit + .85*sin(cycle*2);
   function foot(far: boolean) {
-    const step = ramp(far ? .333 : .395,far ? .41 : .487,t);
+    const step = ramp(far ? .326 : .406,far ? .403 : .493,t);
     const reset = ramp(far ? .53 : .684,far ? .657 : .82,t);
     const pickUp = sin(PI*step) + sin(PI*reset);
     const fx = (far ? 815 : 1020) - (far ? 169 : 110)*(step - reset);
@@ -85,7 +81,8 @@ export function tenontoPose(t: number) {
   const load = ramp(.108,.21,t) - ramp(.213,.303,t);
   const rear = ramp(.228,.316,t) - ramp(.452,.554,t);
   const settle = ramp(.554,.59,t) - ramp(.59,.694,t);
-  const kick = ramp(.303,.347,t) - ramp(.399,.493,t);
+  const extension = (phase: number) => ramp(.294,.355,phase) - ramp(.393,.493,phase);
+  const kick = extension(t);
   const pitch = 4.1*load - 17*rear - 3*kick + 3*settle + .75*sin(2*cycle);
   // During the kick the shoulders take the weight. Rotate the pelvis about the
   // loaded shoulder, then solve the forelimbs back down to the planted hands.
@@ -100,7 +97,7 @@ export function tenontoPose(t: number) {
     const ground = far ? 652 : 660;
     const start = far ? 681 : 536;
     const timing = t - (far ? .012 : 0);
-    const reach = ramp(.303,.347,timing) - ramp(.399,.493,timing);
+    const reach = extension(timing);
     const angle = (far ? 88 : 110) - 34*rear - (far ? 42 : 87)*reach;
     const length = tenonto.metatarsus;
     const hx = start - length*cos((far ? 88 : 110)*deg);

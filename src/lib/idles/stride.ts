@@ -1,4 +1,4 @@
-import { deg, ramp, strideGait, stridePose, type StridePose } from './stridePose';
+import { deg, ramp, rexGait, stridePose, type StridePose } from './stridePose';
 
 import { portrait, pivot, drawLeg, groundShadows, type Ctx, type Cut, type LegLayers } from './strideArt';
 
@@ -6,8 +6,8 @@ const { sin, cos } = Math;
 
 // Overlapping, rounded surfaces at the knee, hock and toe allow each joint to
 // flex without opening gaps. The outlines follow the original skin markings.
-function legPieces(cut: Cut, id: string, shade: boolean): LegLayers {
-  if (id === 'tyrannosaurus') return {
+function legPieces(cut: Cut, shade: boolean): LegLayers {
+  return {
     thigh: cut([546,318,306,295], 'M566 563 Q567 511 606 460 C628 414 604 355 718 337 C841 326 881 466 770 516 Q717 538 665 541 Q656 607 607 598 Q565 588 566 563Z',
       shade, [619,545,241]),
     shin: cut([550,484,169,300], 'M560 564 Q582 472 651 518 Q653 547 661 560 Q721 582 695 680 L716 738 Q685 799 639 748 Q650 694 592 651 Q554 617 560 564Z', shade),
@@ -16,17 +16,6 @@ function legPieces(cut: Cut, id: string, shade: boolean): LegLayers {
     foot: shade
       ? cut([765,765,177,99], 'M768 860 V806 L854 800 Q895 757 936 799 V859Z')
       : cut([488,792,191,82], 'M490 863 V816 L601 813 Q626 783 665 807 L674 863Z'),
-  };
-  return {
-    // The broad upper muscle blends into the flank. Its mask ends well below
-    // the spine even at maximum flexion, with a solid overlap at the knee.
-    thigh: cut([716,298,204,269],
-      'M721 439 C721 378 748 328 780 303 H892 Q919 338 893 367 Q873 388 882 430 L879 509 Q870 555 825 553 C780 544 727 493 721 439Z',
-      shade, [811,506,184]),
-    shin: cut([741,445,173,220], 'M749 504 C755 447 834 438 868 483 L879 544 L903 626 Q891 668 832 650 L798 555 Q751 542 749 504Z',
-      shade, [850,607,154]),
-    heel: cut([778,595,140,186], 'M821 625 Q855 598 901 619 Q908 644 880 695 L868 748 Q833 785 791 745 L823 669Z', shade),
-    foot: cut([919,774,137,110], 'M921 878 L921 837 L956 821 Q984 754 1031 793 L1050 879Z', shade),
   };
 }
 
@@ -116,49 +105,21 @@ function tyrannosaurus(ctx: Ctx, cut: Cut) {
   };
 }
 
-function carnotaurus(ctx: Ctx, cut: Cut) {
-  const head = cut([42,30,416,440], 'M45 32 H452 L451 468 L64 446Z');
-  const torso = cut([387,163,700,460],
-    'M399 169 H1080 V464 Q1014 526 940 539 Q846 577 744 569 Q592 577 525 542 L404 485Z');
-  // Continue the nearby belly scales under the moving thigh so the fixed
-  // outline of the original leg cannot peek out when the knee swings forward.
-  const belly = cut([567,389,235,187],
-    'M570 393 H798 V538 Q702 574 570 566Z', false, [685,515,116]);
-  const tail = cut([1035,180,296,337], 'M1044 187 H1324 L1310 505 H1040Z');
-  const tip = cut([1283,147,307,309], 'M1293 152 H1587 V439 H1289Z');
-  return ({roll,cycle}: StridePose) => {
-    // A quiet tail swing follows each weight shift. Keep the brow level.
-    pivot(ctx,1061,374,1.2*sin(roll-.4), () => {
-      tail();
-      pivot(ctx,1305,302,2.3*sin(roll-1.6) + 1.4*cos(cycle),tip);
-    });
-    torso();
-    ctx.save();
-    ctx.translate(141,0);
-    belly();
-    ctx.restore();
-    pivot(ctx,428,336,-.8*sin(2*roll-.5) + .45*cos(roll),head);
-  };
-}
-
-export function createStride(canvas: HTMLCanvasElement, source: HTMLImageElement, width: number, id: string) {
-  const g = strideGait(id);
+export function createStride(canvas: HTMLCanvasElement, source: HTMLImageElement, width: number) {
+  const g = rexGait;
   canvas.width = width;
   canvas.height = Math.round(width*source.naturalHeight/source.naturalWidth);
   const ctx = canvas.getContext('2d')!;
   const cut = portrait(ctx,source,width);
-  const front = legPieces(cut,id,false);
-  const back = legPieces(cut,id,true);
+  const front = legPieces(cut,false);
+  const back = legPieces(cut,true);
   const floor = groundShadows(ctx,g);
-  const size = id === 'carnotaurus' ? .985 : 1;
-  const upper = id === 'tyrannosaurus' ? tyrannosaurus(ctx,cut) : carnotaurus(ctx,cut);
+  const upper = tyrannosaurus(ctx,cut);
   return (phase: number) => {
     const pose = stridePose(g,phase);
     ctx.clearRect(0,0,width,canvas.height);
     ctx.save();
     ctx.scale(width/1600,canvas.height/900);
-    ctx.translate((1-size)*800,(1-size)*854);
-    ctx.scale(size,size);
     floor(pose);
     drawLeg(ctx,g,back,pose.far);
     ctx.save();

@@ -29,13 +29,13 @@ function hypsiPose(t: number) {
   const phase = t / plumagePeriods.hypsilophodon;
   const watch = beat(t, .23, .67, .91, 1.23);
   const retreat = beat(t, .96, 1.64, 3.26, 4.2);
-  const drawBack = beat(t, 1.35, 1.94, 2.13, 2.26);
-  const dart = beat(t, 2.11, 2.25, 2.29, 2.51);
+  const drawBack = beat(t, 1.35, 1.94, 2.03, 2.28);
+  const dart = beat(t, 2.04, 2.25, 2.29, 2.55);
   const recoil = beat(t, 2.24, 2.48, 2.56, 3.13);
   const shake = beat(t, 3.04, 3.25, 3.77, 4.01) * wave((t - 3.12) / .36);
   const body = turn([
-    1, 0, 0, 1, 22 * retreat + 4.5 * drawBack - 4 * dart + 6 * recoil,
-    5 * drawBack - 1.4 * recoil + .95 * wave(phase * 4),
+    1, 0, 0, 1, 16 * retreat + 3.5 * drawBack - 4 * dart + 4 * recoil,
+    3.5 * drawBack - 1.4 * recoil + .95 * wave(phase * 4),
   ], [123, 125], 3 * watch - 4 * drawBack - 3 * dart + 5 * recoil + .55 * wave(phase * 3));
   const head = turn(body, [60, 87], 8 * watch + 8 * drawBack - 4 * dart + 9 * recoil + 6 * shake + 3 * wave(phase * 2));
   return { phase, body, head, watch, retreat, drawBack, dart, recoil, shake };
@@ -96,8 +96,9 @@ function hypsi(ctx: Context, source: HTMLImageElement, width: number, height: nu
     ctx.translate(190, 98);
     ctx.scale(.89, .89);
     ctx.translate(-180, -95);
-    plant(ctx, feet[1], p.body, step(t, .91, 3.62, .48, 23, 7), false);
-    plant(ctx, feet[0], p.body, step(t, 1.31, 3.21, .45, 22, 6), false);
+    // Transfer the weight to the planted foot before lifting its partner.
+    plant(ctx, feet[1], p.body, step(t, .91, 3.75, .41, 17, 5), false);
+    plant(ctx, feet[0], p.body, step(t, 1.33, 3.28, .44, 16, 4.5), false);
     draw(ctx, fan, tip);
     draw(ctx, tail, root);
     draw(ctx, wrist, turn(p.body, [84, 116], -24 * p.watch + 22 * p.dart - 36 * p.recoil + 6 * wave(phase * 3)));

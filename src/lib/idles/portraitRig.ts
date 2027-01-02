@@ -15,11 +15,20 @@ export function beat(t: number, start: number, peak: number, hold: number, end: 
   return rise(t, start, peak) - rise(t, hold, end);
 }
 
+// A grounded limb must enter and leave its arc at rest. Squaring the
+// parabola keeps its full height while zeroing velocity at both contacts.
+export function contactArc(u: number) {
+  if (u <= 0 || u >= 1) return 0;
+  const arc = 4 * u * (1 - u);
+  return arc * arc;
+}
+
 // Transfer the foot while unloaded. Between steps the hoof is fixed in
 // world space, irrespective of how far the animal's weight shifts.
 export function step(t: number, start: number, back: number, duration: number, stride: number, lift: number): Point {
   const a = rise(t, start, start + duration), b = rise(t, back, back + duration);
-  return [stride * (a - b), -lift * (Math.sin(Math.PI * a) + Math.sin(Math.PI * b))];
+  const height = contactArc((t - start) / duration) + contactArc((t - back) / duration);
+  return [stride * (a - b), -lift * height];
 }
 
 export type Context = CanvasRenderingContext2D;
@@ -135,13 +144,19 @@ export function plant(ctx: Context, leg: Leg, torso: Matrix, [dx, dy]: Point, fr
   const { thigh, calf, hoof, root, knee, ankle } = leg;
   const hip = place(torso, root);
   const joint: Point = [ankle[0] + dx, ankle[1] + dy];
-  const inset = hip[1] - root[1] - dy;
-  const bend = Math.tanh(inset * .16) * (front ? 3.7 : -3.2);
-  const k = (knee[1] - root[1]) / (ankle[1] - root[1]);
-  const mid: Point = [
-    knee[0] + (hip[0] - root[0]) * (1 - k) + dx * k + bend,
-    knee[1] + (hip[1] - root[1]) * (1 - k) + dy * k,
-  ];
+  // Follow the hip-to-ankle axis as the animal leans. Bending horizontally
+  // in screen space used to stretch the calf when a foot was planted ahead.
+  const rx = ankle[0] - root[0], ry = ankle[1] - root[1];
+  const rest = Math.hypot(rx, ry);
+  const kx = knee[0] - root[0], ky = knee[1] - root[1];
+  const k = (kx * rx + ky * ry) / (rest * rest);
+  const offset = (kx * ry - ky * rx) / rest;
+  const x = joint[0] - hip[0], y = joint[1] - hip[1];
+  const length = Math.hypot(x, y);
+  const compression = Math.max(0, rest - length);
+  const flex = Math.tanh(compression * .16) * Math.tanh(compression);
+  const bend = offset + (front ? 3.7 : -3.2) * flex;
+  const mid: Point = [hip[0] + k * x + y * bend / length, hip[1] + k * y - x * bend / length];
   const foot = turn([1, 0, 0, 1, dx, dy], ankle, -dy * (front ? 1 : -.6));
   // The toe shadow stays on the ground and softens as the foot lifts.
   ctx.save();

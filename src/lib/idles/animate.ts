@@ -1,15 +1,22 @@
-// All visible portraits share one clock. Keep the fractional remainder on
-// high-refresh displays so 144 Hz and 165 Hz screens also get 30 updates/s.
+// One clock for all visible portraits. Keep the cycle length independent
+// of refresh rate, and leave time for scrolling on slower machines.
 const active = new Set<(step:number)=>void>();
-const interval = 1000/30;
-let frame=0, previous=0, next=0;
+const interval = 1000/60;
+let frame=0, previous=0, next=0, paintTime=0, spacing=interval;
 
 function tick(now:number){
   if(now+.5>=next){
-    const elapsed=Math.min(70,Math.max(0,now-previous));
+    // Allow a 30 Hz tick to straddle a refresh without slowing the stride.
+    const elapsed=Math.min(42,Math.max(0,now-previous));
     previous=now;
-    next=Math.max(next+interval,now+.5);
+    const start=performance.now();
     for(const pose of active) pose(elapsed);
+    // Average across several ticks so one slow frame won't change cadence.
+    paintTime += (performance.now()-start-paintTime)*.1;
+    if(paintTime>10) spacing=2*interval;
+    else if(paintTime<6) spacing=interval;
+    // Carry fractional refreshes forward, but skip missed ticks after a stall.
+    next=(now-next>=spacing ? now : next)+spacing;
   }
   if(active.size) frame=requestAnimationFrame(tick);
 }
@@ -18,6 +25,8 @@ export function animateIdle(pose:(step:number)=>void){
   active.add(pose);
   if(active.size===1){
     previous=performance.now();
+    paintTime=0;
+    spacing=interval;
     next=previous+interval;
     frame=requestAnimationFrame(tick);
   }

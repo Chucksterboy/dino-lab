@@ -8,7 +8,7 @@ Each link opens a 2026 EVRIMA gameplay reference. The actions in the right colum
 | [Austroraptor](https://www.youtube.com/watch?v=0yvLA5t_ke4&t=499s) | 2026-08-16 | Tracks a fish at the waterline and snaps it up with a spear-like strike. |
 | [Baryonyx](https://www.youtube.com/watch?v=-pFe9tjDx-k&t=186s) | 2026-10-12 | Leans into three sharpening strokes on split wood, scattering small chips. |
 | [Beipiaosaurus](https://www.youtube.com/watch?v=A5GLD4PXOS0&t=22s) | 2026-07-30 | Keeps its foreclaws tucked, propels itself with paired strokes of its webbed feet and glides between strokes. |
-| [Carnotaurus](https://www.youtube.com/watch?v=mwJ9whcGsuw&t=472s) | 2026-12-09 | Walks slowly with a level head and a gentle tail swing. |
+| [Carnotaurus](https://www.youtube.com/watch?v=mwJ9whcGsuw&t=472s) | 2026-12-09 | Stands still with a slight, slow tilt of the head. |
 | [Ceratosaurus](https://www.youtube.com/watch?v=ZjrHwaTs5zQ&t=189s) | 2026-12-01 | Lowers its nose to the trail, takes two distinct sniffs and huffs. |
 | [Deinosuchus](https://www.youtube.com/watch?v=T9NcSV48uX4&t=728s) | 2026-08-08 | Propels itself with a lateral tail wave and lunges up through the surface. |
 | [Diabloceratops](https://www.youtube.com/watch?v=vdSrFMQiI7E&t=1474s) | 2026-06-13 | Turns its frill toward the viewer in a threat display. |
